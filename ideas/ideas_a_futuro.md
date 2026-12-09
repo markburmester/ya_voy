@@ -17,5 +17,8 @@ Ideas aún sin priorizar ni asignar a `tasks/`. Cada entrada: `- [ ] <Título>` 
 - [ ] Mostrar el historial de planes y la puntualidad
   Los planes ya se guardan en la v1; falta una pantalla con si llegó a tiempo y cuánto tarde.
 
+- [ ] Avisar del retraso y proponer quitar tareas cuando ya es tarde
+  Si la hora de empezar ya pasó, mostrar cuántos minutos se llegará tarde y proponer tareas a quitar hasta cuadrar. Pendiente decidir el criterio de elección (mínimo de tareas, las más largas, las últimas, o tareas prescindibles, que exigiría un campo nuevo). Antes era FE-004. Se apoya en `calcularHorario` (FE-002) y en el horario de FE-009.
+
 - [ ] Calcular el trayecto con mapas
   Rompe el principio de «todo en local»: necesitaría red y un servicio externo. Decidir antes si compensa.
