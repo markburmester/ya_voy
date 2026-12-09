@@ -22,7 +22,7 @@ TypeScript usa la configuración del proyecto. No pases solo un archivo a `tsc` 
 
 `npm test` ejecuta Jest con el preset `jest-expo`; los alias `@/` (→ `src/`) funcionan también en los tests. `npm run lint` pasa ESLint con la configuración de Expo. La lógica de cálculo (horario, estimación pesimista, retraso y recortes) se prueba con funciones puras y horas fijas: no dependas del reloj real; inyecta la hora actual como parámetro. Para cada arreglo de comportamiento, añade una prueba de regresión que detecte el fallo original.
 
-La persistencia se prueba a través de su repositorio con la base sustituida o en memoria, según lo que permita el proyecto; una prueba con la base sustituida no demuestra una migración real del esquema.
+La persistencia se prueba a través de su repositorio con la base sustituida o en memoria, según lo que permita el proyecto; una prueba con la base sustituida no demuestra una migración real del esquema. Los tests de repositorio y de esquema usan `crearBaseEnMemoria()` (`pruebas/baseEnMemoria.ts`, `node:sqlite`, Node 22.5 o superior): ejecutan el SQL y las migraciones de verdad, pero no prueban el motor nativo de Android.
 
 No ejecutes builds de EAS, `eas update` ni publicaciones como comprobación rutinaria.
 

@@ -1,5 +1,49 @@
 # Modelo
 
-Todavía no hay modelo implementado. Este archivo describe los datos y las invariantes que **ya existen en el código**; se rellena con la spec que cree la persistencia local (**FE-001**) y se corrige con cada cambio que los altere.
+Datos e invariantes de Ya Voy tal como están implementados (**FE-001**). Todo vive en una base SQLite local (`yavoy.db`, `expo-sqlite`); nada sale del dispositivo. Las decisiones de producto de la v1 que aún no están implementadas están en [plan_v1.md](../tasks/mark/plan_v1.md).
 
-Las entidades previstas para la v1 (tarea, medición, destino, plan, ajustes) y las reglas de cálculo acordadas están en [plan_v1.md](../tasks/mark/plan_v1.md). No se copian aquí hasta que estén implementadas.
+## Esquema
+
+La versión del esquema vive en `PRAGMA user_version` (hoy **1**). `migrar(db)` (`src/datos/esquema.ts`) aplica en una transacción las migraciones que faltan; si la base trae una versión mayor que la conocida, lanza `ErrorDatos`. Cada cambio del esquema es una migración nueva, nunca una edición de la anterior.
+
+| Tabla | Columnas | Restricciones |
+|---|---|---|
+| `tareas` | `id`, `nombre`, `orden`, `estimacion_min`, `predefinida`, `archivada` | `estimacion_min > 0`; `predefinida` y `archivada` valen 0 o 1 (`archivada` 0 por defecto) |
+| `mediciones` | `id`, `tarea_id`, `minutos`, `medida_en` | `tarea_id` → `tareas`; `minutos > 0`; índice `(tarea_id, medida_en DESC, id DESC)` |
+| `destinos` | `id`, `nombre`, `trayecto_min`, `colchon_min`, `archivado` | `trayecto_min >= 0`; `colchon_min >= 0` (5 por defecto); `archivado` 0 o 1 |
+| `planes` | `id`, `nombre`, `hora_plan`, `destino_id`, `estado`, `minutos_tarde`, `creado_en` | `nombre` y `minutos_tarde` admiten `NULL`; `destino_id` → `destinos`; `estado` en (`activo`, `cancelado`, `terminado`); `minutos_tarde >= 0`; índice único parcial `un_solo_plan_activo` sobre `planes(estado)` donde `estado = 'activo'` |
+| `plan_tareas` | `plan_id`, `posicion`, `tarea_id`, `duracion_min` | clave primaria `(plan_id, posicion)`; `plan_id` → `planes` con `ON DELETE CASCADE`; `tarea_id` → `tareas`; `duracion_min > 0` |
+| `ajustes` | `id`, `margen_min`, `preaviso_min` | una única fila (`id = 1`); ambos `>= 0` |
+
+Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base (`abrirBase`) y en la base en memoria de los tests.
+
+## Reglas
+
+- **Un plan activo a la vez.** Lo impone el índice único parcial de la base y lo comprueba `planes.crear` antes de insertar.
+- **Estados del plan.** Nace `activo`. Solo desde `activo` pasa a `cancelado` (`cancelar`) o `terminado` (`terminar`). No hay estado de «revisión pendiente»: es lógica sobre `hora_plan` (FE-012, FE-013).
+- **Puntualidad (`minutos_tarde`).** `NULL` = sin revisar; `0` = llegó a tiempo; `n > 0` = llegó `n` minutos tarde. Solo un plan `terminado` lo tiene distinto de `NULL`.
+- **Duración previa.** `plan_tareas.duracion_min` guarda la duración usada al planificar; no cambia cuando cambia la estimación de la tarea. El nombre de la tarea se lee con un `JOIN` (el actual).
+- **Archivar en vez de borrar.** Borrar una tarea propia o un destino los marca (`archivada` / `archivado` = 1). Desaparecen de `listar` y no se pueden usar en un plan nuevo, pero `obtener`, las mediciones y los planes históricos los siguen viendo. Las tareas predefinidas no se pueden archivar.
+- **Orden.** `tareas.orden` es el orden por defecto; una tarea nueva toma el máximo actual (archivadas incluidas) + 1. El orden de cada plan está en `plan_tareas.posicion`, desde 0.
+- **Fechas.** `hora_plan`, `creado_en` y `medida_en` son milisegundos desde 1970 (`number`), sin zona horaria. Los minutos son enteros.
+- **Validación.** El repositorio recorta los nombres (no pueden quedar vacíos), exige enteros en los minutos y lanza `ErrorDatos`, sin escribir nada, ante cualquier infracción o id inexistente.
+- **Sin avisos en la base.** No hay notificaciones programadas ni claves de ajustes fuera de `ajustes`.
+
+## Semilla
+
+La migración 1 inserta, con `predefinida = 1` y `orden` 1 a 6 (`src/datos/semilla.ts`):
+
+| Tarea | Estimación inicial (min) |
+|---|---|
+| Ducha con pelo | 25 |
+| Ducha rápida | 10 |
+| Vestirse | 10 |
+| Maquillarse | 15 |
+| Comer algo | 15 |
+| Preparar bolso | 5 |
+
+y la fila de `ajustes` con `margen_min = 10` y `preaviso_min = 10`. FE-005 sustituye las estimaciones con lo que diga la usuaria.
+
+## Acceso
+
+Solo `src/datos/repositorio.ts` escribe SQL. Las pantallas llaman `crearRepositorio(await abrirBase())` y las funciones de cálculo no tocan la base. Los tipos están en `src/datos/tipos.ts`.

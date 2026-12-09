@@ -15,6 +15,10 @@ export const textos = {
     tituloPrueba: "Ya Voy",
     cuerpoPrueba: "¡Prueba de aviso! Si suena, vamos bien.",
   },
+  datos: {
+    tareasGuardadas: "Tareas guardadas: {n}",
+    anadirPrueba: "Añadir tarea de prueba",
+  },
   humor: {
     empezarYa: [
       "¡Venga, que el reloj no espera!",

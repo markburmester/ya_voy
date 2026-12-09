@@ -336,3 +336,24 @@ Todos usan `crearBaseEnMemoria()` y una base nueva por test.
 - Una pantalla de historial, exportar o importar el perfil, varios planes activos, planes de otros días.
 - Instalar `expo-sqlite` o el development build (ENT-002).
 - Borrar definitivamente tareas o destinos archivados, y vaciar la base.
+
+## Ajuste al implementar
+
+- `YaVoy_FRONT/metro.config.js` (nuevo): añade `wasm` a `resolver.assetExts`. Sin él, Metro no resuelve `expo-sqlite/web/wa-sqlite/wa-sqlite.wasm` y la web falla al empaquetar («Unable to resolve ./wa-sqlite/wa-sqlite.wasm»). Es la configuración mínima de la documentación de SDK 58; las cabeceras COOP/COEP no han hecho falta para que la base abra, migre y persista en web.
+- `src/datos/baseDatos.ts`: los métodos con `params?` se declaran como dos sobrecargas (`runAsync(sql)` y `runAsync(sql, params)`, igual para `getAllAsync` y `getFirstAsync`). Con `params?: Parametro[]` en una sola firma, el compilador rechaza asignar `SQLiteDatabase` a `BaseDatos` (sus sobrecargas exigen `params` o lo reciben variádico). El comportamiento es el de la spec.
+- `src/datos/esquema.ts`: `migrar` compara con `MIGRACIONES.length` en el momento de la llamada, no con la constante `VERSION_ESQUEMA`, para que los tests de migración atómica e incremental puedan sustituir o ampliar `MIGRACIONES`. `VERSION_ESQUEMA` vale `MIGRACIONES.length` al cargar el módulo (1).
+- `tsconfig.json`: `"types"` pasa a `["jest", "node"]` para que `pruebas/baseEnMemoria.ts` vea `node:sqlite`. `@types/node` ya está en `node_modules` (transitivo); `package.json` no cambia.
+- Textos de la pantalla provisional en `src/tema/textos.ts` (`textos.datos`), como pide FE-016.
+- Decisiones donde la spec no distingue: `tareas.renombrar`, `tareas.fijarEstimacion` y `destinos.actualizar` aceptan ids archivados (solo rechazan los inexistentes) y un nombre de plan que queda vacío tras `trim` lanza `ErrorDatos` (un plan sin nombre se guarda con `null`). Registradas como FE-017 y FE-018 las dudas que dejan abiertas.
+
+## Verificación
+
+Fecha: 2026-12-09. Comprobaciones desde `YaVoy_FRONT`; las de navegador con `npx expo start --web --port 8081` y el navegador integrado. Node v24.18.0.
+
+1. Cumplido. `npm run typecheck` termina con código 0, `npm run lint` con código 0 y `npm test` con código 0: 14 suites y 125 tests en verde, 48 de ellos nuevos (`__tests__/datos/`). `npx expo-doctor`: 20/20 comprobaciones sin problemas.
+2. Cumplido. `__tests__/datos/esquema.test.ts` (6 tests): versión final igual a `VERSION_ESQUEMA`, las seis tablas, ajustes `{10, 10}`, semilla de seis tareas con `orden` 1 a 6 y `predefinida` verdadero, `migrar` dos veces sin duplicar, `ErrorDatos` ante `user_version` mayor, migración que falla a mitad sin tablas y con `user_version` 0, y migración 2 de prueba con los datos de la versión 1 conservados y `user_version` 2.
+3. Cumplido. `repositorioTareas` (11), `repositorioMediciones` (5), `repositorioDestinos` (8), `repositorioPlanes` (14) y `repositorioAjustes` (4) cubren las reglas descritas, incluidos: el índice único de plan activo (un `INSERT` directo de un segundo `activo` es rechazado por la base), el archivado sin romper el historial (el plan histórico sigue mostrando la tarea archivada con la duración prevista) y la atomicidad de `planes.crear` y `planes.reemplazarActivo` (tras cada fallo, `planes` y `plan_tareas` conservan sus filas).
+4. Cumplido. El compilador acepta `return db` de `openDatabaseAsync` como `BaseDatos` en `abrirBase.ts` sin `as`. `grep -rnE "node:sqlite|pruebas/" src` no devuelve coincidencias.
+5. Cumplido. `grep` de `fetch(`, `XMLHttpRequest`, `axios`, `WebSocket` y `http(s)://` en `src/datos/` no devuelve coincidencias; `package.json` no se ha modificado.
+6. Cumplido. `specs/modelo.md`, `specs/mapa.md` y `specs/validacion.md` actualizados como describe «Documentación»; `constitucion.md` y `plan_v1.md` no se han tocado.
+7. Cumplido en web, con limitación. Según la regla vigente de la constitución, recorrido en `http://localhost:8081` con el navegador integrado: (1) al abrir se ve «Tareas guardadas: 6»; (2) tras pulsar «Añadir tarea de prueba» pasa a «Tareas guardadas: 7»; (3) tras recargar la página por completo sigue en 7, sin consola de errores. Antes de añadir `metro.config.js` la web no empaquetaba (ver «Ajuste al implementar»). **Limitación:** en web `expo-sqlite` usa wa-sqlite sobre el almacenamiento del navegador, no el SQLite nativo de Android; recargar la página no equivale a quitar la app de recientes. Queda sin demostrar la persistencia del motor nativo en el Android del usuario.
