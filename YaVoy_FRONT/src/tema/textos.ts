@@ -8,6 +8,13 @@ export const textos = {
     atras: "Atrás",
     siguiente: "Siguiente",
   },
+  avisos: {
+    probar: "Probar aviso",
+    programado: "Aviso en 10 s: sal de la app y espera",
+    sinPermiso: "Sin permiso de notificaciones",
+    tituloPrueba: "Ya Voy",
+    cuerpoPrueba: "¡Prueba de aviso! Si suena, vamos bien.",
+  },
   humor: {
     empezarYa: [
       "¡Venga, que el reloj no espera!",

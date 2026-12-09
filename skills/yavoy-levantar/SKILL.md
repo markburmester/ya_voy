@@ -12,7 +12,7 @@ Arranca Metro para que el development build instalado en el Android del usuario 
 
 1. Comprueba que existe `YaVoy_FRONT/node_modules`. Si falta, ejecuta `npm install` en `YaVoy_FRONT/`.
 2. Comprueba si el puerto 8081 está libre. Si ya hay un Metro escuchando, no lances otro y avisa.
-3. El development build (`expo-dev-client`) debe estar instalado en el móvil. Si no lo está, díselo al usuario: se genera con `npx expo run:android` (necesita Android SDK y el móvil por USB) o con un build de EAS, que requiere su autorización expresa según la constitución.
+3. El development build (`expo-dev-client`) debe estar instalado en el móvil. Si no lo está, díselo al usuario: se genera con `npx expo run:android --device` (necesita Android SDK y el móvil por USB; requisitos y comandos en `YaVoy_FRONT/comandos.md`) o con un build de EAS, que requiere su autorización expresa según la constitución.
 
 ## Arrancar
 

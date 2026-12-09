@@ -197,3 +197,29 @@ Desde el móvil, el acceso es por la misma Wi‑Fi o, por USB, con `adb reverse 
 - El icono de notificación, los colores y el tema son de **FE-016**.
 - Quitar las dependencias de la plantilla es de **ENT-003**.
 - Quedan fuera EAS (`eas.json`, builds en la nube, OTA), la firma de release, la publicación en Play e iOS.
+
+## Verificación
+
+Estado: **cerrada**. Todos los criterios verificados o anotados como limitación de dispositivo según la regla vigente de `specs/validacion.md`. Sin recorridos en el móvil, sin `run:android`, sin EAS.
+
+Comprobaciones ejecutadas desde `YaVoy_FRONT/`:
+
+1. Dependencias: `npx expo install expo-dev-client expo-notifications expo-sqlite` las dejó en `dependencies`: `expo-dev-client` ~58.0.22, `expo-notifications` ~58.1.11, `expo-sqlite` ~58.0.18. `npx expo-doctor`: 20/20 checks passed. **Cumple.**
+2. `app.json`: `__tests__/configuracion-android.test.ts` (3 tests) en verde. El `expo-sqlite` del plugin, añadido por `expo install`, se conserva. **Cumple.**
+3. `npm run typecheck`: código 0. `npm test`: 8 suites y 78 tests en verde (5 nuevos: 3 de `configuracion-android`, 2 de `avisos/canal`). `npm run lint`: código 0. **Cumple.**
+4. `npx expo prebuild --clean --platform android --no-install`: código 0. `android/app/src/main/AndroidManifest.xml` declara `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, y no declara `USE_EXACT_ALARM`. `applicationId` en `android/app/build.gradle` es `com.markburmester.yavoy`. `android/` se borró después. **Cumple.** `RECEIVE_BOOT_COMPLETED` se declara en `app.json` (ver ajustes).
+5. `git status`: `android/` no aparece en los cambios. `git diff --check`: sin problemas. **Cumple.**
+6. `YaVoy_FRONT/comandos.md`, `specs/mapa.md` y `skills/yavoy-levantar/SKILL.md` actualizados como se describe. **Cumple.**
+7. (dispositivo, instalación) Sustituido por la web: `npx expo start --web --port 8081` respondió `packager-status:running`, y el bundle de `src/app/index` compila (200) y contiene «Probar aviso». **Limitación:** la instalación del APK, la pantalla de `expo-dev-client` y los ajustes de Android no se han comprobado (no hay Android SDK y no se ejecutó `run:android`). No bloquea el cierre.
+8. (dispositivo, permisos y aviso) En el navegador integrado, «Probar aviso» muestra «Sin permiso de notificaciones» y no aparecen errores en consola. `expo-notifications` avisa de que en web no maneja notificaciones. **Limitación:** los permisos de Android en tiempo de ejecución, el texto «Aviso en 10 s…» y la llegada de la notificación no se han comprobado. No bloquea el cierre.
+9. (dispositivo, con la app abierta) Igual que el 8 en web. **Limitación:** mostrar la notificación y su sonido no se han comprobado. No bloquea el cierre.
+
+Ajustes respecto a la spec:
+
+- `android.permissions` declara también `android.permission.RECEIVE_BOOT_COMPLETED`, por decisión del coordinador (usuario). La spec decía que lo añade `expo-notifications`; declararlo explícitamente hace que el manifiesto de la app lo incluya sin depender de la fusión de la librería.
+- El botón usa el componente `Boton` y los textos van en `textos.avisos` de `src/tema/textos.ts` (FE-016), en lugar de un `Pressable` con texto literal.
+- El `color` del plugin de `expo-notifications` es `#C23B22` (primario de la paleta clara de FE-016), no `#208AEF`, porque el color pertenece al tema.
+- `package.json` conserva `scripts.android` e `ios` en `expo start --android` y `expo start --ios`. El prebuild los cambió a `expo run:android` y `expo run:ios`, y se restauraron.
+- `crearCanalAvisos` importa `AndroidImportance` con nombre: el lint no resuelve `Notifications.AndroidImportance` como namespace.
+
+Hallazgos fuera de alcance: `skills/yavoy-levantar/SKILL.md` dice que `comandos.md` existirá «cuando exista (lo crea ENT-001)». Registrado como **SPEC-001** en `tasks/mark/tareas_spec.md`; el contador queda en SPEC-002.
