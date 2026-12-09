@@ -1,0 +1,30 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Claude Code
+.claude/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Builds nativos generados (expo prebuild)
+YaVoy_FRONT/android/
+YaVoy_FRONT/ios/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# macOS
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,46 @@
+# Validación
+
+Guía operativa para comprobar los criterios de una spec. Las reglas de cierre están en [la constitución](constitucion.md); el dominio está en [el modelo](modelo.md) y la estructura en [el mapa](mapa.md).
+
+## Elegir las comprobaciones
+
+- Lee los criterios y el código afectado. Elige la prueba más pequeña que demuestre cada criterio; amplía si el cambio afecta a más consumidores.
+- Si hay un fallo, registra el error. Distingue un defecto introducido, uno previo demostrado y un bloqueo de entorno. No atribuyas un fallo al estado previo sin evidencia.
+- No instales herramientas ni añadas runners solo para seguir esta guía. Usa los del proyecto y comunica las limitaciones.
+
+## App (`YaVoy_FRONT`)
+
+Desde `YaVoy_FRONT` (los scripts los crea **ENT-001**):
+
+```powershell
+npm run typecheck
+npm test
+```
+
+TypeScript usa la configuración del proyecto. No pases solo un archivo a `tsc` como sustituto de esa configuración. Si el proyecto ya tiene errores, compara con una ejecución anterior al cambio y revisa los archivos modificados y sus consumidores; no declares que todo el proyecto pasa.
+
+`npm test` ejecuta Jest. La lógica de cálculo (horario, estimación pesimista, retraso y recortes) se prueba con funciones puras y horas fijas: no dependas del reloj real; inyecta la hora actual como parámetro. Para cada arreglo de comportamiento, añade una prueba de regresión que detecte el fallo original.
+
+La persistencia se prueba a través de su repositorio con la base sustituida o en memoria, según lo que permita el proyecto; una prueba con la base sustituida no demuestra una migración real del esquema.
+
+No ejecutes builds de EAS, `eas update` ni publicaciones como comprobación rutinaria.
+
+## Dispositivo (criterios marcados `(dispositivo)`)
+
+Las notificaciones locales, los permisos de Android (notificaciones y alarmas exactas), el sonido propio, la cuenta atrás en segundo plano y la persistencia tras cerrar la app solo se comprueban en el Android del usuario con el development build instalado y Metro levantado (ver la skill `yavoy-levantar`).
+
+- Escribe en la spec el recorrido exacto y corto: qué abrir, qué introducir y qué debe observarse (por ejemplo, «crear un plan a +12 min con preaviso de 10 → llega el preaviso en ~2 min»). Usa horas cercanas para no esperar.
+- Pide el recorrido al usuario al final de la implementación, cuando el resto de criterios esté verificado. Registra lo que él observa, con plataforma y versión de Android si la da.
+- Si el usuario no puede hacerlo todavía, el criterio queda pendiente y la spec no se cierra.
+
+## Interfaz
+
+Para recorridos visuales rápidos se puede usar `npx expo start --web` y el navegador compartido, sabiendo que `expo-sqlite` y `expo-notifications` no se comportan igual en web: sirve para disposición y navegación, no como evidencia de persistencia ni de avisos.
+
+- Recorre el caso principal y el caso de error relevante.
+- Si afecta a navegación: apertura, cierre y botón atrás de Android.
+- Si afecta a formularios: teclado, foco, validación y conservación de datos.
+
+## Evidencia en la spec
+
+En la sección «Verificación» de cada spec, por criterio: comprobación ejecutada (comando o recorrido), resultado observado y, si aplica, lo pendiente o bloqueado. Un resultado esperado no es evidencia.
