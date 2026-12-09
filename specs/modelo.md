@@ -4,7 +4,7 @@ Datos e invariantes de Ya Voy tal como están implementados (**FE-001**). Todo v
 
 ## Esquema
 
-La versión del esquema vive en `PRAGMA user_version` (hoy **1**). `migrar(db)` (`src/datos/esquema.ts`) aplica en una transacción las migraciones que faltan; si la base trae una versión mayor que la conocida, lanza `ErrorDatos`. Cada cambio del esquema es una migración nueva, nunca una edición de la anterior.
+La versión del esquema vive en `PRAGMA user_version` (hoy **2**). `migrar(db)` (`src/datos/esquema.ts`) aplica en una transacción las migraciones que faltan; si la base trae una versión mayor que la conocida, lanza `ErrorDatos`. Cada cambio del esquema es una migración nueva, nunca una edición de la anterior.
 
 | Tabla | Columnas | Restricciones |
 |---|---|---|
@@ -13,7 +13,7 @@ La versión del esquema vive en `PRAGMA user_version` (hoy **1**). `migrar(db)` 
 | `destinos` | `id`, `nombre`, `trayecto_min`, `colchon_min`, `archivado` | `trayecto_min >= 0`; `colchon_min >= 0` (5 por defecto); `archivado` 0 o 1 |
 | `planes` | `id`, `nombre`, `hora_plan`, `destino_id`, `estado`, `minutos_tarde`, `creado_en` | `nombre` y `minutos_tarde` admiten `NULL`; `destino_id` → `destinos`; `estado` en (`activo`, `cancelado`, `terminado`); `minutos_tarde >= 0`; índice único parcial `un_solo_plan_activo` sobre `planes(estado)` donde `estado = 'activo'` |
 | `plan_tareas` | `plan_id`, `posicion`, `tarea_id`, `duracion_min` | clave primaria `(plan_id, posicion)`; `plan_id` → `planes` con `ON DELETE CASCADE`; `tarea_id` → `tareas`; `duracion_min > 0` |
-| `ajustes` | `id`, `margen_min`, `preaviso_min` | una única fila (`id = 1`); ambos `>= 0` |
+| `ajustes` | `id`, `margen_min`, `preaviso_min`, `onboarding_hecho` | una única fila (`id = 1`); los minutos `>= 0`; `onboarding_hecho` 0 o 1 (0 por defecto, migración 2, FE-005) |
 
 Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base (`abrirBase`) y en la base en memoria de los tests.
 
@@ -27,6 +27,7 @@ Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base 
 - **Orden.** `tareas.orden` es el orden por defecto; una tarea nueva toma el máximo actual (archivadas incluidas) + 1. El orden de cada plan está en `plan_tareas.posicion`, desde 0.
 - **Fechas.** `hora_plan`, `creado_en` y `medida_en` son milisegundos desde 1970 (`number`), sin zona horaria. Los minutos son enteros.
 - **Validación.** El repositorio recorta los nombres (no pueden quedar vacíos), exige enteros en los minutos y lanza `ErrorDatos`, sin escribir nada, ante cualquier infracción o id inexistente.
+- **Onboarding.** `ajustes.onboarding_hecho` vale 0 hasta que la usuaria completa el onboarding. `onboarding.completar` guarda en una sola transacción la estimación de cada tarea predefinida (sin crear mediciones) y pone la marca a 1; una vez en 1 no se puede volver a llamar, para no pisar estimaciones editadas después. `Ajustes` y `ajustes.guardar` no incluyen la marca.
 - **Sin avisos en la base.** No hay notificaciones programadas ni claves de ajustes fuera de `ajustes`.
 
 ## Semilla
@@ -42,7 +43,7 @@ La migración 1 inserta, con `predefinida = 1` y `orden` 1 a 6 (`src/datos/semil
 | Comer algo | 15 |
 | Preparar bolso | 5 |
 
-y la fila de `ajustes` con `margen_min = 10` y `preaviso_min = 10`. FE-005 sustituye las estimaciones con lo que diga la usuaria.
+y la fila de `ajustes` con `margen_min = 10` y `preaviso_min = 10`. El onboarding (FE-005) sustituye una sola vez esas estimaciones con las que indique la usuaria.
 
 ## Acceso
 

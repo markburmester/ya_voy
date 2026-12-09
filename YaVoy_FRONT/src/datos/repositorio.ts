@@ -46,6 +46,10 @@ export type Repositorio = {
     leer(): Promise<Ajustes>;
     guardar(cambios: Partial<Ajustes>): Promise<Ajustes>;
   };
+  onboarding: {
+    hecho(): Promise<boolean>;
+    completar(estimaciones: { tareaId: number; estimacionMin: number }[]): Promise<void>;
+  };
 };
 
 type FilaTarea = {
@@ -456,5 +460,44 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
     },
   };
 
-  return { tareas, mediciones, destinos, planes, ajustes };
+  const onboarding: Repositorio['onboarding'] = {
+    async hecho() {
+      const fila = await db.getFirstAsync<{ onboarding_hecho: number }>(
+        'SELECT onboarding_hecho FROM ajustes WHERE id = 1',
+      );
+      if (!fila) {
+        throw new ErrorDatos('Faltan los ajustes');
+      }
+      return fila.onboarding_hecho === 1;
+    },
+
+    async completar(estimaciones) {
+      await db.withTransactionAsync(async () => {
+        if (await onboarding.hecho()) {
+          throw new ErrorDatos('El onboarding ya está hecho');
+        }
+        const vistas = new Set<number>();
+        for (const item of estimaciones) {
+          validarEntero(item.estimacionMin, 1, 'estimacionMin');
+          if (vistas.has(item.tareaId)) {
+            throw new ErrorDatos(`La tarea ${item.tareaId} está repetida`);
+          }
+          vistas.add(item.tareaId);
+          const tarea = await filaTarea(item.tareaId);
+          if (tarea.predefinida !== 1) {
+            throw new ErrorDatos(`La tarea ${item.tareaId} no es predefinida`);
+          }
+        }
+        for (const item of estimaciones) {
+          await db.runAsync('UPDATE tareas SET estimacion_min = ? WHERE id = ?', [
+            item.estimacionMin,
+            item.tareaId,
+          ]);
+        }
+        await db.runAsync('UPDATE ajustes SET onboarding_hecho = 1 WHERE id = 1');
+      });
+    },
+  };
+
+  return { tareas, mediciones, destinos, planes, ajustes, onboarding };
 }

@@ -15,9 +15,12 @@ export const textos = {
     tituloPrueba: "Ya Voy",
     cuerpoPrueba: "¡Prueba de aviso! Si suena, vamos bien.",
   },
-  datos: {
-    tareasGuardadas: "Tareas guardadas: {n}",
-    anadirPrueba: "Añadir tarea de prueba",
+  onboarding: {
+    titulo: "Antes de empezar",
+    intro: "¿Cuánto crees que tardas en cada cosa? Sin trampas: luego la app aprende de lo que midas de verdad.",
+    minutos: "{n} min",
+    listo: "Listo",
+    error: "No he podido guardar tus tiempos. Inténtalo otra vez.",
   },
   humor: {
     empezarYa: [

@@ -60,6 +60,11 @@ export const MIGRACIONES: ((db: BaseDatos) => Promise<void>)[] = [
       );
     }
   },
+  async (db) => {
+    await db.execAsync(
+      'ALTER TABLE ajustes ADD COLUMN onboarding_hecho INTEGER NOT NULL DEFAULT 0 CHECK (onboarding_hecho IN (0, 1))',
+    );
+  },
 ];
 
 export const VERSION_ESQUEMA: number = MIGRACIONES.length;

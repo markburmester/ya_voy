@@ -113,3 +113,21 @@ El inicio muestra hoy el contador «Tareas guardadas: N» y el botón «Añadir 
 - Permisos de notificaciones y de alarmas exactas, y su explicación previa: **FE-010**.
 - Ajustes de margen y preaviso: **FE-015**.
 - Botón de saltar el onboarding, un paso por tarea y entrada por teclado numérico (descartados en esta spec).
+
+## Verificación
+
+Desde `YaVoy_FRONT`, tras la implementación. Regla vigente: nada se comprueba en el móvil; los criterios `(dispositivo)` se recorrieron en el navegador integrado con `npx expo start --web --port 8081`.
+
+1. `npm run typecheck`, `npm run lint` y `npm test`: sin errores. Jest: 16 suites y 143 tests pasados.
+2. `__tests__/calculo/minutosOnboarding.test.ts`: 10→+5 = 15, 10→−1 = 9, 178→+5 = 180, 3→−5 = 1, 1→−1 = 1, 180→+1 = 180; 500 y 0 devuelven valores dentro de [1, 180]. Pasa.
+3. `__tests__/datos/esquema.test.ts`: `VERSION_ESQUEMA` es 2; una base solo con la migración 1 pasa a la 2 conservando las 6 tareas (incluida una estimación editada) y la fila de `ajustes`, con `onboarding_hecho = 0`; `migrar` dos veces no cambia nada; la base nueva termina con `user_version = 2`. Pasa.
+4. `repositorioOnboarding.test.ts`: `hecho()` es `false` en una base recién migrada. Pasa.
+5. Mismo archivo: `completar` con las 6 predefinidas deja `tareas.listar()` con las nuevas estimaciones, `hecho()` en `true` y `mediciones` con 0 filas. Pasa.
+6. Mismo archivo: `tareaId` inexistente, tarea no predefinida, `tareaId` repetido y `estimacionMin` 0, −3, 2.5 y NaN (siempre en el último elemento) lanzan `ErrorDatos`; las estimaciones quedan iguales (25, 10, 10, 15, 15, 5) y `hecho()` en `false`. Pasa.
+7. Mismo archivo: segunda llamada a `completar` lanza `ErrorDatos` y deja las estimaciones, incluida la cambiada con `fijarEstimacion`. Pasa.
+8. Mismo archivo: `ajustes.leer()` devuelve solo `margenMin` y `preavisoMin`; `ajustes.guardar` no altera `onboarding_hecho`. Pasa.
+9. Navegador, `/onboarding` con base nueva: se ven título «Antes de empezar», introducción, las 6 tareas en orden con 25, 10, 10, 15, 15 y 5 min y «Listo»; no hay texto de saltar. `+5` en «Preparar bolso» muestra 10 min; tres `−5` lo dejan en 1 con `−5` y `−1` deshabilitados; `+5` repetido en «Ducha con pelo» se detiene en 180 con `+1` y `+5` deshabilitados. «Listo» navega a `/` (texto «Ya Voy», «Probar aviso»). Consola sin errores (solo avisos de `expo-notifications` en web). Los clics se hicieron con JavaScript sobre los elementos `role=button`, no con ratón.
+10. Navegador: tras completar, recargar y abrir `/onboarding` redirige a `/` sin mostrar la pantalla; la base de la web conservó el dato. Limitación: es el almacenamiento de `expo-sqlite` en web, no el de Android.
+11. Navegador: el inicio muestra solo «Ya Voy» y «Probar aviso»; ya no aparecen «Tareas guardadas» ni «Añadir tarea de prueba».
+
+Limitaciones: no se probó el botón atrás de Android (punto 5 de la pantalla) ni el almacenamiento nativo; el caso de error de `completar` en la pantalla no se recorrió (la lógica está cubierta por los tests del criterio 6).

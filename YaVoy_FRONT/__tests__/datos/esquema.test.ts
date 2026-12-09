@@ -21,7 +21,7 @@ describe('migrar', () => {
     const db = crearBaseEnMemoria();
     await migrar(db);
 
-    expect(VERSION_ESQUEMA).toBe(1);
+    expect(VERSION_ESQUEMA).toBe(2);
     expect(await version(db)).toBe(VERSION_ESQUEMA);
     expect(await nombresDeTablas(db)).toEqual([
       'ajustes',
@@ -92,6 +92,32 @@ describe('migrar', () => {
       expect(await version(db)).toBe(0);
     });
 
+    it('migra de la versión 1 a la 2 conservando datos y con onboarding_hecho en 0', async () => {
+      MIGRACIONES.splice(1);
+      const db = crearBaseEnMemoria();
+      await migrar(db);
+      expect(await version(db)).toBe(1);
+      await db.runAsync('UPDATE tareas SET estimacion_min = 40 WHERE orden = 1');
+
+      MIGRACIONES.splice(0, MIGRACIONES.length, ...originales);
+      await migrar(db);
+      await migrar(db);
+
+      expect(await version(db)).toBe(2);
+      const total = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM tareas');
+      expect(total?.n).toBe(6);
+      const primera = await db.getFirstAsync<{ estimacion_min: number }>(
+        'SELECT estimacion_min FROM tareas WHERE orden = 1',
+      );
+      expect(primera?.estimacion_min).toBe(40);
+      const ajustes = await db.getFirstAsync<{
+        margen_min: number;
+        preaviso_min: number;
+        onboarding_hecho: number;
+      }>('SELECT margen_min, preaviso_min, onboarding_hecho FROM ajustes');
+      expect(ajustes).toEqual({ margen_min: 10, preaviso_min: 10, onboarding_hecho: 0 });
+    });
+
     it('aplica solo las migraciones que faltan y conserva los datos', async () => {
       const db = crearBaseEnMemoria();
       await migrar(db);
@@ -102,7 +128,7 @@ describe('migrar', () => {
       });
       await migrar(db);
 
-      expect(await version(db)).toBe(2);
+      expect(await version(db)).toBe(3);
       const destino = await db.getFirstAsync<{
         nombre: string;
         trayecto_min: number;
