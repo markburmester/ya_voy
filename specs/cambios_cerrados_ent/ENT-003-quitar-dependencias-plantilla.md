@@ -79,3 +79,17 @@ Es independiente: puede hacerse antes o después. Si ENT-002 ya está implementa
 - Las dependencias que añade ENT-002 y el sonido propio de ENT-004.
 - Volver a añadir un paquete retirado cuando una spec FE lo necesite (por ejemplo `expo-image` o fuentes propias): lo instalará esa spec con `npx expo install`.
 - Borrar assets de la plantilla (`assets/expo.icon`, imágenes) o cambiar iconos, que son de FE-016.
+
+## Verificación
+
+Ejecutado el 2026-12-09 en Windows 11, desde `YaVoy_FRONT/`, tras `npm uninstall` de los siete paquetes. Antes del cambio se ejecutaron las mismas comprobaciones como línea base.
+
+1. `package.json` sin los siete paquetes y con el resto conservado. Comprobación: `npm ls --depth=0` y `git diff` de `package.json`. Resultado: el diff solo borra las siete líneas (`@expo/ui`, `expo-device`, `expo-font`, `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`). `npm ls --depth=0` lista `expo@58.1.2`, `expo-router@58.0.35`, `expo-constants`, `expo-linking`, `expo-splash-screen`, `expo-status-bar`, `expo-system-ui`, `react@19.3.0`, `react-dom`, `react-native@0.88.1`, `react-native-web`, `react-native-safe-area-context`, `react-native-screens`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` y las devDependencies. `package-lock.json` solo tiene borrados (132 líneas, sin versiones cambiadas).
+2. `npm run typecheck`, `npm test` y `npm run lint`. Resultado: antes y después, código 0. Jest: 1 suite, 1 test, pasa.
+3. `npx expo-doctor`. Resultado: antes y después, «20/20 checks passed. No issues detected!». Sin avisos.
+4. Pantalla en web. Comprobación: `npx expo start --web --port 8081` en segundo plano, `curl http://localhost:8081/` (el HTML contiene «Ya Voy»), recorrido en el navegador integrado (texto de la página: «Ya Voy»; consola: sin entradas de error) y `grep` de errores en la salida de Metro (0 coincidencias). Después se detuvo el proceso. Resultado: cumple.
+5. `git status`. Resultado: solo `YaVoy_FRONT/package.json` y `YaVoy_FRONT/package-lock.json` modificados.
+
+Observación ajena a la spec: npm avisa de que `@parcel/watcher@2.6.0` tiene scripts de instalación sin aprobar (`allow-scripts`). No se ha tocado.
+
+No hay criterios `(dispositivo)`. Pendiente: nada.
