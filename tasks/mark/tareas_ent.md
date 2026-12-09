@@ -10,8 +10,5 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **ENT-002** Preparar el development build de Android con notificaciones
-  Requiere **ENT-001**. Añadir `expo-dev-client`, `expo-notifications` (plugin con el sonido propio y el canal de Android), `expo-sqlite`, permisos `POST_NOTIFICATIONS` y de alarmas exactas, identificador de paquete de la app. Documentar cómo generar e instalar el build (`npx expo run:android` o EAS con autorización).
-
 - [ ] **ENT-003** Quitar dependencias de la plantilla que no se usan
   `YaVoy_FRONT/package.json` conserva de la plantilla `default` paquetes que la app no importa tras el reset (`@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-image`, `expo-web-browser`, `expo-device`…). Revisar cuáles sobran sin romper `expo-doctor` ni Expo Router.
