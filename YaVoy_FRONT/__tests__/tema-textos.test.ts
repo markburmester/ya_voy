@@ -1,0 +1,118 @@
+import { textos, interpolar, elegirVariante } from "@/tema/textos";
+
+const CLAVE = /^[a-z][a-zA-Z0-9]*$/;
+const MARCADOR = /\{([^{}]+)\}/g;
+
+function marcadoresDe(plantilla: string): string[] {
+  return [...plantilla.matchAll(MARCADOR)].map((m) => m[1]).sort();
+}
+
+describe("interpolar", () => {
+  it("sustituye el marcador por su valor", () => {
+    expect(interpolar("Faltan {minutos} min", { minutos: 12 })).toBe("Faltan 12 min");
+  });
+
+  it("sustituye todas las apariciones de un marcador repetido", () => {
+    expect(interpolar("{n} y {n}", { n: 3 })).toBe("3 y 3");
+  });
+
+  it("devuelve igual una plantilla sin marcadores", () => {
+    expect(interpolar("Hola", {})).toBe("Hola");
+  });
+
+  it("lanza Error si falta el valor de un marcador", () => {
+    expect(() => (interpolar as (p: string, v: object) => string)("Faltan {minutos}", {})).toThrow(
+      Error,
+    );
+  });
+
+  it("ignora los valores sobrantes", () => {
+    expect(interpolar("Hola {nombre}", { nombre: "Ana", extra: 1 } as { nombre: string })).toBe(
+      "Hola Ana",
+    );
+  });
+
+  it("el compilador rechaza un marcador sin valor", () => {
+    const sinValor = () => {
+      // @ts-expect-error falta el valor de {minutos}
+      return interpolar("Faltan {minutos} min", {});
+    };
+    expect(typeof sinValor).toBe("function");
+  });
+});
+
+describe("elegirVariante", () => {
+  const variantes = ["a", "b", "c"] as const;
+
+  it("elige según el generador inyectado", () => {
+    expect(elegirVariante(variantes, () => 0)).toBe("a");
+    expect(elegirVariante(variantes, () => 0.5)).toBe("b");
+    expect(elegirVariante(variantes, () => 0.999)).toBe("c");
+  });
+
+  it("con una sola variante la devuelve sin llamar a azar", () => {
+    const azar = jest.fn(() => 0.5);
+    expect(elegirVariante(["unica"], azar)).toBe("unica");
+    expect(azar).not.toHaveBeenCalled();
+  });
+
+  it("sin azar devuelve siempre un elemento de la lista", () => {
+    for (let i = 0; i < 50; i++) {
+      expect(variantes).toContain(elegirVariante(variantes));
+    }
+  });
+});
+
+function entradasDelCatalogo(): { ruta: string; valor: string | readonly string[] }[] {
+  const salida: { ruta: string; valor: string | readonly string[] }[] = [];
+  for (const [grupo, entradas] of Object.entries(textos)) {
+    for (const [clave, valor] of Object.entries(entradas)) {
+      salida.push({ ruta: `${grupo}.${clave}`, valor: valor as string | readonly string[] });
+    }
+  }
+  return salida;
+}
+
+describe("catálogo textos", () => {
+  it("todas las cadenas son no vacías", () => {
+    for (const { valor } of entradasDelCatalogo()) {
+      const variantes = typeof valor === "string" ? [valor] : valor;
+      for (const variante of variantes) {
+        expect(variante.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("las variantes de una entrada usan los mismos marcadores", () => {
+    for (const { ruta, valor } of entradasDelCatalogo()) {
+      if (typeof valor === "string") continue;
+      const primeras = marcadoresDe(valor[0]);
+      for (const variante of valor) {
+        expect({ ruta, marcadores: marcadoresDe(variante) }).toEqual({ ruta, marcadores: primeras });
+      }
+    }
+  });
+
+  it("cada entrada de humor tiene al menos 2 variantes", () => {
+    for (const valor of Object.values(textos.humor)) {
+      expect(valor.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("app.nombre es 'Ya Voy' y existen las claves de general y humor", () => {
+    expect(textos.app.nombre).toBe("Ya Voy");
+    expect(Object.keys(textos.general).sort()).toEqual(
+      ["aceptar", "atras", "borrar", "cancelar", "guardar", "siguiente"],
+    );
+    expect(Object.keys(textos.humor).sort()).toEqual(["empezarYa", "llegasTarde"]);
+  });
+
+  it("todas las claves cumplen /^[a-z][a-zA-Z0-9]*$/", () => {
+    for (const [grupo, entradas] of Object.entries(textos)) {
+      expect(grupo).toMatch(CLAVE);
+      for (const clave of Object.keys(entradas)) {
+        expect(clave).toMatch(CLAVE);
+      }
+    }
+  });
+});

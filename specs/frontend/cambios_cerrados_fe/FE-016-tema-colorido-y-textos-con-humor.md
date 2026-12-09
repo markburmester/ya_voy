@@ -232,3 +232,31 @@ Comprobables con tests y compilador, desde `YaVoy_FRONT`. Los tests viven en `__
 - Internacionalización: la app es solo en español, sin librería de i18n.
 - Más componentes (tarjetas, campos de texto, listas, diálogos): los añade la tarea que los necesite.
 - Pruebas de renderizado de componentes (no hay librería de testing de React en el proyecto): los componentes se comprueban con el compilador y en web.
+
+## Ajuste al implementar
+
+- `YaVoy_FRONT/app.json`: `web.output` pasa de `"server"` a `"single"`. Con `server`, el HTML inicial lo renderiza el servidor sin `prefers-color-scheme` y la hidratación deja la paleta clara cuando el sistema está en oscuro. La app es solo Android; la web solo sirve para verificar. El mapa no menciona el modo de salida, así que no cambia.
+
+## Verificación
+
+Fecha: 2026-12-09. Comprobaciones desde `YaVoy_FRONT`, con `npx expo start --web --port 8081` para las de navegador.
+
+1. Cumplido. `npm run typecheck` termina con código 0 y `npm run lint` con código 0.
+2. Cumplido. `__tests__/tema-paleta.test.ts`: `elegirPaleta("dark")` devuelve la paleta oscura; `"light"`, `null` y `undefined` devuelven la clara.
+3. Cumplido. Mismo archivo: todos los valores son `#RRGGBB` y ambas paletas tienen las mismas claves.
+4. Cumplido. Mismo archivo: `contraste` da 21 para negro/blanco, 1 para blanco/blanco, es simétrica y lanza `Error` con formatos no válidos.
+5. Cumplido. Mismo archivo: los seis pares superan 4.5 en ambas paletas.
+6. Cumplido. `__tests__/tema-textos.test.ts`: `interpolar` (valor, repetición, sin marcadores, error por valor ausente, sobrantes). El `@ts-expect-error` del marcador sin valor lo valida `npm run typecheck`.
+7. Cumplido. Mismo archivo: `elegirVariante` con `azar` inyectado, una sola variante sin llamar a `azar`, y sin `azar`.
+8. Cumplido. Mismo archivo: cadenas no vacías y mismos marcadores en las variantes de cada entrada.
+9. Cumplido. Mismo archivo: al menos 2 variantes en `humor`, `app.nombre` igual a «Ya Voy» y claves de `general` y `humor`.
+10. Cumplido. Mismo archivo: todas las claves cumplen `/^[a-z][a-zA-Z0-9]*$/`.
+11. Cumplido. `npm test`: 6 suites y 73 tests pasan, código 0, incluido `entorno.test.ts`.
+12. Cumplido. `grep` sobre `src/app` y `src/componentes` no encuentra `#RRGGBB` ni «Ya Voy». Fuera de `textos.ts`, «Ya Voy» solo aparece en `app.json`.
+13. Cumplido en la web con `web.output: "single"`. Carga directa en oscuro (recarga con emulación `dark`): fondo `rgb(26, 20, 32)` y texto `rgb(252, 244, 239)`. Carga directa en claro: fondo `rgb(255, 248, 243)` y texto `rgb(43, 29, 23)`. La consola no muestra errores de hidratación ni de otro tipo.
+14. Cumplido con una ruta temporal que se borró después. `Boton` primario, secundario y deshabilitado usan los colores de la paleta en ambos modos, con carga directa. El deshabilitado tiene `aria-disabled="true"` y opacidad 0.5. Pulsar el primario con el ratón suma 1 en el contador. Un clic despachado sobre el deshabilitado no llama a `onPress` (el contador sigue en 1). La consola no muestra errores.
+15. Limitación, no verificable en web. `(dispositivo)`: el modo del sistema en Android, la barra de estado y el development build requieren ENT-002 y el móvil del usuario. Según la decisión del 2026-12-09 no impide el cierre. En el navegador solo se comprueba el cambio de paleta con `prefers-color-scheme`.
+
+Limitaciones anotadas: `StatusBar style="auto"` no se puede ver en web; el criterio 15 depende de ENT-002 y del Android del usuario.
+
+Hallazgo no incorporado: `src/tema/textosDiferencia.ts` (FE-003) queda fuera de `textos.ts`, como excluye la spec. La frase «Todos los textos de la app viven en textos.ts» es más amplia que esa exclusión; se documenta en `specs/mapa.md`.

@@ -1,21 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pantalla } from "@/componentes/Pantalla";
+import { Texto } from "@/componentes/Texto";
+import { textos } from "@/tema/textos";
 
 export default function Inicio() {
   return (
-    <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>Ya Voy</Text>
-    </View>
+    <Pantalla style={{ alignItems: "center", justifyContent: "center" }}>
+      <Texto variante="titulo">{textos.app.nombre}</Texto>
+    </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  titulo: {
-    fontSize: 32,
-    fontWeight: "bold",
-  },
-});
