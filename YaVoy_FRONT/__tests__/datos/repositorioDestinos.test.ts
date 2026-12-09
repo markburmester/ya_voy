@@ -86,6 +86,49 @@ describe('repositorio.destinos', () => {
     ]);
   });
 
+  it('listar ordena con criterio de español y desempata por id', async () => {
+    const repo = await preparar();
+    await repo.destinos.crear({ nombre: 'Zapatería', trayectoMin: 5 });
+    await repo.destinos.crear({ nombre: 'Álamo', trayectoMin: 5 });
+    await repo.destinos.crear({ nombre: 'Ñandú', trayectoMin: 5 });
+    await repo.destinos.crear({ nombre: 'nuria', trayectoMin: 5 });
+    await repo.destinos.crear({ nombre: 'Olmo', trayectoMin: 5 });
+    const primero = await repo.destinos.crear({ nombre: 'Casa', trayectoMin: 5 });
+    const segundo = await repo.destinos.crear({ nombre: 'casa', trayectoMin: 9 });
+    const archivado = await repo.destinos.crear({ nombre: 'Bar', trayectoMin: 5 });
+    await repo.destinos.archivar(archivado.id);
+
+    const nombres = (await repo.destinos.listar()).map((d) => d.nombre);
+    expect(nombres).toEqual(['Álamo', 'Casa', 'casa', 'nuria', 'Ñandú', 'Olmo', 'Zapatería']);
+    const ids = (await repo.destinos.listar()).map((d) => d.id);
+    expect(ids.indexOf(primero.id)).toBeLessThan(ids.indexOf(segundo.id));
+    expect(ids).not.toContain(archivado.id);
+  });
+
+  it('actualizar rechaza un destino archivado sin cambiar nada', async () => {
+    const repo = await preparar();
+    const destino = await repo.destinos.crear({ nombre: 'Trabajo', trayectoMin: 30 });
+    await repo.destinos.archivar(destino.id);
+
+    await expect(repo.destinos.actualizar(destino.id, {})).rejects.toBeInstanceOf(ErrorDatos);
+    await expect(repo.destinos.actualizar(destino.id, { trayectoMin: 45 })).rejects.toBeInstanceOf(
+      ErrorDatos,
+    );
+    expect(await repo.destinos.obtener(destino.id)).toEqual(destino);
+  });
+
+  it('actualizar sigue funcionando con un destino activo', async () => {
+    const repo = await preparar();
+    const destino = await repo.destinos.crear({ nombre: 'Trabajo', trayectoMin: 30 });
+    await repo.destinos.actualizar(destino.id, { trayectoMin: 35 });
+
+    expect(await repo.destinos.obtener(destino.id)).toEqual({ ...destino, trayectoMin: 35 });
+    await expect(repo.destinos.actualizar(999, { nombre: 'X' })).rejects.toBeInstanceOf(ErrorDatos);
+    await expect(repo.destinos.actualizar(destino.id, { trayectoMin: -2 })).rejects.toBeInstanceOf(
+      ErrorDatos,
+    );
+  });
+
   it('crear rechaza valores negativos, no enteros y nombres vacíos', async () => {
     const repo = await preparar();
     await expect(repo.destinos.crear({ nombre: 'X', trayectoMin: -1 })).rejects.toBeInstanceOf(

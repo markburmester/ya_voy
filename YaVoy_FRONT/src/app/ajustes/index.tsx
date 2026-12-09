@@ -1,0 +1,215 @@
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
+
+import { type ErrorMinutos, RANGOS, validarAjustes } from "@/calculo/ajustes";
+import { Boton } from "@/componentes/Boton";
+import { CampoMinutos, textoErrorMinutos } from "@/componentes/CampoMinutos";
+import { Pantalla } from "@/componentes/Pantalla";
+import { Texto } from "@/componentes/Texto";
+import { abrirBase } from "@/datos/abrirBase";
+import { crearRepositorio } from "@/datos/repositorio";
+import type { Destino } from "@/datos/tipos";
+import { interpolar, textos } from "@/tema/textos";
+import { useTema } from "@/tema/useTema";
+
+type ErroresAjustes = { margenMin?: ErrorMinutos; preavisoMin?: ErrorMinutos };
+
+function confirmar(mensaje: string): Promise<boolean> {
+  if (Platform.OS === "web") {
+    return Promise.resolve(window.confirm(mensaje));
+  }
+  return new Promise((resolver) => {
+    Alert.alert(
+      mensaje,
+      undefined,
+      [
+        { text: textos.general.cancelar, style: "cancel", onPress: () => resolver(false) },
+        { text: textos.general.borrar, style: "destructive", onPress: () => resolver(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolver(false) },
+    );
+  });
+}
+
+export default function Ajustes() {
+  const { espaciado, paleta, radios } = useTema();
+  const router = useRouter();
+  const [margen, setMargen] = useState("");
+  const [preaviso, setPreaviso] = useState("");
+  const [errores, setErrores] = useState<ErroresAjustes>({});
+  const [avisoAjustes, setAvisoAjustes] = useState<string | null>(null);
+  const [destinos, setDestinos] = useState<Destino[] | null>(null);
+  const [avisoDestinos, setAvisoDestinos] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let vigente = true;
+      async function cargar() {
+        try {
+          const repo = crearRepositorio(await abrirBase());
+          const [ajustes, lista] = await Promise.all([repo.ajustes.leer(), repo.destinos.listar()]);
+          if (vigente) {
+            setMargen(String(ajustes.margenMin));
+            setPreaviso(String(ajustes.preavisoMin));
+            setDestinos(lista);
+          }
+        } catch (error) {
+          console.error(error);
+          if (vigente) {
+            setAvisoAjustes(textos.ajustes.errorCargar);
+          }
+        }
+      }
+      cargar();
+      return () => {
+        vigente = false;
+      };
+    }, []),
+  );
+
+  function cambiarMargen(texto: string) {
+    setMargen(texto);
+    setErrores((e) => ({ ...e, margenMin: undefined }));
+    setAvisoAjustes(null);
+  }
+
+  function cambiarPreaviso(texto: string) {
+    setPreaviso(texto);
+    setErrores((e) => ({ ...e, preavisoMin: undefined }));
+    setAvisoAjustes(null);
+  }
+
+  async function guardarAjustes() {
+    const resultado = validarAjustes({ margen, preaviso });
+    if (!resultado.ok) {
+      setErrores(resultado.errores);
+      setAvisoAjustes(null);
+      return;
+    }
+    setErrores({});
+    try {
+      const repo = crearRepositorio(await abrirBase());
+      const guardados = await repo.ajustes.guardar(resultado.ajustes);
+      setMargen(String(guardados.margenMin));
+      setPreaviso(String(guardados.preavisoMin));
+      setAvisoAjustes(textos.ajustes.guardado);
+    } catch (error) {
+      console.error(error);
+      setAvisoAjustes(textos.ajustes.errorGuardar);
+    }
+  }
+
+  async function borrarDestino(destino: Destino) {
+    const confirmado = await confirmar(
+      interpolar(textos.ajustes.confirmarBorrar, { nombre: destino.nombre }),
+    );
+    if (!confirmado) {
+      return;
+    }
+    try {
+      const repo = crearRepositorio(await abrirBase());
+      await repo.destinos.archivar(destino.id);
+      setDestinos(await repo.destinos.listar());
+      setAvisoDestinos(null);
+    } catch (error) {
+      console.error(error);
+      setAvisoDestinos(textos.ajustes.errorBorrar);
+    }
+  }
+
+  const tarjeta = {
+    backgroundColor: paleta.superficie,
+    borderRadius: radios.m,
+    padding: espaciado.m,
+    gap: espaciado.m,
+  } as const;
+
+  return (
+    <Pantalla>
+      <ScrollView contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}>
+        <View style={{ alignItems: "flex-start" }}>
+          <Boton
+            variante="secundario"
+            titulo={textos.general.atras}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          />
+        </View>
+        <Texto variante="titulo">{textos.ajustes.titulo}</Texto>
+
+        <View style={tarjeta}>
+          <CampoMinutos
+            etiqueta={textos.ajustes.margen}
+            valor={margen}
+            onCambio={cambiarMargen}
+            rango={RANGOS.margenMin}
+            error={errores.margenMin ? textoErrorMinutos(errores.margenMin, RANGOS.margenMin) : undefined}
+          />
+          <Texto variante="pequeno" color="textoSuave">
+            {textos.ajustes.margenAyuda}
+          </Texto>
+          <CampoMinutos
+            etiqueta={textos.ajustes.preaviso}
+            valor={preaviso}
+            onCambio={cambiarPreaviso}
+            rango={RANGOS.preavisoMin}
+            error={
+              errores.preavisoMin ? textoErrorMinutos(errores.preavisoMin, RANGOS.preavisoMin) : undefined
+            }
+          />
+          <Texto variante="pequeno" color="textoSuave">
+            {textos.ajustes.preavisoAyuda}
+          </Texto>
+          {avisoAjustes ? <Texto color="textoSuave">{avisoAjustes}</Texto> : null}
+          <Boton titulo={textos.general.guardar} onPress={guardarAjustes} />
+        </View>
+
+        <View style={{ gap: espaciado.m }}>
+          <Texto variante="subtitulo">{textos.ajustes.destinos}</Texto>
+          {destinos && destinos.length === 0 ? (
+            <Texto color="textoSuave">{textos.ajustes.vacio}</Texto>
+          ) : null}
+          {(destinos ?? []).map((destino) => (
+            <View
+              key={destino.id}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: espaciado.s,
+                backgroundColor: paleta.superficie,
+                borderRadius: radios.m,
+                padding: espaciado.m,
+              }}
+            >
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({ pathname: "/ajustes/destino", params: { id: String(destino.id) } })
+                }
+                style={{ flex: 1, gap: espaciado.xs }}
+              >
+                <Texto variante="subtitulo">{destino.nombre}</Texto>
+                <Texto variante="pequeno" color="textoSuave">
+                  {interpolar(textos.ajustes.resumen, {
+                    trayecto: destino.trayectoMin,
+                    colchon: destino.colchonMin,
+                  })}
+                </Texto>
+              </Pressable>
+              <Boton
+                variante="secundario"
+                titulo={textos.ajustes.borrar}
+                onPress={() => borrarDestino(destino)}
+              />
+            </View>
+          ))}
+          {avisoDestinos ? <Texto color="error">{avisoDestinos}</Texto> : null}
+          <Boton
+            titulo={textos.ajustes.anadir}
+            onPress={() => router.push("/ajustes/destino")}
+          />
+        </View>
+      </ScrollView>
+    </Pantalla>
+  );
+}

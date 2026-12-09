@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -10,6 +11,7 @@ import { textos } from "@/tema/textos";
 
 export default function Inicio() {
   const { espaciado } = useTema();
+  const router = useRouter();
   const [resultado, setResultado] = useState<string | null>(null);
 
   async function probarAviso() {
@@ -22,6 +24,13 @@ export default function Inicio() {
       <Texto variante="titulo">{textos.app.nombre}</Texto>
       <View style={{ marginTop: espaciado.l }}>
         <Boton titulo={textos.avisos.probar} onPress={probarAviso} />
+      </View>
+      <View style={{ marginTop: espaciado.m }}>
+        <Boton
+          variante="secundario"
+          titulo={textos.ajustes.abrir}
+          onPress={() => router.push("/ajustes")}
+        />
       </View>
       {resultado ? <Texto variante="pequeno" style={{ marginTop: espaciado.m }}>{resultado}</Texto> : null}
     </Pantalla>

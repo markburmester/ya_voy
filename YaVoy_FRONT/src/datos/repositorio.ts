@@ -301,10 +301,15 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
   const destinos: Repositorio['destinos'] = {
     async listar() {
       const filas = await db.getAllAsync<FilaDestino>(
-        `SELECT ${COLUMNAS_DESTINO} FROM destinos WHERE archivado = 0
-         ORDER BY nombre COLLATE NOCASE, id`,
+        `SELECT ${COLUMNAS_DESTINO} FROM destinos WHERE archivado = 0 ORDER BY id`,
       );
-      return filas.map(aDestino);
+      // COLLATE NOCASE solo pliega mayúsculas ASCII: el orden lo hace localeCompare.
+      return filas
+        .map(aDestino)
+        .sort(
+          (a, b) =>
+            a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }) || a.id - b.id,
+        );
     },
 
     async obtener(id) {
@@ -341,7 +346,10 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
         columnas.push('colchon_min = ?');
         valores.push(validarEntero(cambios.colchonMin, 0, 'colchonMin'));
       }
-      await filaDestino(id);
+      const fila = await filaDestino(id);
+      if (fila.archivado === 1) {
+        throw new ErrorDatos(`El destino ${id} está archivado`);
+      }
       if (columnas.length === 0) {
         return;
       }
