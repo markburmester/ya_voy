@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-001** Crear la persistencia local con expo-sqlite
-  Requiere **ENT-001**. Esquema versionado con migraciones y repositorio tipado para tareas (nombre, orden por defecto, estimación inicial, predefinida o propia), mediciones por tarea, destinos (minutos y colchón), planes (hora, nombre, destino, tareas en orden, estado, puntualidad) y ajustes (margen, preaviso). Semilla con las tareas predefinidas. Tests del repositorio.
-
 - [ ] **FE-002** Calcular el horario de un plan con una función pura
   Requiere **ENT-001**. Dada la hora del plan, margen, trayecto + colchón y tareas con su duración en orden, devolver hora de salida, hora de empezar y hora de inicio/fin de cada tarea. Hora actual inyectada. Tests con horas fijas, incluido el cruce de medianoche hacia atrás.
 
