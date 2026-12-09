@@ -10,16 +10,17 @@ Guía operativa para comprobar los criterios de una spec. Las reglas de cierre e
 
 ## App (`YaVoy_FRONT`)
 
-Desde `YaVoy_FRONT` (los scripts los crea **ENT-001**):
+Desde `YaVoy_FRONT`:
 
 ```powershell
 npm run typecheck
 npm test
+npm run lint
 ```
 
 TypeScript usa la configuración del proyecto. No pases solo un archivo a `tsc` como sustituto de esa configuración. Si el proyecto ya tiene errores, compara con una ejecución anterior al cambio y revisa los archivos modificados y sus consumidores; no declares que todo el proyecto pasa.
 
-`npm test` ejecuta Jest. La lógica de cálculo (horario, estimación pesimista, retraso y recortes) se prueba con funciones puras y horas fijas: no dependas del reloj real; inyecta la hora actual como parámetro. Para cada arreglo de comportamiento, añade una prueba de regresión que detecte el fallo original.
+`npm test` ejecuta Jest con el preset `jest-expo`; los alias `@/` (→ `src/`) funcionan también en los tests. `npm run lint` pasa ESLint con la configuración de Expo. La lógica de cálculo (horario, estimación pesimista, retraso y recortes) se prueba con funciones puras y horas fijas: no dependas del reloj real; inyecta la hora actual como parámetro. Para cada arreglo de comportamiento, añade una prueba de regresión que detecte el fallo original.
 
 La persistencia se prueba a través de su repositorio con la base sustituida o en memoria, según lo que permita el proyecto; una prueba con la base sustituida no demuestra una migración real del esquema.
 

@@ -39,7 +39,7 @@ Modelo: gpt-6-luna | claude-haiku-5.5
   }
   ```
 
-  El `moduleNameMapper` replica en Jest el alias `@/*` del `tsconfig.json` de la plantilla.
+  Ajuste al implementar: en SDK 58 la plantilla define `@/*` → `./src/*` y `@/assets/*` → `./assets/*`, así que el mapper queda `{"^@/assets/(.*)$": "<rootDir>/assets/$1", "^@/(.*)$": "<rootDir>/src/$1"}`. Además, TypeScript 6 no incluye tipos globales por defecto: `tsconfig.json` declara `"types": ["jest"]`.
 - ESLint: la configuración que genera `expo lint` la primera vez (`eslint.config.js` con `eslint-config-expo`). Sin Prettier.
 - Se sube `package-lock.json`. Se mantiene el `.gitignore` que crea la plantilla en `YaVoy_FRONT/`.
 
@@ -47,10 +47,10 @@ Modelo: gpt-6-luna | claude-haiku-5.5
 
 ```text
 YaVoy_FRONT/
-  app/
-    _layout.tsx      Stack de Expo Router, sin pestañas
-    index.tsx        marcador: un texto «Ya Voy» centrado
   src/
+    app/             rutas de Expo Router (en SDK 58 la plantilla las pone en src/app)
+      _layout.tsx    Stack sin cabecera ni pestañas
+      index.tsx      marcador: un texto «Ya Voy» centrado
     calculo/         funciones puras (horario, estimación, retraso)  → FE-002…FE-004
     datos/           expo-sqlite y repositorios                       → FE-001
     avisos/          notificaciones locales                           → FE-010
@@ -64,7 +64,8 @@ YaVoy_FRONT/
 ```
 
 - Las carpetas vacías de `src/` llevan un `.gitkeep`.
-- `__tests__/entorno.test.ts` importa `@/app.json` y comprueba que `expo.name` es `"Ya Voy"`. Demuestra que Jest compila TypeScript, resuelve el alias `@/` y lee JSON. La spec que añada el primer test real puede borrarla.
+- `__tests__/entorno.test.ts` importa `../app.json` y comprueba que `expo.name` es `"Ya Voy"`. Demuestra que Jest compila TypeScript y lee JSON. El alias `@/` apunta a `src/` (ver el ajuste de arriba), donde no hay módulos todavía. La spec que añada el primer test real puede borrar esta prueba.
+- La plantilla también genera `AGENTS.md`, `.claude/settings.json` (activa un plugin), `.vscode/`, `LICENSE` y `README.md` dentro de `YaVoy_FRONT/`. Se borran: las reglas de trabajo están en `specs/constitucion.md` y no se registran plugins ni ajustes de herramientas (constitución, «Skills»).
 
 ### `YaVoy_FRONT/comandos.md`
 
@@ -105,3 +106,23 @@ Comandos que se ejecutan desde `YaVoy_FRONT/`, cada uno con una línea que expli
 - Cualquier pantalla real, lógica de cálculo o tabla → specs FE.
 - Colores, tipografía y tema → **FE-016**.
 - Prettier, hooks de git, CI y `@testing-library/react-native` (se añade cuando una spec FE pruebe componentes).
+
+## Verificación
+
+Windows 11, Node 24.18.0, npm 11.16.0. Proyecto creado el 2026-12-09 con `create-expo-app@latest` (SDK 58).
+
+| # | Comprobación | Resultado observado |
+|---|---|---|
+| 1 | `ls -a YaVoy_FRONT`, `find src`, `package.json` | Estructura presente con las rutas en `src/app/` (ajuste documentado arriba). `create-expo-app` no creó `.git` («already inside one»). `reset-project` contestado con `n`: no queda `example/`. Borrados `scripts/`, el script `reset-project`, y `AGENTS.md`, `.claude/`, `.vscode/`, `LICENSE` y `README.md` de la plantilla. |
+| 2 | Lectura de `app.json` | `name` «Ya Voy», `slug` `ya-voy`, `scheme` `yavoy`, `orientation` `portrait`, `userInterfaceStyle` `automatic`, sin `android.package`. |
+| 3 | `npm run typecheck` | Código 0. La primera ejecución dio TS2593 en el test (TypeScript 6 sin tipos globales); se corrigió con `"types": ["jest"]`. |
+| 4 | `npm test` | Código 0. 1 suite, 1 test (`entorno.test.ts`) en verde. |
+| 5 | `npm run lint` | Código 0. La primera ejecución instaló `eslint` y `eslint-config-expo` y generó `eslint.config.js`. |
+| 6 | `npx expo-doctor` | 20/20 comprobaciones. La primera ejecución detectó `react-native` 0.88.2 frente al 0.88.1 esperado por el SDK; se alineó con `npx expo install --fix`. |
+| 7 | `npx expo start --web --port 8081` y navegador integrado | El servidor respondió HTTP 200. El texto de la página es «Ya Voy». La consola no tiene errores. |
+| 8 | Lectura de los archivos | `YaVoy_FRONT/comandos.md` creado. `specs/mapa.md` describe la estructura y las versiones reales. `specs/validacion.md` incluye `npm run lint`, `jest-expo` y el alias. |
+| 9 | `git status --short --untracked-files=all` desde la raíz | 0 entradas de `node_modules/` o `.expo/`. `expo-env.d.ts` está ignorado por el `.gitignore` de la plantilla. |
+
+`npx expo install` añadió `jest`, `jest-expo` y `@types/jest` a `dependencies` a pesar del `--save-dev`. Se movieron a `devDependencies` y se repitieron typecheck, test y expo-doctor, todos en verde.
+
+Hallazgo fuera de alcance, anotado como **ENT-003**: la plantilla deja dependencias que la app no usa tras el reset.
