@@ -31,8 +31,3 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
 
-- [ ] **FE-014** Ver y editar los tiempos en el perfil
-  Requiere **FE-003**. Lista de tareas con su estimación pesimista y la diferencia con humor; editar, renombrar y borrar tareas propias.
-
-- [ ] **FE-017** Decidir si renombrar y fijar estimación exigen que la tarea no esté archivada
-  `src/datos/repositorio.ts`: la spec de FE-001 solo exige «activo» al crear planes, así que `tareas.renombrar` y `tareas.fijarEstimacion` aceptan ids archivados (solo rechazan ids inexistentes). Decidir en la spec de FE-014 si deben lanzar `ErrorDatos`. La parte de destinos (`destinos.actualizar`) la resuelve FE-015.
