@@ -28,6 +28,14 @@ No ejecutes builds de EAS, `eas update` ni publicaciones como comprobación ruti
 
 ## Dispositivo (criterios marcados `(dispositivo)`)
 
+**Vigente desde 2026-12-09, por decisión del usuario: no se hacen recorridos en el móvil.** Cada criterio `(dispositivo)` se verifica así:
+
+- El recorrido se hace en la web con `npx expo start --web` y el navegador integrado, o con `curl` si el navegador no está disponible. Se registra lo observado: texto en pantalla, consola y errores de Metro.
+- La configuración nativa (permisos, `android.package`, canales, plugins) se comprueba con `npx expo prebuild --platform android --no-install` y leyendo `android/app/src/main/AndroidManifest.xml` y los recursos generados. `android/` está ignorado; se borra después.
+- Lo que la web no puede demostrar (sonido, alarmas exactas, entrega en segundo plano, almacenamiento nativo) se anota como **limitación** en «Verificación». No bloquea el cierre.
+
+Lo que sigue describe el procedimiento en el móvil, que queda en suspenso mientras rija esta decisión.
+
 Las notificaciones locales, los permisos de Android (notificaciones y alarmas exactas), el sonido propio, la cuenta atrás en segundo plano y la persistencia tras cerrar la app solo se comprueban en el Android del usuario con el development build instalado y Metro levantado (ver la skill `yavoy-levantar`).
 
 - Escribe en la spec el recorrido exacto y corto: qué abrir, qué introducir y qué debe observarse (por ejemplo, «crear un plan a +12 min con preaviso de 10 → llega el preaviso en ~2 min»). Usa horas cercanas para no esperar.
