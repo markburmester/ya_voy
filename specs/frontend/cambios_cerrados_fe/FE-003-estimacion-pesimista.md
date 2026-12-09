@@ -100,3 +100,23 @@ Quien llama obtiene `tarea.estimacionInicial` y las mediciones de la tarea del r
 - Las pantallas que muestran la duración o el humor (FE-008, FE-014).
 - Variantes aleatorias de los textos, el módulo central de textos y el tono global (FE-016).
 - Descartar o recalcular mediciones al editar la estimación inicial; redondeo a múltiplos de 5; umbrales configurables en ajustes.
+
+## Verificación
+
+Comprobaciones ejecutadas desde `YaVoy_FRONT`: `npm run typecheck` (`tsc --noEmit`, código de salida 0), `npm test` (Jest, 4 suites y 49 tests pasan; 29 de ellos son nuevos, en `__tests__/calculo/estimacion.test.ts` y `__tests__/tema/textosDiferencia.test.ts`) y `npm run lint` (`expo lint`, código de salida 0).
+
+1. Typecheck, tests y lint: pasan sin errores. Resultado observado: 0, 49/49 tests y 0.
+2. Sin mediciones: test «sin mediciones devuelve la estimación inicial sin diferencia» (`{ minutos: 10, diferencia: null }`). Pasa.
+3. Entre 1 y 5 mediciones, máximo de todas: tests «con 1 a 5 mediciones devuelve el máximo de todas». Pasan.
+4. Más de 5 mediciones: tests «solo cuentan las 5 más recientes» y «una medición antigua más alta…» (la de 60 queda fuera; resultado 20). Pasan.
+5. Independencia del orden y sin mutación: test «el resultado no depende del orden del array y no lo modifica» (permutación y comparación con copia). Pasa.
+6. Instantes iguales: test «con instantes iguales gana la medición que aparece más tarde». Pasa.
+7. Formatos distintos por instante: test «ordena por instante y no por texto» (`+02:00` frente a `Z`). Pasa.
+8. Umbral: 8 casos parametrizados con los límites de la spec. Pasan.
+9. Pesimista igual a la estimación: test «pesimista igual a la estimación no tiene diferencia». Pasa.
+10. Entradas inválidas: tests de estimación 0, −3, 2.5, NaN; minutos 0, −1, 1.5; `medidaEn` ilegible; todos lanzan `RangeError`. Pasan.
+11. Cambiar la estimación con las mismas mediciones: test «cambiar la estimación inicial…». Pasa.
+12. `textoDiferencia`: tests de contenido («10» y «18»), distinción mayor/menor y determinismo. Pasan.
+13. `src/calculo/estimacion.ts` sin imports de React ni Expo: revisado con lectura del archivo (no tiene ningún `import`). Verificado.
+
+Pendientes: ninguno. Sin criterios `(dispositivo)`.
