@@ -54,6 +54,3 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-015** Configurar margen, preaviso y destinos en ajustes
   Requiere **FE-001**. Margen de seguridad (10 min), preaviso (10 min) y gestión de destinos frecuentes.
-
-- [ ] **FE-016** Aplicar el tema colorido y los textos con humor
-  Paleta alegre con modo oscuro del sistema y centralizar los textos de la app en un único módulo para mantener el tono.
