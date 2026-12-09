@@ -34,11 +34,5 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 - [ ] **FE-014** Ver y editar los tiempos en el perfil
   Requiere **FE-003**. Lista de tareas con su estimación pesimista y la diferencia con humor; editar, renombrar y borrar tareas propias.
 
-- [ ] **FE-015** Configurar margen, preaviso y destinos en ajustes
-  Requiere **FE-001**. Margen de seguridad (10 min), preaviso (10 min) y gestión de destinos frecuentes.
-
-- [ ] **FE-017** Decidir si renombrar, fijar estimación y actualizar un destino exigen que no esté archivado
-  `src/datos/repositorio.ts`: la spec de FE-001 solo exige «activo» al crear planes, así que `tareas.renombrar`, `tareas.fijarEstimacion` y `destinos.actualizar` aceptan ids archivados (solo rechazan ids inexistentes). Decidir en la spec de FE-014 y FE-015 si deben lanzar `ErrorDatos`.
-
-- [ ] **FE-018** Ordenar los destinos sin distinguir mayúsculas también con acentos y eñes
-  `src/datos/repositorio.ts`, `destinos.listar`: usa `COLLATE NOCASE` de SQLite, que solo pliega mayúsculas ASCII; «Álamo» o «Ñandú» quedan después de «Zapatería». Decidir si basta o se ordena en JS con `localeCompare` (comprobar Intl en Hermes).
+- [ ] **FE-017** Decidir si renombrar y fijar estimación exigen que la tarea no esté archivada
+  `src/datos/repositorio.ts`: la spec de FE-001 solo exige «activo» al crear planes, así que `tareas.renombrar` y `tareas.fijarEstimacion` aceptan ids archivados (solo rechazan ids inexistentes). Decidir en la spec de FE-014 si deben lanzar `ErrorDatos`. La parte de destinos (`destinos.actualizar`) la resuelve FE-015.
