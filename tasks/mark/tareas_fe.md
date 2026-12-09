@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-003** Estimar la duración pesimista de cada tarea
-  Requiere **ENT-001**. Función pura: máximo de las últimas 5 mediciones; sin mediciones, la estimación inicial. Incluir el texto de diferencia con humor cuando lo medido difiere de lo estimado (umbral a decidir en la spec). Tests.
-
 - [ ] **FE-004** Calcular el retraso y proponer recortes cuando ya es tarde
   Requiere **FE-002**. Si la hora de empezar ya pasó, devolver los minutos de retraso y una propuesta de tareas a quitar hasta cuadrar (criterio de elección a decidir en la spec). Tests.
 
