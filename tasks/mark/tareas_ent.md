@@ -10,8 +10,5 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **ENT-001** Crear el proyecto Expo en YaVoy_FRONT
-  Proyecto con TypeScript y Expo Router, scripts `typecheck` y `test` (Jest), estructura de carpetas inicial y `comandos.md` en la raíz con los comandos de instalación y arranque. Actualizar `specs/mapa.md` y `specs/validacion.md` con lo real.
-
 - [ ] **ENT-002** Preparar el development build de Android con notificaciones
   Requiere **ENT-001**. Añadir `expo-dev-client`, `expo-notifications` (plugin con el sonido propio y el canal de Android), `expo-sqlite`, permisos `POST_NOTIFICATIONS` y de alarmas exactas, identificador de paquete de la app. Documentar cómo generar e instalar el build (`npx expo run:android` o EAS con autorización).
