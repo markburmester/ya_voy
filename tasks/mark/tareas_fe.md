@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-005** Pedir los tiempos de las tareas predefinidas en el onboarding
-  Requiere **FE-001**. Primera apertura: pantalla que pregunta cuánto cree que tarda en cada tarea predefinida y lo guarda como estimación inicial; no vuelve a salir.
-
 - [ ] **FE-007** Elegir o crear el destino en el asistente
   Requiere **FE-006**. Lista de destinos frecuentes con sus minutos; alta de uno nuevo con trayecto y colchón (5 min por defecto).
 
