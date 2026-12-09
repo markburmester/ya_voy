@@ -131,4 +131,42 @@ describe('repositorio.tareas', () => {
     );
     expect(await repo.tareas.listar()).toHaveLength(6);
   });
+
+  it('renombrar y fijarEstimacion rechazan una tarea archivada sin escribir nada', async () => {
+    const repo = await preparar();
+    const a = await repo.tareas.crear({ nombre: 'A', estimacionMin: 5 });
+    await repo.tareas.archivar(a.id);
+
+    await expect(repo.tareas.renombrar(a.id, 'B')).rejects.toBeInstanceOf(ErrorDatos);
+    await expect(repo.tareas.fijarEstimacion(a.id, 9)).rejects.toBeInstanceOf(ErrorDatos);
+    expect(await repo.tareas.obtener(a.id)).toEqual(a);
+  });
+
+  it('renombrar y fijarEstimacion sobre una archivada con argumento inválido también lanzan ErrorDatos', async () => {
+    const repo = await preparar();
+    const a = await repo.tareas.crear({ nombre: 'A', estimacionMin: 5 });
+    await repo.tareas.archivar(a.id);
+
+    await expect(repo.tareas.renombrar(a.id, '   ')).rejects.toBeInstanceOf(ErrorDatos);
+    await expect(repo.tareas.fijarEstimacion(a.id, 0)).rejects.toBeInstanceOf(ErrorDatos);
+    expect(await repo.tareas.obtener(a.id)).toEqual(a);
+  });
+
+  it('renombrar y fijarEstimacion siguen funcionando en predefinidas y propias activas', async () => {
+    const repo = await preparar();
+    const propia = await repo.tareas.crear({ nombre: 'A', estimacionMin: 5 });
+    await repo.tareas.renombrar(propia.id, 'A2');
+    await repo.tareas.fijarEstimacion(propia.id, 6);
+    await repo.tareas.renombrar(1, 'Ducha');
+    await repo.tareas.fijarEstimacion(1, 26);
+
+    expect(await repo.tareas.obtener(propia.id)).toEqual({ ...propia, nombre: 'A2', estimacionMin: 6 });
+    expect(await repo.tareas.obtener(1)).toEqual({
+      id: 1,
+      nombre: 'Ducha',
+      orden: 1,
+      estimacionMin: 26,
+      predefinida: true,
+    });
+  });
 });

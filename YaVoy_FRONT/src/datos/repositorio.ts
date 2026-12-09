@@ -132,6 +132,14 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
     return fila;
   }
 
+  async function filaTareaActiva(id: number): Promise<FilaTarea> {
+    const fila = await filaTarea(id);
+    if (fila.archivada === 1) {
+      throw new ErrorDatos(`La tarea ${id} está archivada`);
+    }
+    return fila;
+  }
+
   async function filaDestino(id: number): Promise<FilaDestino> {
     const fila = await db.getFirstAsync<FilaDestino>(
       `SELECT ${COLUMNAS_DESTINO} FROM destinos WHERE id = ?`,
@@ -255,13 +263,13 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
 
     async renombrar(id, nombre) {
       const limpio = validarNombre(nombre, 'El nombre de la tarea');
-      await filaTarea(id);
+      await filaTareaActiva(id);
       await db.runAsync('UPDATE tareas SET nombre = ? WHERE id = ?', [limpio, id]);
     },
 
     async fijarEstimacion(id, estimacionMin) {
       validarEntero(estimacionMin, 1, 'estimacionMin');
-      await filaTarea(id);
+      await filaTareaActiva(id);
       await db.runAsync('UPDATE tareas SET estimacion_min = ? WHERE id = ?', [estimacionMin, id]);
     },
 

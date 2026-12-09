@@ -32,6 +32,13 @@ export default function Inicio() {
           onPress={() => router.push("/ajustes")}
         />
       </View>
+      <View style={{ marginTop: espaciado.m }}>
+        <Boton
+          variante="secundario"
+          titulo={textos.perfil.abrir}
+          onPress={() => router.push("/perfil")}
+        />
+      </View>
       {resultado ? <Texto variante="pequeno" style={{ marginTop: espaciado.m }}>{resultado}</Texto> : null}
     </Pantalla>
   );

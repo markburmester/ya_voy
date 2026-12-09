@@ -6,7 +6,7 @@ El orden de la lista es la prioridad: la primera es lo más urgente. Una tarea n
 
 Cada tarea es una casilla: `- [ ] **FE-001** Crear…`. Con una `x` dentro, `- [x]`, queda hecha. Al actualizar esta lista se borran las que tengan `[x]`.
 
-El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-020.
+El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-021.
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
@@ -33,3 +33,6 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-019** Conservar lo escrito en ajustes al volver de un destino
   Hallazgo de FE-015: al recuperar el foco, `/ajustes` vuelve a leer margen y preaviso y descarta los valores escritos sin «Guardar». La spec lo pide así; decidir si solo se recargan los destinos o si se avisa antes de perder los cambios.
+
+- [ ] **FE-020** Poner tope a los minutos al editar la estimación de una tarea
+  Hallazgo de FE-014: la spec no fija un máximo. `validarEdicion` acepta cualquier entero positivo seguro y `perfil.tsx` usa como rango de `CampoMinutos` de 1 a `Number.MAX_SAFE_INTEGER`. Ajustes y destinos sí tienen tope (`RANGOS`). Decidir si la estimación tiene tope y cuál.

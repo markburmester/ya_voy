@@ -51,6 +51,23 @@ export const textos = {
     errorFueraDeRango: "Debe estar entre {minimo} y {maximo}",
     errorNombreVacio: "Escribe un nombre",
   },
+  perfil: {
+    abrir: "Mis tiempos",
+    titulo: "Mis tiempos",
+    vacio: "Aún no tienes tareas. Crea una desde el asistente y aparecerá aquí.",
+    minutos: "{n} min",
+    editar: "Editar",
+    nombre: "Nombre",
+    estimacion: "Estimación inicial",
+    errorNombre: "Escribe un nombre",
+    errorMinutos: "Escribe minutos enteros, mayores que 0",
+    errorGuardar: "No he podido guardar los cambios. Inténtalo otra vez.",
+    confirmarBorrar: "¿Borrar {nombre}?",
+    avisoBorrar:
+      "Dejará de salir en tu perfil y en el asistente. Su historial y sus mediciones se conservan, y un plan activo que la use no cambia.",
+    predefinida: "De serie",
+    volver: "Volver",
+  },
   onboarding: {
     titulo: "Antes de empezar",
     intro: "¿Cuánto crees que tardas en cada cosa? Sin trampas: luego la app aprende de lo que midas de verdad.",
