@@ -97,3 +97,24 @@ Todos se comprueban con `npm test` y `npm run typecheck` desde `YaVoy_FRONT`; ni
 - Notificaciones y cuenta atrás (FE-010, FE-011).
 - Tareas en paralelo, planes de otros días y ajustes por horario de verano: el cálculo es sobre instantes absolutos y, si un cambio de hora cae entre la preparación y el plan, la hora de reloj mostrada puede diferir de la resta ingenua; está fuera de la v1.
 - Actualizar `specs/mapa.md` y `specs/modelo.md`: se hará al cerrar la spec.
+
+## Verificación
+
+Comandos ejecutados desde `YaVoy_FRONT`: `npm run typecheck` (salida 0), `npm test` (2 suites, 20 tests, todos pasan; 19 de ellos en `__tests__/calculo/horario.test.ts`) y `npm run lint` (salida 0).
+
+1. Caso base (20:00, margen 10, trayecto 25, colchón 5, tareas 30/20/15): `npm test`, test «calcula salida, inicio y tramos del caso base». Observado: salida 19:20, empezar 18:15, tramos 18:15–18:45, 18:45–19:05, 19:05–19:20. Cumple.
+2. Fin de la última = salida; inicio = fin anterior: `npm test`, test «el fin de la última tarea es la salida…». Cumple.
+3. Orden recibido: `npm test`, test «respeta el orden recibido…» (mismo `horaEmpezar` y `horaSalida` con otro orden). Cumple.
+4. Sin tareas: `npm test`, test «sin tareas devuelve lista vacía…». Cumple.
+5. Tarea de 0 min: `npm test`, test «una tarea de 0 minutos…». Cumple.
+6. Margen, trayecto y colchón a 0: `npm test`, test «con margen, trayecto y colchón a 0…». Cumple.
+7. Cruce de medianoche hacia atrás (00:20 día 9 → salida 23:45 día 8, empezar 23:20 día 8): `npm test`, test «cruza medianoche hacia atrás…», comprueba fechas. Cumple.
+8. Tareas a ambos lados de la medianoche: `npm test`, test «reparte tareas a ambos lados…», comprueba `getDate()` de inicio y fin. Cumple.
+9. Segundos y milisegundos conservados: `npm test`, test «conserva los segundos y milisegundos…». Cumple.
+10. Sin mutar la entrada y `Date` nuevas: `npm test`, test «no muta la entrada…». Cumple.
+11. Referencia de tarea y campos extra, tipo `T` conservado: `npm test`, test «devuelve la misma referencia…», y `npm run typecheck` (el acceso a `.tarea.nombre` tipado como `string` compila). Cumple.
+12. `RangeError` en márgenes, trayecto, colchón y duraciones negativos, no enteros, `NaN`, `Infinity`, y `horaPlan` inválida: `npm test`, tests `it.each` (6 casos) y «lanza RangeError con una duración inválida…» y «…si horaPlan no es válida». Cumple.
+13. Sin React, Expo ni lectura del reloj: lectura de `YaVoy_FRONT/src/calculo/horario.ts`. No contiene ninguna sentencia `import`; no contiene `Date.now` ni `new Date()` sin argumentos. Cumple.
+14. Typecheck, tests y lint sin errores: `npm run typecheck` (0), `npm test` (0, 20 tests), `npm run lint` (0). Cumple.
+
+Pendiente: ninguno. Criterios `(dispositivo)`: no aplica.

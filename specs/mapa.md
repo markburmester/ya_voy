@@ -11,7 +11,7 @@ Expo SDK 58 (`expo` ~58.1.2), React Native 0.88.1, React 19.3, Expo Router ~58.0
 | Ruta | Qué contiene |
 |---|---|
 | `src/app/` | Rutas de Expo Router (cada archivo es una pantalla). `_layout.tsx`: `Stack` sin cabecera. `index.tsx`: marcador «Ya Voy». |
-| `src/calculo/` | Lógica pura de horario, estimación y retraso (vacía; FE-002 a FE-004). |
+| `src/calculo/` | Lógica pura de horario (`horario.ts`, `calcularHorario`, FE-002); estimación y retraso (FE-003 y FE-004, pendientes). |
 | `src/datos/` | `expo-sqlite` y repositorios (vacía; FE-001). |
 | `src/avisos/` | Notificaciones locales (vacía; FE-010). |
 | `src/componentes/` | Componentes de interfaz reutilizables (vacía). |
