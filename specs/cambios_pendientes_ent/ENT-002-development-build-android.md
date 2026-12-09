@@ -4,10 +4,10 @@ Modelo: gpt-6-luna | claude-haiku-5.5
 
 ## Explicación y base teórica
 
-- Ya Voy necesita código nativo que Expo Go no trae configurado: el sonido propio dentro del APK, el canal de notificación con ese sonido y el permiso de alarmas exactas. Por eso la app se instala como **development build**: un APK propio con `expo-dev-client` que carga el JavaScript desde Metro, igual que Expo Go.
+- Ya Voy necesita código nativo que Expo Go no trae configurado: el identificador de paquete propio, el permiso de alarmas exactas y, más adelante, el sonido propio dentro del APK. Por eso la app se instala como **development build**: un APK propio con `expo-dev-client` que carga el JavaScript desde Metro, igual que Expo Go.
 - Se instalan `expo-dev-client`, `expo-notifications` y `expo-sqlite` con `npx expo install`, para que sus versiones casen con SDK 58. `expo-sqlite` solo se instala: la base de datos es de FE-001.
 - La configuración nativa se declara en `app.json` y no en `android/`. Esa carpeta la genera `npx expo prebuild` (Continuous Native Generation) y está en el `.gitignore`. Si se edita a mano, se pierde en el siguiente `prebuild --clean`.
-- El sonido va en el plugin de `expo-notifications` (`sounds`). Al compilar, se copia a `res/raw/`. En Android 8 o superior, el sonido no lo decide cada notificación, sino su **canal**. Además, el sonido de un canal ya creado no se puede cambiar: solo su nombre y su descripción. Si un día cambia el sonido, se crea un canal con otro identificador.
+- Esta tarea usa el **sonido por defecto del sistema**: el sonido propio no está disponible todavía y lo añade **ENT-004**. En Android 8 o superior, el sonido no lo decide cada notificación, sino su **canal**, y el sonido de un canal ya creado no se puede cambiar: solo su nombre y su descripción. Por eso ENT-004 creará un canal con otro identificador, en vez de modificar el de esta tarea.
 - Permisos:
   - `POST_NOTIFICATIONS` (Android 13+): el diálogo del sistema solo aparece si ya existe al menos un canal, así que primero se crea el canal y después se piden los permisos.
   - `SCHEDULE_EXACT_ALARM` (Android 12+): sin él, las notificaciones programadas llegan a una hora aproximada. En Android 14+ está denegado por defecto y se concede en Ajustes («Alarmas y recordatorios»). Se descarta `USE_EXACT_ALARM` porque Google Play lo limita a apps de alarma o calendario.
@@ -16,11 +16,6 @@ Modelo: gpt-6-luna | claude-haiku-5.5
 - No se crean tablas ni columnas, y no se añaden claves de ajustes. Se crea el canal de notificación `avisos` y no se dejan notificaciones programadas: el botón programa una sola notificación de prueba, que se dispara a los 10 s.
 
 ## Comportamiento
-
-### Requisito previo: el sonido
-
-- El usuario aporta un `.wav` corto (1–3 s), libre de derechos o propio. Se guarda como `YaVoy_FRONT/assets/sonidos/ya_voy.wav`. Android exige nombres de recurso en minúsculas, con dígitos y guiones bajos.
-- Si el archivo no está en el repo al empezar, el implementador se lo pide al usuario y espera. No lo sustituye por otro sonido ni lo genera.
 
 ### Dependencias
 
@@ -55,13 +50,13 @@ Sobre lo que dejó ENT-001, `expo.android` y `expo.plugins` quedan así. El rest
   [
     "expo-notifications",
     {
-      "color": "#208AEF",
-      "sounds": ["./assets/sonidos/ya_voy.wav"]
+      "color": "#208AEF"
     }
   ]
 ]
 ```
 
+- No se usa `sounds`: el sonido propio es de ENT-004.
 - No se usan `icon`, `largeIcon` ni `defaultChannel` del plugin. El icono de notificación es de FE-016 y `defaultChannel` solo sirve para push remoto.
 - No se declaran `USE_EXACT_ALARM` ni `blockedPermissions`. `RECEIVE_BOOT_COMPLETED` lo añade `expo-notifications`.
 
@@ -71,16 +66,15 @@ Es la única definición del canal. La reutilizan el botón de prueba y FE-010.
 
 ```ts
 export const CANAL_AVISOS = 'avisos';
-export const SONIDO_AVISOS = 'ya_voy.wav';
 
 export async function crearCanalAvisos(): Promise<void>
 ```
 
 - `crearCanalAvisos`:
-  - En Android, llama a `Notifications.setNotificationChannelAsync(CANAL_AVISOS, { name: 'Avisos de Ya Voy', importance: Notifications.AndroidImportance.HIGH, sound: SONIDO_AVISOS, vibrationPattern: [0, 250, 250, 250] })`.
+  - En Android, llama a `Notifications.setNotificationChannelAsync(CANAL_AVISOS, { name: 'Avisos de Ya Voy', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 250, 250] })`, sin la clave `sound`, para que el canal use el sonido por defecto del sistema.
   - En otras plataformas no hace nada. Se comprueba con `Platform.OS`.
   - Es idempotente: se puede llamar en cada arranque.
-- Hace falta un comentario junto a `SONIDO_AVISOS`: el sonido de un canal no cambia después de crearlo, así que cambiar el archivo exige un identificador de canal nuevo.
+- Hace falta un comentario junto a `CANAL_AVISOS`: el sonido de un canal no cambia después de crearlo, así que poner un sonido propio (ENT-004) exige un identificador de canal nuevo.
 
 ### `src/avisos/pruebaAviso.ts` (provisional, lo retira FE-010)
 
@@ -91,7 +85,7 @@ export async function lanzarAvisoDePrueba(): Promise<'programado' | 'sin-permiso
 1. `await crearCanalAvisos()`.
 2. `Notifications.requestPermissionsAsync()`. Si `granted` es `false`, devuelve `'sin-permiso'`.
 3. En Android, si `getExactAlarmPermissionsAsync()` no está concedido, llama a `requestExactAlarmPermissionsAsync()`. El resultado no bloquea la prueba: sin alarmas exactas, la notificación llega igualmente, con una hora aproximada.
-4. `Notifications.scheduleNotificationAsync({ content: { title: 'Ya Voy', body: '¡Prueba de aviso! Si suena, vamos bien.', sound: SONIDO_AVISOS }, trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, channelId: CANAL_AVISOS } })` y devuelve `'programado'`.
+4. `Notifications.scheduleNotificationAsync({ content: { title: 'Ya Voy', body: '¡Prueba de aviso! Si suena, vamos bien.', sound: true }, trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, channelId: CANAL_AVISOS } })` y devuelve `'programado'`.
 
 Si los tipos instalados de `expo-notifications` no exponen `getExactAlarmPermissionsAsync` y `requestExactAlarmPermissionsAsync` con esos nombres, se para, se anota en esta spec y se pregunta. No se inventa una alternativa.
 
@@ -146,9 +140,8 @@ Desde el móvil, el acceso es por la misma Wi‑Fi o, por USB, con `adb reverse 
 - `__tests__/configuracion-android.test.ts` lee `../app.json` y comprueba:
   - `expo.android.package` es `"com.markburmester.yavoy"`;
   - `expo.android.permissions` contiene `POST_NOTIFICATIONS` y `SCHEDULE_EXACT_ALARM` y no contiene `USE_EXACT_ALARM`;
-  - los plugins incluyen `"expo-dev-client"`, y `expo-notifications` tiene `sounds` igual a `["./assets/sonidos/ya_voy.wav"]`;
-  - el archivo `assets/sonidos/ya_voy.wav` existe (`fs.existsSync`).
-- `__tests__/avisos/canal.test.ts`, con `jest.mock('expo-notifications')` y `Platform.OS` en `'android'`, comprueba que `crearCanalAvisos()` llama a `setNotificationChannelAsync` con `'avisos'`, `importance` `HIGH` y `sound` `'ya_voy.wav'`. Con `Platform.OS` en `'web'`, comprueba que no la llama.
+  - los plugins incluyen `"expo-dev-client"` y `expo-notifications`.
+- `__tests__/avisos/canal.test.ts`, con `jest.mock('expo-notifications')` y `Platform.OS` en `'android'`, comprueba que `crearCanalAvisos()` llama a `setNotificationChannelAsync` con `'avisos'`, `importance` `HIGH` y sin la clave `sound`. Con `Platform.OS` en `'web'`, comprueba que no la llama.
 
 ### Documentación
 
@@ -157,7 +150,7 @@ Desde el móvil, el acceso es por la misma Wi‑Fi o, por USB, con `adb reverse 
   - se añade que EAS no se usa sin autorización expresa.
 - `specs/mapa.md`:
   - se quitan las dos menciones a ENT-002 como pendiente;
-  - se añaden `android.package`, los permisos, los plugins, `assets/sonidos/` y `src/avisos/canal.ts` y `pruebaAviso.ts` (este último marcado como provisional hasta FE-010).
+  - se añaden `android.package`, los permisos, los plugins y `src/avisos/canal.ts` y `pruebaAviso.ts` (este último marcado como provisional hasta FE-010).
 - `skills/yavoy-levantar/SKILL.md`: en «Antes de arrancar», el comando pasa a `npx expo run:android --device` y se remite a `YaVoy_FRONT/comandos.md`. El resto no cambia.
 - `specs/modelo.md`, `specs/constitucion.md`, `specs/validacion.md` y `tasks/mark/plan_v1.md` no cambian.
 
@@ -171,27 +164,25 @@ Desde el móvil, el acceso es por la misma Wi‑Fi o, por USB, con `adb reverse 
 
 1. `package.json` tiene `expo-dev-client`, `expo-notifications` y `expo-sqlite` en `dependencies`, y `npx expo-doctor` no informa de problemas, o solo de avisos anotados con su motivo en «Verificación».
 2. `app.json` queda como se describe. Lo comprueba `__tests__/configuracion-android.test.ts`.
-3. `YaVoy_FRONT/assets/sonidos/ya_voy.wav` existe y es el archivo que aportó el usuario.
-4. `npm run typecheck`, `npm test` (con los dos tests nuevos en verde) y `npm run lint` terminan con código 0.
-5. `npx expo prebuild --clean --platform android` termina sin errores, y en `android/app/src/main/`:
-   - `AndroidManifest.xml` declara `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM` y `RECEIVE_BOOT_COMPLETED`, y no declara `USE_EXACT_ALARM`;
-   - existe `res/raw/ya_voy.wav`;
+3. `npm run typecheck`, `npm test` (con los dos tests nuevos en verde) y `npm run lint` terminan con código 0.
+4. `npx expo prebuild --clean --platform android` termina sin errores, y:
+   - `android/app/src/main/AndroidManifest.xml` declara `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM` y `RECEIVE_BOOT_COMPLETED`, y no declara `USE_EXACT_ALARM`;
    - `applicationId` en `android/app/build.gradle` es `com.markburmester.yavoy`.
-6. `git status` desde la raíz no muestra `android/` ni archivos generados por el build.
-7. `YaVoy_FRONT/comandos.md`, `specs/mapa.md` y `skills/yavoy-levantar/SKILL.md` quedan actualizados como se describe.
-8. (dispositivo) Recorrido de instalación y arranque:
+5. `git status` desde la raíz no muestra `android/` ni archivos generados por el build.
+6. `YaVoy_FRONT/comandos.md`, `specs/mapa.md` y `skills/yavoy-levantar/SKILL.md` quedan actualizados como se describe.
+7. (dispositivo) Recorrido de instalación y arranque:
    1. Con el móvil por USB, ejecutar `npx expo run:android --device`.
    2. Se instala una app «Ya Voy» que abre la pantalla de desarrollo de `expo-dev-client`.
    3. Al conectarse a Metro, muestra «Ya Voy» y el botón «Probar aviso».
    4. En Ajustes → Aplicaciones → Ya Voy, el paquete es `com.markburmester.yavoy`.
-9. (dispositivo) Recorrido de permisos y sonido, con el build instalado y `npx expo start --dev-client` levantado:
+8. (dispositivo) Recorrido de permisos y aviso, con el build instalado y `npx expo start --dev-client` levantado:
    1. Pulsar «Probar aviso».
    2. Aceptar el permiso de notificaciones (Android 13+).
    3. Si se abre Ajustes de alarmas exactas, activar «Alarmas y recordatorios» y volver.
    4. Ver el texto «Aviso en 10 s…» e ir a la pantalla de inicio.
-   5. En unos 10 s llega «¡Prueba de aviso! Si suena, vamos bien.», con el sonido `ya_voy.wav`, no el sonido por defecto del sistema.
+   5. En unos 10 s llega «¡Prueba de aviso! Si suena, vamos bien.», con el sonido de notificación por defecto del sistema.
    6. En Ajustes → Aplicaciones → Ya Voy → Notificaciones aparece el canal «Avisos de Ya Voy».
-10. (dispositivo) Se repite «Probar aviso» con la app abierta. La notificación se muestra y suena igualmente.
+9. (dispositivo) Se repite «Probar aviso» con la app abierta. La notificación se muestra y suena igualmente.
 
 ## Fuera
 
@@ -201,6 +192,7 @@ Desde el móvil, el acceso es por la misma Wi‑Fi o, por USB, con `adb reverse 
   - la petición de permisos con explicación previa;
   - pedir que se excluya la app de la optimización de batería;
   - retirar el botón y `pruebaAviso.ts`.
+- El sonido propio, su archivo `.wav`, la opción `sounds` del plugin y el canal nuevo con ese sonido son de **ENT-004**.
 - La base de datos, el esquema y las migraciones son de **FE-001**. Aquí solo se instala `expo-sqlite`.
 - El icono de notificación, los colores y el tema son de **FE-016**.
 - Quitar las dependencias de la plantilla es de **ENT-003**.
