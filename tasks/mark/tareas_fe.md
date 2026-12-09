@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-002** Calcular el horario de un plan con una función pura
-  Requiere **ENT-001**. Dada la hora del plan, margen, trayecto + colchón y tareas con su duración en orden, devolver hora de salida, hora de empezar y hora de inicio/fin de cada tarea. Hora actual inyectada. Tests con horas fijas, incluido el cruce de medianoche hacia atrás.
-
 - [ ] **FE-003** Estimar la duración pesimista de cada tarea
   Requiere **ENT-001**. Función pura: máximo de las últimas 5 mediciones; sin mediciones, la estimación inicial. Incluir el texto de diferencia con humor cuando lo medido difiere de lo estimado (umbral a decidir en la spec). Tests.
 
