@@ -31,9 +31,6 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
 
-- [ ] **FE-019** Conservar lo escrito en ajustes al volver de un destino
-  Hallazgo de FE-015: al recuperar el foco, `/ajustes` vuelve a leer margen y preaviso y descarta los valores escritos sin «Guardar». La spec lo pide así; decidir si solo se recargan los destinos o si se avisa antes de perder los cambios.
-
 - [ ] **FE-020** Poner tope a los minutos al editar la estimación de una tarea
   Hallazgo de FE-014: la spec no fija un máximo. `validarEdicion` acepta cualquier entero positivo seguro y `perfil.tsx` usa como rango de `CampoMinutos` de 1 a `Number.MAX_SAFE_INTEGER`. Ajustes y destinos sí tienen tope (`RANGOS`). Decidir si la estimación tiene tope y cuál.
 
