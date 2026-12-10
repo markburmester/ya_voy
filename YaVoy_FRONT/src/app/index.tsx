@@ -26,6 +26,9 @@ export default function Inicio() {
         <Boton titulo={textos.avisos.probar} onPress={probarAviso} />
       </View>
       <View style={{ marginTop: espaciado.m }}>
+        <Boton titulo={textos.asistente.horaCrear} onPress={() => router.push("/plan/hora")} />
+      </View>
+      <View style={{ marginTop: espaciado.m }}>
         <Boton
           variante="secundario"
           titulo={textos.ajustes.abrir}

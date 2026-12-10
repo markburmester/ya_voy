@@ -6,7 +6,7 @@ El orden de la lista es la prioridad: la primera es lo más urgente. Una tarea n
 
 Cada tarea es una casilla: `- [ ] **FE-001** Crear…`. Con una `x` dentro, `- [x]`, queda hecha. Al actualizar esta lista se borran las que tengan `[x]`.
 
-El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-021.
+El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-023.
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
@@ -36,3 +36,9 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-020** Poner tope a los minutos al editar la estimación de una tarea
   Hallazgo de FE-014: la spec no fija un máximo. `validarEdicion` acepta cualquier entero positivo seguro y `perfil.tsx` usa como rango de `CampoMinutos` de 1 a `Number.MAX_SAFE_INTEGER`. Ajustes y destinos sí tienen tope (`RANGOS`). Decidir si la estimación tiene tope y cuál.
+
+- [ ] **FE-021** Avisar de una hora de plan demasiado cercana
+  Hallazgo de FE-006: el asistente solo exige una hora posterior a ahora y, sin FE-004 en la v1, ninguna pantalla avisa de que no da tiempo a hacer las tareas antes de salir. Decidir si FE-009 muestra algún aviso simple cuando el inicio calculado ya ha pasado.
+
+- [ ] **FE-022** Quitar el cast de `/plan/destino` en el paso de la hora
+  Hallazgo de FE-006: `src/app/plan/hora.tsx` navega con `router.push('/plan/destino' as never)` porque las rutas tipadas aún no conocen esa ruta. Lo retira FE-007 al crearla.

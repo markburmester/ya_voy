@@ -8,7 +8,7 @@ Modelo: gpt-6.1-sol | claude-sonnet-5.5
 - Esta tarea también fija **dónde vive el borrador** del plan mientras se recorre el asistente, porque FE-007, FE-008 y FE-009 lo reutilizan. Decisión: **estado en memoria con contexto de React**, montado en el layout de la ruta `plan/`. No se toca la base: el asistente dura segundos y un plan a medias no merece un estado nuevo en `planes` (el modelo solo admite `activo`, `cancelado` y `terminado`). Al salir del grupo de rutas `plan/` el layout se desmonta y el borrador se descarta; si se cierra la app, se pierde.
 - El borrador tiene la forma de `DatosPlan` (FE-001) pero con campos aún vacíos. FE-009 lo convierte en `DatosPlan` completo y llama a `planes.crear`; hasta entonces **no se escribe nada en la base**.
 - La hora se elige con un **selector propio** (horas y minutos con botones). Funciona igual en Android y en web y no añade dependencias. La lógica (hora inicial, validación, nombre) es pura, con tests, y recibe `ahora` por parámetro para no depender del reloj.
-- «Hoy» y «no pasada»: la hora elegida (hoy, en la zona horaria del dispositivo) debe ser **posterior a ahora**. No hay antelación mínima: si la hora es tan cercana que ya no da tiempo, este paso deja continuar y FE-009 (con FE-004) muestra el retraso y los recortes.
+- «Hoy» y «no pasada»: la hora elegida (hoy, en la zona horaria del dispositivo) debe ser **posterior a ahora**. No hay antelación mínima: si la hora es tan cercana que ya no da tiempo, este paso deja continuar. La v1 no avisa del retraso ni propone recortes (FE-004 quedó fuera de la v1).
 - No hay cambios de tablas, columnas, notificaciones programadas ni claves de ajustes. No se añaden dependencias.
 
 ## Comportamiento
@@ -25,7 +25,7 @@ Modelo: gpt-6.1-sol | claude-sonnet-5.5
 | `src/app/plan/hora.tsx` | Pantalla del paso 1. |
 | `__tests__/calculo/pasoHora.test.ts`, `__tests__/asistente/borrador.test.ts` | Tests. |
 
-Se modifican `src/tema/textos.ts` (textos del paso, bajo `textos.asistente.hora`; los mensajes de error y los de humor van como variantes si encajan) y `src/app/index.tsx` (un botón provisional, abajo).
+Además de `pasoHora.ts` se exporta `ajustarHoraDelDia(hora, columna, sentido)`, que da las vueltas del selector (horas 23↔0, minutos 55↔0) para que sea puro y esté probado. Se modifican `src/tema/textos.ts` (textos del paso, en el grupo `textos.asistente` con claves `hora…` (el catálogo es plano: grupo → clave → texto); los mensajes de error y los de humor van como variantes si encajan) y `src/app/index.tsx` (un botón provisional, abajo).
 
 ### `src/calculo/pasoHora.ts`
 
@@ -126,7 +126,27 @@ Limitación esperada: `expo-sqlite` no interviene en este paso, así que el nave
 ## Fuera
 
 - Elegir el destino (FE-007), las tareas (FE-008) y el resultado y la activación del plan (FE-009).
-- Calcular el retraso o proponer recortes si la hora es muy cercana (FE-004, FE-009); este paso solo exige hora posterior a ahora.
+- Calcular el retraso o proponer recortes si la hora es muy cercana (fuera de la v1, antes FE-004); este paso solo exige hora posterior a ahora.
 - Crear el plan en la base, programar avisos (FE-010) y decidir qué pantalla se abre al iniciar (FE-012, que retira el botón «Crear plan»).
 - Planes de otros días, selector nativo del sistema y persistir el borrador entre cierres de la app.
 - Editar un plan activo (el asistente crea planes nuevos).
+
+## Verificación
+
+Desde `YaVoy_FRONT`: `npm run typecheck` sin errores, `npm test` 20 suites y 216 tests en verde (nuevos: `__tests__/calculo/pasoHora.test.ts` y `__tests__/asistente/borrador.test.ts`), `npm run lint` sin avisos. Recorridos en web con `npx expo start --web --port 8081` en `http://127.0.0.1:8081` (reloj del equipo: 10-12-2026 08:55).
+
+1. `horaInicial`: test con 14:07:00, 14:10:00, 14:10:30, 00:00:00, 23:54:00, 23:55:00 y 23:59:59. Pasa con los resultados de la spec.
+2. `validarPasoHora` (hora): tests de hora futura, pasada, igual a `ahora`, mitad de minuto y un segundo posterior. Pasan.
+3. `validarPasoHora` (nombre): tests de recorte, vacío y espacios a `null`, 40 y 41 caracteres, 40 con 5 espacios alrededor y los dos errores a la vez. Pasan.
+4. `RangeError` con horas 24 y -1, minutos 60 y -1, no enteros y NaN: tests en verde.
+5. `reducirBorrador` y `aDatosPlan`: tests de cada acción, no mutación, `reiniciar` y los cuatro casos de `aDatosPlan`. Pasan.
+6. Typecheck y lint sin errores ni avisos (ver arriba).
+7. Caso principal: en `/` el botón «Crear plan» abre `/plan/hora` con 09:00 (el siguiente múltiplo de 5 tras 08:55). Dos pulsaciones de «Más minutos» dan 09:10; con nombre escrito, «Siguiente» lleva a `/plan/destino`. Consola sin errores. Se usó una ruta `plan/destino.tsx` temporal solo para esta comprobación y la del criterio 11; está borrada. Sin ella, `/plan/destino` cae en ruta no encontrada, como dice la spec.
+8. Hora pasada: con el selector en 00:00 y 03:00 aparece «Esa hora ya ha pasado…» y «Siguiente» queda con `aria-disabled`; con 18:00 el mensaje desaparece y se habilita.
+9. Vueltas: minutos 55 → 00 con la hora 09 sin cambio; horas 23 → 00 y 00 → 23.
+10. Nombre: vacío deja continuar; 41 caracteres muestra «Máximo 40 caracteres (llevas 41)» y bloquea; 40 habilita; 40 con 5 espacios por lado habilita.
+11. Volver y conservar: tras «Siguiente» y `history.back()`, `/plan/hora` muestra 09:10 y «Cena con Laura». Con `/` y «Crear plan» otra vez, aparece 09:00 y el nombre vacío. Sin la ruta temporal, al ir a la ruta no encontrada el layout se desmonta y el borrador se pierde (esperado hasta FE-007).
+12. Sin horas hoy: sustituyendo `Date.now` en la página por 23:57, `/plan/hora` muestra «Hoy ya no quedan horas…» y no hay botón «Siguiente». Respaldado además por el test del criterio 1.
+13. Tema: capturas con `colorScheme` oscuro y claro en 400×800; textos, selector y botones se leen bien. Limitación: el navegador de escritorio no tiene teclado en pantalla, así que no se comprobó que el foco del teclado no tape el campo del nombre; la pantalla usa `ScrollView` con `keyboardShouldPersistTaps`.
+
+Ajustes respecto a la spec original: los textos van como claves `hora…` del grupo plano `textos.asistente` (el test del catálogo exige grupo → clave → texto), y se exporta además `ajustarHoraDelDia` para las vueltas del selector. Se retiraron las menciones a FE-004 (fuera de la v1). Navegación a `/plan/destino` con `as never` porque las rutas tipadas aún no la conocen (hallazgo FE-022).
