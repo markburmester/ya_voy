@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-007** Elegir o crear el destino en el asistente
-  Requiere **FE-006**. Lista de destinos frecuentes con sus minutos; alta de uno nuevo con trayecto y colchón (5 min por defecto).
-
 - [ ] **FE-008** Elegir y ordenar las tareas del plan en el asistente
   Requiere **FE-006**. Selección de tareas con su duración pesimista, reordenación y alta de una tarea propia que pide su estimación.
 
@@ -30,6 +27,3 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
-
-- [ ] **FE-022** Quitar el cast de `/plan/destino` en el paso de la hora
-  Hallazgo de FE-006: `src/app/plan/hora.tsx` navega con `router.push('/plan/destino' as never)` porque las rutas tipadas aún no conocen esa ruta. Lo retira FE-007 al crearla.
