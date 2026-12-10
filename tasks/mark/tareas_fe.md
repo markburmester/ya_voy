@@ -17,7 +17,7 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
   Requiere **FE-006**. Selección de tareas con su duración pesimista, reordenación y alta de una tarea propia que pide su estimación.
 
 - [ ] **FE-009** Mostrar el horario del plan
-  Requiere **FE-002** y **FE-008**. Pantalla de resultado: hora de empezar destacada, horario por tarea y salida. Confirmar activa el plan. Sin aviso de retraso ni recortes en la v1 (FE-004 eliminada).
+  Requiere **FE-002** y **FE-008**. Pantalla de resultado: hora de empezar destacada, horario por tarea y salida. Confirmar activa el plan. Si la hora de empezar calculada ya ha pasado (se compara con la hora actual inyectada), muestra un texto simple con humor, del tipo «ya vas tarde: deberías haber empezado a las 18:40», y deja confirmar igualmente. Sin minutos de retraso ni recortes en la v1 (FE-004 eliminada).
 
 - [ ] **FE-010** Programar las notificaciones locales del plan activo
   Requiere **ENT-002** y **FE-009**. Preaviso, inicio, cambio de tarea, salida, recordatorio extra y revisión a +1 h, con el sonido propio. Cancelar y reprogramar al editar o cancelar el plan. Permisos de notificaciones y alarmas exactas con explicación previa.
@@ -33,9 +33,6 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-020** Poner tope a los minutos al editar la estimación de una tarea
   Hallazgo de FE-014: la spec no fija un máximo. `validarEdicion` acepta cualquier entero positivo seguro y `perfil.tsx` usa como rango de `CampoMinutos` de 1 a `Number.MAX_SAFE_INTEGER`. Ajustes y destinos sí tienen tope (`RANGOS`). Decidir si la estimación tiene tope y cuál.
-
-- [ ] **FE-021** Avisar de una hora de plan demasiado cercana
-  Hallazgo de FE-006: el asistente solo exige una hora posterior a ahora y, sin FE-004 en la v1, ninguna pantalla avisa de que no da tiempo a hacer las tareas antes de salir. Decidir si FE-009 muestra algún aviso simple cuando el inicio calculado ya ha pasado.
 
 - [ ] **FE-022** Quitar el cast de `/plan/destino` en el paso de la hora
   Hallazgo de FE-006: `src/app/plan/hora.tsx` navega con `router.push('/plan/destino' as never)` porque las rutas tipadas aún no conocen esa ruta. Lo retira FE-007 al crearla.

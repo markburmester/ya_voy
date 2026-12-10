@@ -55,7 +55,7 @@ Este documento recoge las decisiones de la entrevista inicial (2026-12-09). Las 
 - Hora de salida = hora del plan − margen − (trayecto + colchón del destino).
 - Hora de empezar = hora de salida − suma de las tareas en su orden.
 - Resultado: **horario completo**, con la hora de empezar destacada, la hora de cada tarea y la hora de salir de casa.
-- **Si ya es tarde** (la hora de empezar ya pasó): la v1 no hace nada especial; se muestra el horario tal cual. El aviso de minutos de retraso y la propuesta de quitar tareas quedan fuera de la v1 (FE-004 eliminada, decisión del 2026-12-09).
+- **Si ya es tarde** (la hora de empezar ya pasó): el resultado muestra el horario y un texto simple con humor («ya vas tarde: deberías haber empezado a las 18:40»), sin minutos de retraso, y deja confirmar (decisión del 2026-12-10, FE-021, que se integra en FE-009). El aviso de minutos de retraso y la propuesta de quitar tareas quedan fuera de la v1 (FE-004 eliminada, decisión del 2026-12-09).
 
 ## Avisos (notificaciones locales)
 
