@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-011** Mostrar el plan activo con cuenta atrás, editar y cancelar
-  Requiere **FE-010**. Tarea actual, tiempo para la siguiente y para salir; editar vuelve al asistente con los datos y recalcula; cancelar borra los avisos.
-
 - [ ] **FE-012** Abrir la pantalla de inicio según el estado
   Requiere **FE-005**, **FE-011** y **FE-013**. Onboarding pendiente, revisión pendiente, plan activo o sin plan.
 
