@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
 
 import { type ErrorMinutos, RANGOS, validarAjustes } from "@/calculo/ajustes";
@@ -42,26 +42,50 @@ export default function Ajustes() {
   const [destinos, setDestinos] = useState<Destino[] | null>(null);
   const [avisoDestinos, setAvisoDestinos] = useState<string | null>(null);
 
+  // Margen y preaviso se leen solo al abrir: al volver de un destino no deben pisar lo escrito sin guardar.
+  useEffect(() => {
+    let vigente = true;
+    async function cargarAjustes() {
+      try {
+        const repo = crearRepositorio(await abrirBase());
+        const ajustes = await repo.ajustes.leer();
+        if (vigente) {
+          setMargen(String(ajustes.margenMin));
+          setPreaviso(String(ajustes.preavisoMin));
+        }
+      } catch (error) {
+        console.error(error);
+        if (vigente) {
+          setAvisoAjustes(textos.ajustes.errorCargar);
+        }
+      }
+    }
+    cargarAjustes();
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  // Los destinos se releen al recuperar el foco, para ver lo creado, editado o archivado.
   useFocusEffect(
     useCallback(() => {
       let vigente = true;
-      async function cargar() {
+      async function cargarDestinos() {
         try {
           const repo = crearRepositorio(await abrirBase());
-          const [ajustes, lista] = await Promise.all([repo.ajustes.leer(), repo.destinos.listar()]);
+          const lista = await repo.destinos.listar();
           if (vigente) {
-            setMargen(String(ajustes.margenMin));
-            setPreaviso(String(ajustes.preavisoMin));
             setDestinos(lista);
+            setAvisoDestinos(null);
           }
         } catch (error) {
           console.error(error);
           if (vigente) {
-            setAvisoAjustes(textos.ajustes.errorCargar);
+            setAvisoDestinos(textos.ajustes.errorCargar);
           }
         }
       }
-      cargar();
+      cargarDestinos();
       return () => {
         vigente = false;
       };

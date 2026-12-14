@@ -6,7 +6,7 @@ El orden de la lista es la prioridad: la primera es lo más urgente. Una tarea n
 
 Cada tarea es una casilla: `- [ ] **FE-001** Crear…`. Con una `x` dentro, `- [x]`, queda hecha. Al actualizar esta lista se borran las que tengan `[x]`.
 
-El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-023.
+El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-024.
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
@@ -24,3 +24,6 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
+
+- [ ] **FE-023** Que la web no abra la base de datos al recargar
+  Con `npx expo start --web`, `expo-sqlite` (OPFS) falla al abrir `yavoy.db` con `createSyncAccessHandle` («another open Access Handle»): el handle lo mantiene una carga anterior de la misma página. Se observó al recargar `/ajustes` varias veces seguidas; la pantalla muestra `textos.ajustes.errorCargar` y los campos quedan vacíos. Al cerrar la pestaña del origen y esperar, la carga vuelve a funcionar. Viene de la web de desarrollo, no del cambio de FE-019 (que no toca la base). Por ahora la verificación en web se hace con una sola carga limpia por pestaña. No bloquea ninguna spec del Android.

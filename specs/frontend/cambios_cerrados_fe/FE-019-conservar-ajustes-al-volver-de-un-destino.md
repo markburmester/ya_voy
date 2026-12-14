@@ -45,3 +45,22 @@ Al cerrar: en `specs/mapa.md`, la fila de `ajustes/index.tsx` dice «recarga al 
 - Avisar antes de salir de `/ajustes` con cambios sin guardar.
 - Conservar lo escrito tras salir de la pantalla o cerrar la app.
 - Cambios en `/ajustes/destino` o en el repositorio.
+
+## Verificación
+
+Hecha el 2026-12-14. Sin tests nuevos (no hay lógica nueva). Los criterios de dispositivo se comprobaron en la web (`npx expo start --web --port 8081`, `http://127.0.0.1:8081`), no en el móvil.
+
+1. **Compilador y lint.** `npm run typecheck` (`tsc --noEmit`) sale con código 0 y sin errores. `npm run lint` (`expo lint`) sale con código 0. Cumple.
+2. **Tests.** `npm test`: 20 suites, 221 tests, todos pasan. Cumple.
+3. **Regresión del hallazgo (web).** En `/ajustes`, se escribió margen 40 y preaviso 12 sin pulsar «Guardar»; se creó el destino «Oficina» con «Añadir destino» y «Guardar». Al volver, margen 40 y preaviso 12 seguían en sus campos. Cumple. No se probó la vuelta con «Atrás» desde el destino; el criterio admite guardar el destino.
+4. **Crear destino y volver (web).** «Oficina» aparece en la lista («20 min de trayecto + 5 de colchón») y margen 40 y preaviso 12 siguen. Cumple.
+5. **Editar nombre (web).** Se cambió «Oficina» por «Oficina centro» y se guardó. La lista muestra «Oficina centro» y margen 40 y preaviso 12 siguen sin guardar. Cumple.
+6. **Salir con «Atrás» y reabrir (web).** Con margen 40 y preaviso 12 sin guardar, «Atrás» llevó a la pantalla de inicio. Al volver a «Ajustes», los campos mostraban 25 y 7, los valores guardados, no 40 y 12. Cumple. Nota: el 25 y el 7 se guardaron por un clic accidental en «Guardar» durante la prueba; son los valores que la base de la web tenía al reabrir.
+7. **«Guardar» persiste (web).** Con margen 15 y preaviso 5 se pulsó «Guardar» (aparece «Guardado»). Tras recargar la página, los campos muestran 15 y 5 y el destino sigue en la lista. Cumple.
+
+**Ajuste no descrito en la spec.** Al recuperar el foco con una recarga de destinos correcta, la pantalla también borra `avisoDestinos` (igual que hace `borrarDestino` al tener éxito). La spec no lo fija; se deja así para que un error de carga anterior no quede visible tras una recarga correcta.
+
+**Limitaciones (no bloquean el cierre).**
+- La web usa `expo-sqlite` sobre OPFS, no el motor nativo de Android. La persistencia comprobada en la web no sustituye a la del dispositivo.
+- Al recargar varias veces seguidas, la base de la web no abrió: `createSyncAccessHandle` (handle de una carga anterior). La pantalla mostró `errorCargar`. Se registró como FE-023 en `tasks/mark/tareas_fe.md`. Se resolvió cerrando la pestaña del origen y esperando antes de recargar.
+- Los datos de prueba quedan en la base de la web (destino «Oficina centro», margen 15, preaviso 5). Solo afectan al navegador, no al dispositivo.
