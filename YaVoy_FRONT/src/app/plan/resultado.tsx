@@ -117,6 +117,7 @@ export default function PasoResultado() {
     }
     // Destino provisional: FE-011 y FE-012 sustituyen esta vuelta por la pantalla del plan activo.
     // Aquí FE-010 programará los avisos con el plan creado, antes de volver.
+    router.dismissAll();
     router.replace('/');
   }
 

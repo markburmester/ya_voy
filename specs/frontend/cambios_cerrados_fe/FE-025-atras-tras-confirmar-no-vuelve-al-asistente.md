@@ -50,3 +50,16 @@ router.replace('/');
 - Un manejador propio del botón atrás de Android o confirmar la salida de la app.
 - Limpiar el historial al salir del asistente por «Atrás» desde el paso 1 o sin confirmar.
 - Cambios en `BorradorProveedor`, en el esquema o en `planes.crear`.
+
+## Verificación
+
+Cambio aplicado en `YaVoy_FRONT/src/app/plan/resultado.tsx` (`dismissAll()` antes de `replace('/')`). Comprobaciones desde `YaVoy_FRONT/`, sobre el estado del árbol con el cambio:
+
+1. **Compilador, tests y lint.** `npm run typecheck`: sale con código 0, sin errores. `npm test`: 24 suites y 259 tests pasan. `npm run lint`: sale con código 0, sin avisos. Resultado observado: cumple. No hay test nuevo: el cambio es una llamada de navegación dentro de `confirmar()`, que no tiene función pura que probar con Jest.
+2. **Recorrido web, atrás tras confirmar.** Origen limpio `http://127.0.0.3:8081` (una pestaña). Inicio sin plan, «Crear plan», paso 1 con hora inicial, paso 2 con «Sin trayecto», paso 3 con «Ducha rápida» y «Siguiente», paso 4 con «Confirmar». Resultado: la URL pasó a `/`. Luego «atrás» del navegador llevó a `/`, y otro «atrás» salió del origen a `http://127.0.0.1:8081/`. Ninguna URL `/plan/...` apareció. Cumple. Nota: no se hizo una pasada de control sin el cambio, así que no se ha visto el fallo previo en este entorno.
+3. **Recorrido web, atrás sin inicio debajo.** Origen limpio `http://127.0.0.4:8081`, carga directa de `/plan/hora`, mismos pasos (destino «Sin trayecto», tarea «Ducha rápida») y «Confirmar». Resultado: URL `/`. «Atrás» llevó a `http://127.0.0.1:8081/`, fuera del origen. Cumple.
+4. **Error al confirmar.** Origen `http://127.0.0.2:8081`, que ya tiene plan activo. Carga directa de `/plan/hora`, pasos hasta `/plan/resultado` y «Confirmar». Resultado: el texto `resultadoErrorYaActivo` («Ya tienes un plan activo.») aparece, la URL se queda en `/plan/resultado` y «atrás» lleva a `/plan/tareas` con la tarea elegida. Cumple.
+5. **Un plan nuevo empieza limpio.** En `http://127.0.0.4:8081/`, ya con un plan activo, se abre «Crear plan». Resultado: paso 1 con hora inicial 15:00 y campo de nombre vacío (valor comprobado con `javascript_tool`). «Siguiente» y «Sin trayecto» llevan a `/plan/tareas`, que muestra «Aún no has elegido ninguna». Cumple, con una salvedad: la página se había recargado antes con una navegación completa, así que el borrador vacío se observa tras una carga. No se ha observado por separado el paso en la misma sesión, justo tras confirmar y sin recargar.
+6. **Limitación.** El navegador no demuestra el botón atrás físico de Android ni la salida de la app. La prueba usa «atrás» del navegador. No hay criterios `(dispositivo)`, así que la spec no queda bloqueada por esto.
+
+Hallazgos fuera de alcance: ninguno.
