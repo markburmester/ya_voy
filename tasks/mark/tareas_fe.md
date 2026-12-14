@@ -10,9 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-009** Mostrar el horario del plan
-  Requiere **FE-002** y **FE-008**. Pantalla de resultado: hora de empezar destacada, horario por tarea y salida. Confirmar activa el plan. Si la hora de empezar calculada ya ha pasado (se compara con la hora actual inyectada), muestra un texto simple con humor, del tipo «ya vas tarde: deberías haber empezado a las 18:40», y deja confirmar igualmente. Sin minutos de retraso ni recortes en la v1 (FE-004 eliminada).
-
 - [ ] **FE-010** Programar las notificaciones locales del plan activo
   Requiere **ENT-002** y **FE-009**. Preaviso, inicio, cambio de tarea, salida, recordatorio extra y revisión a +1 h, con el sonido propio. Cancelar y reprogramar al editar o cancelar el plan. Permisos de notificaciones y alarmas exactas con explicación previa.
 
