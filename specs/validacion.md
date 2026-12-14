@@ -42,6 +42,7 @@ Las notificaciones locales, los permisos de Android (notificaciones y alarmas ex
 - Pide el recorrido al usuario al final de la implementación, cuando el resto de criterios esté verificado. Registra lo que él observa, con plataforma y versión de Android si la da.
 - Si el usuario no puede hacerlo todavía, el criterio queda pendiente y la spec no se cierra.
 - Limitación de la web (FE-023): usa **una sola pestaña del origen**. Dos pestañas a la vez se pisan la base (OPFS da un solo handle por archivo) y la segunda no puede abrir `yavoy.db` aunque se reintente. Si una carga muestra «No he podido cargar…» con `createSyncAccessHandle` en consola, cierra las demás pestañas del origen y recarga. Es una limitación de la web, no de la app.
+- Base limpia sin borrar la de pruebas: cada origen tiene su propia base OPFS, así que `http://127.0.0.2:8081` (mismo Metro) arranca con una base vacía. Para leer la base, copia el fichero mayor de la carpeta `expo-sqlite` de OPFS desde la consola de la página, quita sus primeros 4096 bytes (cabecera del pool de wa-sqlite) y ábrelo con `node:sqlite` (FE-009).
 
 ## Interfaz
 

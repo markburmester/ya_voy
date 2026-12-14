@@ -6,7 +6,7 @@ El orden de la lista es la prioridad: la primera es lo más urgente. Una tarea n
 
 Cada tarea es una casilla: `- [ ] **FE-001** Crear…`. Con una `x` dentro, `- [x]`, queda hecha. Al actualizar esta lista se borran las que tengan `[x]`.
 
-El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-025.
+El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-026.
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
@@ -21,3 +21,6 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
+
+- [ ] **FE-025** Que atrás tras confirmar no vuelva al asistente
+  Hallazgo de FE-009. Tras «Confirmar», `router.replace('/')` solo sustituye el resultado: el botón atrás vuelve a `/plan/tareas` con el borrador vacío. Decidir si se limpia todo el historial del asistente (por ejemplo, `router.dismissAll()` antes de ir al inicio). Encaja con FE-011, que cambiará el destino tras confirmar.
