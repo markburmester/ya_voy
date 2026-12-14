@@ -225,3 +225,34 @@ Los tests del catálogo (`__tests__/tema-textos.test.ts`) comprueban que cada cl
 - Revisar un plan antes de su hora, o un plan de otro día.
 - Cambios en el esquema, en `planes.terminar`, en `programarAvisosDelPlan` o en el canal de avisos; manejar al tocar otros tipos de aviso.
 - Pedir un cambio de tarea «en directo» durante el plan (FE-011).
+
+## Verificación
+
+Fecha: 2026-12-14. Comprobaciones desde `YaVoy_FRONT/`: `npm run typecheck` sin errores; `npm test` 31 suites, 337 tests pasan; `npm run lint` sin errores ni avisos. Tests nuevos: `__tests__/calculo/revision.test.ts`, `__tests__/avisos/respuestaAviso.test.ts`, `__tests__/avisos/revisionPlan.test.ts`, `__tests__/datos/repositorioRevision.test.ts`, ampliaciones en `__tests__/avisos/expo.test.ts` y `__tests__/tema-textos.test.ts`.
+
+| Criterio | Comprobación y resultado observado |
+|---|---|
+| 1 | Test `revisionDisponible`: falso con `h − 1`, verdadero con `h` y `h + 3_600_000`. Pasa. |
+| 2 | Test: con previstas 30/20/15 y `editadas` `{2: 28, 3: 15}` sale una sola medición; con `editadas` vacío, ninguna; el orden es el de `previstas`. Pasa. |
+| 3 | Test: `aTiempo` da 0, `tarde` 12 da 12; `sinResponder`, 0, 241 y 3,5 lanzan `RangeError`; `ajustarMinutosTarde` acota a 1 y 240. Pasa. |
+| 4 | Test: trayecto igual da `null`, distinto da el nuevo; -1, 241 y 3,5 lanzan `RangeError`. Pasa. |
+| 5 | Test: minutos 0, 181 y 2,5 y una `tareaId` ajena lanzan `RangeError`; la entrada no se muta y repetir da lo mismo. Pasa. |
+| 6 | Test `repositorioRevision`: plan `terminado` con `minutosTarde` 7, una fila `(3, 28, 555)` en `mediciones`, destino con trayecto 40 y colchón 7 intacto, `duracion_min` sin cambios. Pasa. |
+| 7 | Test: `minutosTarde` 0 sin mediciones ni trayecto: plan `terminado`, sin filas en `mediciones`, destino igual. Pasa. |
+| 8 | Test parametrizado (tarea ajena, minutos 0, tarea repetida, plan inexistente, plan no activo, `minutosTarde` negativo y no entero): `ErrorDatos`, plan sin cerrar, sin mediciones y trayecto sin cambiar. Pasa. |
+| 9 | Test: con el destino archivado el cierre se completa y el trayecto sigue en 25. Pasa. |
+| 10 | Test: `mediciones.ultimas` devuelve la medición y `estimarPesimista` da 28. Pasa. |
+| 11 | Test: tras cerrar, `obtenerActivo()` es `null`, se crea otro plan y el historial lista el cerrado como `terminado`. Pasa. |
+| 12, 13 | Tests de `rutaDeAviso` y `seguirRespuestasDeAviso` con fuente simulada (navega solo con `revision`, una vez por `id`, errores de `escuchar`/`ultima` no se propagan, la baja descarta `ultima()` tardía). Pasan. |
+| 13b | Test de `fuenteRespuestasExpo` con `expo-notifications` simulado: traduce `identifier` y `content.data`, devuelve la baja del listener y `ultima` da `null` sin respuesta. Pasa. |
+| 14 | Test del catálogo: las 17 claves de `textos.revision` existen, no están vacías y llevan solo sus marcadores. Pasa. |
+| 15 | Typecheck, tests y lint como arriba; los tests de FE-010 siguen en verde. |
+| 16 | Revisión del diff: `revision.ts` importa solo `@/calculo/ajustes` y `@/calculo/minutosOnboarding`; `respuestaAviso.ts` no importa nada; `revisionPlan.ts` importa `avisosPlan`, `repositorio` y `tipos`, sin `expo-notifications`; solo `expo.ts` lo toca. Esquema y `planes.terminar`, `cancelar`, `crear`, `reemplazarActivo` sin cambios. |
+| 17 | Navegador (Metro en 8081), origen nuevo `http://127.0.0.8:8081` por tener base limpia (la de `127.0.0.1` ya tenía un plan activo de otro recorrido). Plan creado con el asistente a las 15:30 (primera hora aceptada), destino Trabajo con 25 min y dos tareas. A las 15:31, `/revision` mostró las tareas con sus minutos y «Me equivoqué»; «Terminar» estaba deshabilitado hasta elegir «Sí, a tiempo»; al pulsarlo volvió a `/`. Leída la base con `node:sqlite`: plan `terminado`, `minutos_tarde` 0, `mediciones` vacía, destino con trayecto 25. |
+| 18 | Navegador, origen `http://127.0.0.9:8081` (plan de 15:30, mismo montaje). En Vestirse, «Me equivoqué» y +5 (la fila mostró «Previsto 10 min → ahora 15 min»); «Qué va, tarde» con 5 y +5, +1, +1 = 12; trayecto 40; «Terminar». Base: una fila en `mediciones` `(tarea 3, 15 min)`, `minutos_tarde` 12, `trayecto_min` 40 en el destino y `plan_tareas.duracion_min` 25 y 10 sin cambios. Volver a abrir `/revision` redirigió a `/`. |
+| 19 | Navegador: con plan activo de las 16:30 (`127.0.0.1`) y con el plan de las 15:30 antes de esa hora (`127.0.0.8`, 15:25), `/revision` redirigió a `/` sin romper. Con la base sin plan (`127.0.0.9`, tras terminar el plan) también redirigió a `/`. |
+| 20 | Navegador, `127.0.0.9` antes de terminar: Vestirse +5 y trayecto 26, «Atrás». Base: plan `activo`, `minutos_tarde` `NULL`, `mediciones` vacía y trayecto 25. |
+| 21 | Test de `revisionPlan.test.ts`: éxito da `'ok'`, plan `terminado` y una llamada a `cancelarTodos`; plan no activo da `'error'` sin llamar a `cancelarTodos`; `cancelarTodos` que lanza tras el éxito da `'ok'` con el plan `terminado`. La pantalla muestra `errorGuardar` solo con `'error'` (revisión de código de `revision.tsx`). |
+| 22 | Limitación aceptada: el navegador no programa ni entrega notificaciones, así que no se pudo probar tocar el aviso `revision`, el arranque en frío desde la notificación en Android ni la cancelación real de avisos al terminar; lo cubren los tests 13, 13b y 21 con simulados. Sin criterios `(dispositivo)`. |
+
+Observación del recorrido web: al cargar cualquier pantalla, LogBox muestra un error de desarrollo porque `getLastNotificationResponse` no existe en web (el `console.error` lo exige esta spec); registrado como FE-026.

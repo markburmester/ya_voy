@@ -187,3 +187,23 @@ describe("textos de los avisos del plan", () => {
     }
   });
 });
+
+describe("textos de la revisión", () => {
+  const grupo = textos.revision as Record<string, string>;
+  const marcadores: Record<string, string[]> = {
+    previstoAhora: ["previsto", "ahora"],
+    minutos: ["min"],
+    trayecto: ["destino"],
+  };
+
+  it.each([
+    "titulo", "ayuda", "cargando", "errorCargar", "corregir", "dejarComoEstaba", "previstoAhora",
+    "minutos", "puntualidadPregunta", "llegueATiempo", "llegueTarde", "cuantoTarde", "trayecto",
+    "trayectoAyuda", "terminar", "atras", "errorGuardar",
+  ])("%s existe y lleva sus marcadores", (clave) => {
+    const texto = grupo[clave];
+    expect(texto.trim().length).toBeGreaterThan(0);
+    const encontrados = [...texto.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]);
+    expect(encontrados).toEqual(marcadores[clave] ?? []);
+  });
+});

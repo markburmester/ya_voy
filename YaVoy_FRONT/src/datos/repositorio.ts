@@ -2,6 +2,7 @@ import type { BaseDatos, Parametro } from '@/datos/baseDatos';
 import {
   ErrorDatos,
   type Ajustes,
+  type CierreRevision,
   type DatosPlan,
   type Destino,
   type EstadoPlan,
@@ -40,6 +41,7 @@ export type Repositorio = {
     reemplazarActivo(id: number, datos: DatosPlan): Promise<Plan>;
     cancelar(id: number): Promise<void>;
     terminar(id: number, minutosTarde: number | null): Promise<void>;
+    cerrarRevision(id: number, cierre: CierreRevision, medidaEn: number): Promise<void>;
     listarHistorial(): Promise<Plan[]>;
   };
   ajustes: {
@@ -432,6 +434,43 @@ export function crearRepositorio(db: BaseDatos): Repositorio {
         minutosTarde,
         id,
       ]);
+    },
+
+    async cerrarRevision(id, cierre, medidaEn) {
+      await db.withTransactionAsync(async () => {
+        const plan = await filaPlanActivo(id);
+        const minutosTarde = validarEntero(cierre.minutosTarde, 0, 'minutosTarde');
+        const trayectoMin =
+          cierre.trayectoMin === null ? null : validarEntero(cierre.trayectoMin, 0, 'trayectoMin');
+        const delPlan = new Set((await tareasDelPlan(id)).map((t) => t.tareaId));
+        const vistas = new Set<number>();
+        for (const item of cierre.mediciones) {
+          validarEntero(item.minutos, 1, 'minutos');
+          if (!delPlan.has(item.tareaId)) {
+            throw new ErrorDatos(`La tarea ${item.tareaId} no está en el plan ${id}`);
+          }
+          if (vistas.has(item.tareaId)) {
+            throw new ErrorDatos(`La tarea ${item.tareaId} está repetida en la revisión`);
+          }
+          vistas.add(item.tareaId);
+        }
+        for (const item of cierre.mediciones) {
+          await mediciones.registrar(item.tareaId, item.minutos, medidaEn);
+        }
+        if (trayectoMin !== null) {
+          const destino = await filaDestino(plan.destino_id);
+          if (destino.archivado === 0) {
+            await db.runAsync('UPDATE destinos SET trayecto_min = ? WHERE id = ?', [
+              trayectoMin,
+              destino.id,
+            ]);
+          }
+        }
+        await db.runAsync("UPDATE planes SET estado = 'terminado', minutos_tarde = ? WHERE id = ?", [
+          minutosTarde,
+          id,
+        ]);
+      });
     },
 
     async listarHistorial() {

@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { permisosExpo, programadorExpo } from '@/avisos/expo';
+import { fuenteRespuestasExpo, permisosExpo, programadorExpo } from '@/avisos/expo';
 import type { AvisoProgramable } from '@/avisos/programacion';
 
 jest.mock('expo-notifications', () => ({
@@ -12,6 +12,8 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn(),
   getExactAlarmPermissionsAsync: jest.fn(),
   requestExactAlarmPermissionsAsync: jest.fn(async () => ({ granted: false })),
+  addNotificationResponseReceivedListener: jest.fn(),
+  getLastNotificationResponse: jest.fn(),
   AndroidImportance: { HIGH: 6 },
   SchedulableTriggerInputTypes: { DATE: 'date' },
 }));
@@ -97,5 +99,34 @@ describe('permisosExpo', () => {
     N.requestPermissionsAsync.mockResolvedValue({ granted: true });
     await permisosExpo.pedir();
     expect(N.requestExactAlarmPermissionsAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('fuenteRespuestasExpo', () => {
+  const respuesta = {
+    notification: { request: { identifier: 'abc', content: { data: { tipo: 'revision', planId: 3 } } } },
+  };
+
+  it('escuchar traduce la respuesta y devuelve la baja del listener', () => {
+    const remove = jest.fn();
+    N.addNotificationResponseReceivedListener.mockImplementation((cb: (r: unknown) => void) => {
+      cb(respuesta);
+      return { remove };
+    });
+    const alRecibir = jest.fn();
+    const baja = fuenteRespuestasExpo.escuchar(alRecibir);
+    expect(alRecibir).toHaveBeenCalledWith({ id: 'abc', datos: { tipo: 'revision', planId: 3 } });
+    baja();
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('ultima traduce la última respuesta o da null', async () => {
+    N.getLastNotificationResponse.mockResolvedValueOnce(respuesta);
+    expect(await fuenteRespuestasExpo.ultima()).toEqual({
+      id: 'abc',
+      datos: { tipo: 'revision', planId: 3 },
+    });
+    N.getLastNotificationResponse.mockResolvedValueOnce(null);
+    expect(await fuenteRespuestasExpo.ultima()).toBeNull();
   });
 });

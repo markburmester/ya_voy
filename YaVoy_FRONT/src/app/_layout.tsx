@@ -1,6 +1,10 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+
+import { fuenteRespuestasExpo } from "@/avisos/expo";
+import { seguirRespuestasDeAviso } from "@/avisos/respuestaAviso";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -12,6 +16,13 @@ Notifications.setNotificationHandler({
 });
 
 export default function Layout() {
+  const router = useRouter();
+
+  useEffect(
+    () => seguirRespuestasDeAviso(fuenteRespuestasExpo, (ruta) => router.push(ruta as never)),
+    [router],
+  );
+
   return (
     <>
       <StatusBar style="auto" />

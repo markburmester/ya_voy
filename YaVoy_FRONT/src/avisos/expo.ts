@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import type { EstadoPermisos, GestorPermisos, ProgramadorAvisos } from '@/avisos/avisosPlan';
 import { CANAL_AVISOS, crearCanalAvisos } from '@/avisos/canal';
+import type { FuenteRespuestas, RespuestaAviso } from '@/avisos/respuestaAviso';
 
 export const programadorExpo: ProgramadorAvisos = {
   async programar(aviso) {
@@ -46,5 +47,23 @@ export const permisosExpo: GestorPermisos = {
       }
     }
     return consultarPermisos();
+  },
+};
+
+function aRespuesta(respuesta: Notifications.NotificationResponse): RespuestaAviso {
+  const { identifier, content } = respuesta.notification.request;
+  return { id: identifier, datos: content.data };
+}
+
+export const fuenteRespuestasExpo: FuenteRespuestas = {
+  escuchar(alRecibir) {
+    const suscripcion = Notifications.addNotificationResponseReceivedListener((respuesta) =>
+      alRecibir(aRespuesta(respuesta)),
+    );
+    return () => suscripcion.remove();
+  },
+  async ultima() {
+    const respuesta = await Notifications.getLastNotificationResponse();
+    return respuesta ? aRespuesta(respuesta) : null;
   },
 };

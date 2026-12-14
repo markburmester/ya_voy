@@ -32,6 +32,12 @@ export type DatosPlan = {
   tareas: { tareaId: number; duracionMin: number }[];
 };
 
+export type CierreRevision = {
+  minutosTarde: number;
+  mediciones: { tareaId: number; minutos: number }[];
+  trayectoMin: number | null;
+};
+
 export type Ajustes = { margenMin: number; preavisoMin: number };
 
 export class ErrorDatos extends Error {}
