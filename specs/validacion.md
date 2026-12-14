@@ -41,6 +41,7 @@ Las notificaciones locales, los permisos de Android (notificaciones y alarmas ex
 - Escribe en la spec el recorrido exacto y corto: qué abrir, qué introducir y qué debe observarse (por ejemplo, «crear un plan a +12 min con preaviso de 10 → llega el preaviso en ~2 min»). Usa horas cercanas para no esperar.
 - Pide el recorrido al usuario al final de la implementación, cuando el resto de criterios esté verificado. Registra lo que él observa, con plataforma y versión de Android si la da.
 - Si el usuario no puede hacerlo todavía, el criterio queda pendiente y la spec no se cierra.
+- Limitación de la web (FE-023): usa **una sola pestaña del origen**. Dos pestañas a la vez se pisan la base (OPFS da un solo handle por archivo) y la segunda no puede abrir `yavoy.db` aunque se reintente. Si una carga muestra «No he podido cargar…» con `createSyncAccessHandle` en consola, cierra las demás pestañas del origen y recarga. Es una limitación de la web, no de la app.
 
 ## Interfaz
 

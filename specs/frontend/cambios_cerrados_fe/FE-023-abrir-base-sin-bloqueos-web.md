@@ -37,3 +37,18 @@ Modelo: gpt-6-luna | claude-haiku-5.5
 - Cerrar la base al descargar la página (`pagehide`): el cierre no es fiable y `terminate()` no suelta los handles.
 - Cambiar el motor o el almacenamiento web, o añadir las cabeceras COOP/COEP a `metro.config.js`.
 - Cualquier cambio en Android, el esquema o las pantallas.
+
+## Verificación
+
+Entorno: Metro en `127.0.0.1:8081` (ya levantado, PID 23824), navegador integrado con una sola pestaña. No se usó el móvil.
+
+1. **Typecheck, tests y lint.** `npm run typecheck` (exit 0), `npm test` (23 suites, 247 tests, todos pasan, incluidos los 4 nuevos) y `npm run lint` (exit 0). No se midió una ejecución previa al cambio; ningún comando falla.
+2. **Tests de `abrirConReintento`** (`YaVoy_FRONT/__tests__/datos/abrirBase.test.ts`, 4 tests, todos pasan): (a) en web, dos fallos de handle ocupado y luego éxito devuelve el valor tras 3 llamadas y 2 esperas de 500 ms; (b) en web agota 3 intentos y relanza el último error; (c) un error ajeno («disco lleno») se relanza al primer intento sin esperar; (d) con `Platform.OS` a `android` no reintenta aunque el mensaje sea de handle ocupado.
+3. **Antes del cambio, recorrido de recargas en web.** Una pestaña, `http://127.0.0.1:8081/ajustes`, 11 cargas seguidas: todas muestran «Margen de seguridad», «Preaviso», «Destinos frecuentes» y los destinos («En casa», «Gimnasio»). No se observó «No he podido cargar…». **No se reprodujo el fallo de dos pestañas**: la regla de una sola pestaña lo impide. La consola no mostró mensajes `createSyncAccessHandle` durante esas cargas.
+4. **Después del cambio, recargas en web.** Una pestaña, 12 cargas seguidas de `/ajustes`: todas muestran los campos y los destinos. `read_console_messages` con patrón `AccessHandle|errorCargar|No he podido` no devolvió nada, y con `onlyErrors` tampoco hubo entradas. Limitación: las cargas se lanzaron en un lote secuencial sin medir los 500 ms entre ellas.
+5. **Dos pestañas a la vez: no verificado.** Requiere dos pestañas del origen, y la instrucción de usar una sola lo impide. Queda como limitación de la web, documentada en `validacion.md`.
+6. **Documentación.** `specs/validacion.md` (sección «Interfaz») documenta la limitación de una sola pestaña y qué hacer si aparece `createSyncAccessHandle`. `specs/mapa.md` describe el reintento en la línea de `abrirBase.ts`. `specs/modelo.md` no cambia: no hay tablas, columnas ni claves nuevas.
+
+Limitaciones: el criterio 5 no se ha comprobado; el criterio 4 no midió el intervalo de 500 ms. Ninguna comprobación se hizo en Android (regla vigente: no se comprueba nada en el móvil).
+
+Hallazgos fuera de alcance: ninguno nuevo. Los puntos «Fuera» de esta spec (bloqueo entre pestañas, cierre en `pagehide`, cambio de motor, cabeceras COOP/COEP) ya están excluidos de forma explícita y no se registran como tareas.
