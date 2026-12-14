@@ -123,3 +123,32 @@ Recorridos en el navegador (`npx expo start --web`, `http://127.0.0.1:8081`, seg
 - Fijar el tope de la estimación (FE-020): aquí solo se hereda.
 - El horario, el resultado y confirmar el plan (FE-009), el destino (FE-007) y avisar de una hora demasiado cercana (FE-021).
 - Preseleccionar las tareas del último plan o guardar el borrador fuera de memoria.
+
+## Verificación
+
+Comprobaciones con tests y compilador (desde `YaVoy_FRONT`): `npm run typecheck` sin errores (código 0), `npm test` con 243 tests en 22 suites, de ellos 15 en `__tests__/calculo/pasoTareas.test.ts`, y `npm run lint` sin avisos (código 0; `expo lint` no imprime nada).
+
+Recorridos en web (`npx expo start --web --port 8081`, `http://127.0.0.1:8081`), con una sola pestaña del origen. La base web tenía las 6 tareas de serie, «Ducha con pelo» a 180 min (dato ya guardado en esa base, no se ha tocado) y los destinos «En casa» y «Gimnasio».
+
+1. **Marcar con orden por defecto (test).** `marcarTarea` cumple los cuatro casos con `[1,2,3,4]`. Con el orden reordenado, el caso literal `[3,1]` no basta: `2` y `4` no están en esa lista y la regla devuelve copia sin cambios. Ajuste de la prueba: `ordenPorDefecto = [3,2,1,4]` con elegidas `[3,1]`, que da `[3,2,1]` y `[3,1,4]`. El comportamiento no cambia.
+2. **Id ya elegido o ausente (test).** Devuelve copia igual y no muta el argumento.
+3. **Quitar (test).** `[1,2,3]` quitar 2 → `[1,3]`; quitar uno ausente → copia igual.
+4. **Mover (test).** `[1,2,3]`: mover 2 arriba → `[2,1,3]`, abajo → `[1,3,2]`; extremos e id ausente sin cambios; sin mutación.
+5. **Restaurar (test).** Orden conservado, id archivado (9) descartado, duplicado una sola vez, `[]` → `[]`. Este es el único punto donde se comprueba el descarte de archivadas, porque una tarea de serie no se puede archivar.
+6. **Suma y borrador con la pesimista (test).** `armarFilasPerfil` con estimación 10 y mediciones 8 y 18 da pesimista 18; `sumarMinutos` suma solo las elegidas; `aTareasDelBorrador` sigue el orden de las elegidas y omite ids sin fila.
+7. **`aDatosPlan` (test).** Con hora, destino y tareas devuelve el `DatosPlan` exacto; sin elegidas, `null`.
+8. **Compilador y lint.** Ver la primera línea de esta sección. En el primer `typecheck` fallaban solo las rutas tipadas de `/plan/tareas` en `destino.tsx`; tras levantar Metro una vez, las rutas se regeneraron y el compilador pasó.
+9. **Estado inicial (web).** Al abrir `/plan/tareas` desde `/plan/hora` → `/plan/destino` → «Siguiente»: ninguna elegida, las 6 de serie en «Añadir» en orden por defecto, sin «Total». Ajuste: «Ducha con pelo» aparece a 180 min (estimación guardada en la base web), no a 25. «Siguiente» deshabilitado en este estado no se comprobó por separado; sí tras quitar la última elegida (criterio 12).
+10. **Marcar y total (web).** Marcar «Vestirse» (10) y luego «Ducha con pelo»: queda antes de «Vestirse» y el total es 190 (10 + 180). El valor esperado de 35 no aplica por el dato de 180 min. El orden y la desaparición de «Añadir» se cumplen.
+11. **Reordenar (web).** «Bajar» en «Ducha con pelo» → «Vestirse», «Ducha con pelo»; total 190 sin cambio; `Subir` de la primera y `Bajar` de la última deshabilitados (comprobado en el DOM). Marcar «Ducha rápida» → «Ducha rápida», «Vestirse», «Ducha con pelo», total 200.
+12. **Quitar (web).** «Quitar Ducha rápida» la devuelve a «Añadir» en su sitio por defecto y el total baja a 190. Quitar la última deja «Aún no has elegido ninguna» y «Siguiente» con `aria-disabled=true`.
+13. **Alta de tarea propia (web).** «Crear tarea» abre el formulario con minutos vacíos. Nombre vacío → «Escribe un nombre» (muestra un error a la vez, como `perfil.tsx`). Nombre «Lectura» sin minutos, `0` y `2.5` → «Escribe minutos enteros, de 1 a 180» (el rango viene de `MINUTOS_MIN`/`MINUTOS_MAX`, FE-020). «Lectura» con 20 → «Lectura 20 min» al final de «Tu plan», total 210, formulario cerrado. En `/perfil`, «Lectura» aparece con 20 min. El rechazo de un valor por encima de 180 lo cubre `validarEdicion` (tests de `perfil`), no se probó en web.
+14. **Pesimista (web).** Se registraron dos mediciones de «Ducha rápida» (8 y 18 min) con una ruta temporal (`src/app/tmp-medicion.tsx`, que escribe con el repositorio y se borró después; respuesta `ok`). Al abrir el paso: «Ducha rápida» muestra 18 min y «Dices 10 min, pero sueles tardar 18». Marcada, el total es 18 min. Las mediciones quedan en la base web de desarrollo.
+15. **Siguiente (web).** Con dos elegidas, «Siguiente» lleva a `/plan/resultado`, que muestra la pantalla de ruta no encontrada (esperado hasta FE-009). En la consola no aparecen errores nuevos; los `createSyncAccessHandle` son de cargas anteriores (FE-023). No se escribe ningún plan.
+16. **Volver y conservar (web; FE-024 incluido).** Con «Maquillarse» y «Vestirse» (en ese orden), «Atrás» vuelve a `/plan/destino` con «Gimnasio» aún marcado (borde de selección) y «Siguiente» devuelve a `/plan/tareas` con las dos y su orden. La hora se cambió a 13:35 y, tras ir a destino, tareas y volver dos veces, sigue en 13:35. Salir a `/` (carga completa) y entrar en «Crear plan» deja el borrador vacío y sin ninguna marcada. Que una tarea archivada se descarte se demuestra solo con el criterio 5 (test).
+
+Hallazgos y limitaciones:
+- Eliminado el cast `as never` de las rutas a `/plan/tareas` en `destino.tsx` (FE-024 retirado de `tasks/mark/tareas_fe.md`). Permanece el de `/plan/resultado` en `tareas.tsx`, previsto por la spec hasta que FE-009 cree la ruta.
+- La base web de desarrollo volvió a fallar con `createSyncAccessHandle` (FE-023) al cargar la página con otra pestaña del mismo origen abierta. Se resolvió cerrando esa pestaña y esperando. Es la misma limitación ya registrada.
+- Sin criterios `(dispositivo)` en esta spec: no se ha comprobado nada en el móvil, según la decisión vigente.
+- Lo que no se valida: el alta con el teclado numérico real y la validación de tope por encima de 180 en web.

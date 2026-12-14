@@ -97,13 +97,12 @@ export default function PasoDestino() {
     setVista('lista');
   }
 
-  // El paso siguiente aún no existe (FE-008 crea /plan/tareas): el cast lo retira FE-008.
   function irAlSiguiente(destinoId: number, lista: Destino[]) {
     setDestinos(lista);
     setElegido(destinoId);
     setVista('lista');
     despachar({ tipo: 'fijarDestino', destinoId });
-    router.push('/plan/tareas' as never);
+    router.push('/plan/tareas');
   }
 
   async function sinTrayecto() {
@@ -216,7 +215,7 @@ export default function PasoDestino() {
               onPress={() => {
                 if (elegido !== null) {
                   despachar({ tipo: 'fijarDestino', destinoId: elegido });
-                  router.push('/plan/tareas' as never);
+                  router.push('/plan/tareas');
                 }
               }}
             />
