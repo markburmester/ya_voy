@@ -207,3 +207,19 @@ describe("textos de la revisión", () => {
     expect(encontrados).toEqual(marcadores[clave] ?? []);
   });
 });
+
+describe("textos del plan activo", () => {
+  it("existen las claves de la pantalla y del modo edición", () => {
+    for (const clave of [
+      "abrir", "titulo", "sinPlan", "crearPlan", "errorCargar", "reintentar", "empiezasA",
+      "faltaParaEmpezar", "salesA", "ahoraToca", "despues", "ultimaTarea", "paraSalir", "salYa",
+      "paraElPlan", "planPasado", "revisar", "editar", "cancelar", "confirmarCancelar",
+      "siCancelar", "noCancelar", "errorCancelar", "avisosNoQuitados", "volverAlInicio",
+      "etiquetaHecha", "etiquetaActual", "etiquetaPendiente",
+    ]) {
+      expect(textos.planActivo).toHaveProperty(clave);
+    }
+    expect(textos.asistente).toHaveProperty("resultadoGuardarCambios");
+    expect(textos.asistente).toHaveProperty("resultadoErrorEditar");
+  });
+});

@@ -31,6 +31,13 @@ export default function Inicio() {
           onPress={() => router.push("/perfil")}
         />
       </View>
+      <View style={{ marginTop: espaciado.m }}>
+        <Boton
+          variante="secundario"
+          titulo={textos.planActivo.abrir}
+          onPress={() => router.push("/plan-activo")}
+        />
+      </View>
     </Pantalla>
   );
 }

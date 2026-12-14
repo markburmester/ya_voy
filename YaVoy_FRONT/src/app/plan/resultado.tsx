@@ -53,6 +53,7 @@ export default function PasoResultado() {
   const router = useRouter();
   const { borrador } = useBorrador();
   const t = textos.asistente;
+  const planId = borrador.planId;
 
   const [datos] = useState<DatosPlan | null>(() => aDatosPlan(borrador));
   const [ahora] = useState(() => Date.now());
@@ -98,10 +99,9 @@ export default function PasoResultado() {
     }
   }
 
-  function irAlInicio() {
-    // Destino provisional: FE-011 y FE-012 sustituyen esta vuelta por la pantalla del plan activo.
+  function irAlPlanActivo() {
     router.dismissAll();
-    router.replace('/');
+    router.replace('/plan-activo');
   }
 
   async function crearYProgramar() {
@@ -111,17 +111,22 @@ export default function PasoResultado() {
     let plan;
     try {
       const repo = crearRepositorio(await abrirBase());
-      plan = await repo.planes.crear(datos, Date.now());
+      plan =
+        planId !== null
+          ? await repo.planes.reemplazarActivo(planId, datos)
+          : await repo.planes.crear(datos, Date.now());
     } catch (error) {
       console.error(error);
-      let mensaje: string = t.resultadoErrorConfirmar;
-      try {
-        const repo = crearRepositorio(await abrirBase());
-        if ((await repo.planes.obtenerActivo()) !== null) {
-          mensaje = t.resultadoErrorYaActivo;
+      let mensaje: string = planId !== null ? t.resultadoErrorEditar : t.resultadoErrorConfirmar;
+      if (planId === null) {
+        try {
+          const repo = crearRepositorio(await abrirBase());
+          if ((await repo.planes.obtenerActivo()) !== null) {
+            mensaje = t.resultadoErrorYaActivo;
+          }
+        } catch (errorComprobacion) {
+          console.error(errorComprobacion);
         }
-      } catch (errorComprobacion) {
-        console.error(errorComprobacion);
       }
       setAviso(mensaje);
       setFase('horario');
@@ -146,7 +151,7 @@ export default function PasoResultado() {
 
     if (programados.estado === 'programados') {
       if (programados.cantidad === 0 || programados.alarmasExactas) {
-        irAlInicio();
+        irAlPlanActivo();
         return;
       }
       setTextoFinal(t.avisosSinAlarmaExacta);
@@ -231,7 +236,7 @@ export default function PasoResultado() {
         {fase === 'final' ? (
           <View style={{ gap: espaciado.l }}>
             <Texto>{textoFinal}</Texto>
-            <Boton titulo={t.avisosSeguir} onPress={irAlInicio} />
+            <Boton titulo={t.avisosSeguir} onPress={irAlPlanActivo} />
           </View>
         ) : null}
 
@@ -306,7 +311,7 @@ export default function PasoResultado() {
               <Texto color="error">{aviso}</Texto>
             ) : null}
 
-            <Boton titulo={t.resultadoConfirmar} deshabilitado={ocupado} onPress={confirmar} />
+            <Boton titulo={planId !== null ? t.resultadoGuardarCambios : t.resultadoConfirmar} deshabilitado={ocupado} onPress={confirmar} />
           </>
         ) : null}
       </ScrollView>

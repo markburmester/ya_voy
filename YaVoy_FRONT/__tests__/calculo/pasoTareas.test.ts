@@ -136,7 +136,7 @@ describe('sumarMinutos y aTareasDelBorrador con la pesimista', () => {
 });
 
 describe('aDatosPlan con el resultado del paso de tareas', () => {
-  const base: Omit<Borrador, 'tareas'> = { nombre: 'Cena', horaPlan: 1000, destinoId: 3 };
+  const base: Omit<Borrador, 'tareas'> = { planId: null, nombre: 'Cena', horaPlan: 1000, destinoId: 3 };
 
   it('devuelve el DatosPlan exacto con la hora y el destino fijados', () => {
     const filas = [fila(1, 20), fila(2, 10)];

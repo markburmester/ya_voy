@@ -1,6 +1,7 @@
-import type { DatosPlan } from '@/datos/tipos';
+import type { DatosPlan, Plan } from '@/datos/tipos';
 
 export type Borrador = {
+  planId: number | null;
   nombre: string | null;
   horaPlan: number | null;
   destinoId: number | null;
@@ -8,6 +9,7 @@ export type Borrador = {
 };
 
 export const BORRADOR_VACIO: Borrador = {
+  planId: null,
   nombre: null,
   horaPlan: null,
   destinoId: null,
@@ -18,6 +20,7 @@ export type AccionBorrador =
   | { tipo: 'fijarHoraYNombre'; horaPlan: number; nombre: string | null }
   | { tipo: 'fijarDestino'; destinoId: number }
   | { tipo: 'fijarTareas'; tareas: DatosPlan['tareas'] }
+  | { tipo: 'cargarPlan'; plan: Plan }
   | { tipo: 'reiniciar' };
 
 export function reducirBorrador(borrador: Borrador, accion: AccionBorrador): Borrador {
@@ -28,6 +31,14 @@ export function reducirBorrador(borrador: Borrador, accion: AccionBorrador): Bor
       return { ...borrador, destinoId: accion.destinoId };
     case 'fijarTareas':
       return { ...borrador, tareas: accion.tareas };
+    case 'cargarPlan':
+      return {
+        planId: accion.plan.id,
+        nombre: accion.plan.nombre,
+        horaPlan: accion.plan.horaPlan,
+        destinoId: accion.plan.destinoId,
+        tareas: accion.plan.tareas.map(({ tareaId, duracionMin }) => ({ tareaId, duracionMin })),
+      };
     case 'reiniciar':
       return BORRADOR_VACIO;
   }
