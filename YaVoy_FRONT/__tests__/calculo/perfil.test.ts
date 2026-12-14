@@ -1,3 +1,4 @@
+import { MINUTOS_MAX } from '@/calculo/minutosOnboarding';
 import { armarFilasPerfil, validarEdicion } from '@/calculo/perfil';
 import type { Medicion, Tarea } from '@/datos/tipos';
 
@@ -131,5 +132,34 @@ describe('validarEdicion', () => {
 
   it('si nombre y minutos son inválidos a la vez, sale nombreVacio', () => {
     expect(validarEdicion('', '0')).toEqual({ ok: false, error: 'nombreVacio' });
+  });
+
+  it.each(['181', '999', String(Number.MAX_SAFE_INTEGER)])(
+    'una estimación por encima del tope («%s») da minutosInvalidos',
+    (minutos) => {
+      expect(validarEdicion('Ducha', minutos)).toEqual({ ok: false, error: 'minutosInvalidos' });
+    },
+  );
+
+  it('acepta el tope de 180 y el mínimo de 1', () => {
+    expect(validarEdicion('Ducha', '180')).toEqual({
+      ok: true,
+      valor: { nombre: 'Ducha', estimacionMin: 180 },
+    });
+    expect(validarEdicion('Ducha', '1')).toEqual({
+      ok: true,
+      valor: { nombre: 'Ducha', estimacionMin: 1 },
+    });
+  });
+
+  it('el tope lo fija MINUTOS_MAX de minutosOnboarding', () => {
+    expect(validarEdicion('Ducha', String(MINUTOS_MAX))).toEqual({
+      ok: true,
+      valor: { nombre: 'Ducha', estimacionMin: MINUTOS_MAX },
+    });
+    expect(validarEdicion('Ducha', String(MINUTOS_MAX + 1))).toEqual({
+      ok: false,
+      error: 'minutosInvalidos',
+    });
   });
 });

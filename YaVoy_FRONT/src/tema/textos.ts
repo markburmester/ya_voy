@@ -60,7 +60,7 @@ export const textos = {
     nombre: "Nombre",
     estimacion: "Estimación inicial",
     errorNombre: "Escribe un nombre",
-    errorMinutos: "Escribe minutos enteros, mayores que 0",
+    errorMinutos: "Escribe minutos enteros, de {minimo} a {maximo}",
     errorGuardar: "No he podido guardar los cambios. Inténtalo otra vez.",
     confirmarBorrar: "¿Borrar {nombre}?",
     avisoBorrar:

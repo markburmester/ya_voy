@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 
 import { NUM_MEDICIONES } from "@/calculo/estimacion";
+import { MINUTOS_MAX, MINUTOS_MIN } from "@/calculo/minutosOnboarding";
 import { armarFilasPerfil, type FilaPerfil, validarEdicion } from "@/calculo/perfil";
 import { Boton } from "@/componentes/Boton";
 import { CampoMinutos } from "@/componentes/CampoMinutos";
@@ -16,8 +17,6 @@ import { interpolar, textos } from "@/tema/textos";
 import { useTema } from "@/tema/useTema";
 
 type ErrorEdicion = "nombreVacio" | "minutosInvalidos";
-
-const RANGO_MINUTOS = { minimo: 1, maximo: Number.MAX_SAFE_INTEGER };
 
 async function cargarFilas(): Promise<FilaPerfil[]> {
   const repo = crearRepositorio(await abrirBase());
@@ -214,8 +213,15 @@ export default function Perfil() {
                       setMinutosEdit(texto);
                       setErrorEdit(null);
                     }}
-                    rango={RANGO_MINUTOS}
-                    error={errorEdit === "minutosInvalidos" ? textos.perfil.errorMinutos : undefined}
+                    rango={{ minimo: MINUTOS_MIN, maximo: MINUTOS_MAX }}
+                    error={
+                      errorEdit === "minutosInvalidos"
+                        ? interpolar(textos.perfil.errorMinutos, {
+                            minimo: MINUTOS_MIN,
+                            maximo: MINUTOS_MAX,
+                          })
+                        : undefined
+                    }
                   />
 
                   {confirmandoBorrar ? (

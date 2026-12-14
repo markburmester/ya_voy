@@ -3,6 +3,7 @@ import {
   type Diferencia,
   type Medicion as MedicionEstimada,
 } from '@/calculo/estimacion';
+import { MINUTOS_MAX } from '@/calculo/minutosOnboarding';
 import type { Medicion as MedicionGuardada, Tarea } from '@/datos/tipos';
 
 export type FilaPerfil = {
@@ -47,7 +48,8 @@ export function validarEdicion(nombre: string, minutos: string): ResultadoEdicio
   const nombreLimpio = nombre.trim();
   const minutosLimpios = minutos.trim();
   const estimacionMin = SOLO_DIGITOS.test(minutosLimpios) ? Number(minutosLimpios) : NaN;
-  const minutosValidos = Number.isSafeInteger(estimacionMin) && estimacionMin > 0;
+  const minutosValidos =
+    Number.isSafeInteger(estimacionMin) && estimacionMin > 0 && estimacionMin <= MINUTOS_MAX;
 
   if (nombreLimpio === '') {
     return { ok: false, error: 'nombreVacio' };
