@@ -22,5 +22,3 @@ Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afro
 - [ ] **FE-013** Revisar el plan terminado y registrar mediciones
   Requiere **FE-010**. «¿Te has equivocado en algo?»: botón por tarea con su tiempo, editable; solo las cambiadas generan medición. Pregunta si llegó a tiempo y cuánto tarde y permite corregir el trayecto del destino. Cierra el plan en el historial.
 
-- [ ] **FE-025** Que atrás tras confirmar no vuelva al asistente
-  Hallazgo de FE-009. Tras «Confirmar», `router.replace('/')` solo sustituye el resultado: el botón atrás vuelve a `/plan/tareas` con el borrador vacío. Decidir si se limpia todo el historial del asistente (por ejemplo, `router.dismissAll()` antes de ir al inicio). Encaja con FE-011, que cambiará el destino tras confirmar.
