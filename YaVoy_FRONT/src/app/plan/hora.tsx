@@ -56,7 +56,7 @@ export default function PasoHora() {
       return;
     }
     despachar({ tipo: 'fijarHoraYNombre', horaPlan: validado.horaPlan, nombre: validado.nombre });
-    router.push('/plan/destino' as never);
+    router.push('/plan/destino');
   }
 
   function volver() {

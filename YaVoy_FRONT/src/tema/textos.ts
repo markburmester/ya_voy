@@ -92,6 +92,16 @@ export const textos = {
     horaNombreEjemplo: "Cena con Laura",
     horaErrorNombreLargo: "Máximo {maximo} caracteres (llevas {n})",
     horaSinHoras: "Hoy ya no quedan horas: los planes son solo para hoy. Mañana será otro día.",
+    destinoTitulo: "Destino",
+    destinoPregunta: "¿A dónde vas?",
+    destinoResumen: "{trayecto} min de trayecto + {colchon} de colchón",
+    destinoVacio: "Aún no tienes destinos. Crea el primero: se guarda y queda elegido.",
+    destinoAnadir: "Añadir destino",
+    destinoGuardarYElegir: "Guardar y elegir",
+    destinoSinTrayecto: "Sin trayecto",
+    destinoSinTrayectoAyuda: "Quedo en casa",
+    destinoErrorCargar: "No he podido cargar tus destinos. Vuelve a intentarlo.",
+    destinoErrorGuardar: "No he podido guardar el destino. Inténtalo otra vez.",
   },
   humor: {
     empezarYa: [

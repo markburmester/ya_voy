@@ -93,3 +93,29 @@ Limitación esperada: la persistencia real en Android (`expo-sqlite` nativo) no 
 - Corregir el trayecto tras el plan (FE-013), elegir tareas (FE-008) y mostrar el horario (FE-009).
 - Pedir una hora de salida o avisar de que no da tiempo (FE-021).
 - Persistir el borrador entre cierres de la app.
+
+## Verificación
+
+Hecha el 2026-12-14. Compilador, tests y lint desde `YaVoy_FRONT` (`npm run typecheck`, `npm test`, `npm run lint`). Recorridos en la web con `npx expo start --web --port 8081` y `http://127.0.0.1:8081`; sin móvil.
+
+1. **`buscarDestinoEnCasa`.** `__tests__/calculo/pasoDestino.test.ts`, 7 pruebas: lista vacía → `null`; «En casa» con 0 y 0 → ese destino; «  EN CASA » con 0 y 0 → ese destino; «En casa» con trayecto 10 o colchón 5 → `null`; «Casa» con 0 y 0 → `null`; dos candidatos válidos → el primero de la lista. Todas pasan. Cumple.
+2. **Compilador y lint.** La primera ejecución de `npm run typecheck` falló con TS2345 en `hora.tsx` porque `/plan/destino` aún no estaba en los tipos de rutas. Tras levantar Metro, que regenera `.expo/types/router.d.ts`, sale con código 0. `npm run lint` sale con código 0. No quedan `as never` hacia `/plan/destino`. Quedan dos `as never` hacia `/plan/tareas` en `destino.tsx`, provisionales hasta FE-008. Cumple.
+3. **Borrador sin cambios.** `git diff` vacío en `src/asistente/` y `__tests__/asistente/`. `npm test`: 21 suites y 228 pruebas en verde (221 antes de este cambio más las 7 nuevas). Cumple.
+4. **Sin destinos (web).** Con la base sin destinos activos, `/` → «Crear plan» → elegir hora → «Siguiente» abre `/plan/destino` con el formulario de alta, el texto «Aún no tienes destinos…», sin «Cancelar», colchón en 5 y trayecto vacío. Cumple.
+5. **Alta válida (web).** «Gimnasio», trayecto 15, colchón 5 → «Guardar y elegir»: la URL pasa a `/plan/tareas` (ruta no encontrada, esperado). En `/ajustes`, «Gimnasio» sale con «15 min de trayecto + 5 de colchón». Sin errores en consola. Cumple.
+6. **Validación (web).** Con nombre y trayecto vacíos: «Escribe un nombre» y «Falta este dato». Con trayecto 241 y colchón 61: «Debe estar entre 0 y 240» y «Debe estar entre 0 y 60». Ningún intento creó destino: al siguiente paso la lista solo tenía «Gimnasio». Con trayecto 240, «Sumar» del trayecto queda deshabilitado y el colchón sigue sumando. Cumple.
+7. **Lista y elegir (web).** Con un destino: la lista muestra nombre y minutos, sin marcar, con «Siguiente» deshabilitado. Tocar «Gimnasio» lo marca y habilita «Siguiente», que lleva a `/plan/tareas`. Elegir no creó destinos. Con tres destinos la lista sale ordenada por nombre («En casa» 10 + 5, «En casa» 0 + 0, «Gimnasio»). Cumple.
+8. **Volver y conservar (web).** Sin ruta `plan/tareas`, no se cumple: al volver desde la ruta no encontrada, el layout `plan/` se remonta y «Gimnasio» ya no sale marcado (hallazgo FE-024). Con una ruta temporal `plan/tareas.tsx`, creada solo para esta comprobación y borrada después: volver con el navegador a `/plan/destino` mantiene «Gimnasio» marcado y «Siguiente» habilitado; «Atrás» lleva a `/plan/hora` con 13:20 y el nombre «Prueba» conservados. Cumple con ruta temporal.
+9. **Añadir desde la lista (web).** «Añadir destino» abre el formulario con «Cancelar»; «Cancelar» vuelve a la lista con «Gimnasio» todavía marcado. Dar de alta «En casa» con trayecto 10 (colchón 5) lo deja elegido y avanza a `/plan/tareas` (con la ruta temporal). Cumple.
+10. **Sin trayecto (web).** Con «Gimnasio» y «En casa» 10 + 5 (sin «En casa» 0 + 0), «Sin trayecto» crea «En casa» 0 + 0, lo deja marcado y avanza; pulsarlo otra vez no crea otro (siguen tres destinos). Con la base sin ningún «En casa» (se archivaron los de prueba), «Sin trayecto» crea «En casa» 0 + 0 y avanza; en `/ajustes` aparecen «En casa» (0 min de trayecto + 0 de colchón) y «Gimnasio». Cumple.
+11. **Error de guardado.** No comprobado: desde el navegador no hay forma de forzar un fallo de `destinos.crear` sin modificar código, y no se modificó. Limitación anotada abajo.
+12. **Tema (web).** En oscuro, el formulario, el destino marcado y la lista se leen bien. En claro (`resize_window` con `colorScheme` light), el formulario con el error «Escribe un nombre» y la lista con «En casa» marcado se leen bien. Cumple.
+
+**Ajuste no descrito en la spec.** Si «Sin trayecto» falla al buscar o crear el destino, la pantalla muestra `textos.asistente.destinoErrorGuardar`. La spec no fija el texto de ese fallo; se reutiliza el de guardado porque el atajo es una escritura.
+
+**Limitaciones (no bloquean el cierre).**
+- Criterio 11 sin comprobar en el navegador (ver punto 11).
+- Hasta FE-008, el criterio 8 solo se cumple con la ruta temporal. Sin ella, volver desde `/plan/tareas` pierde el destino marcado (FE-024).
+- Para archivar los destinos de prueba con «Borrar» de `/ajustes` se forzó `window.confirm` a aceptar en la pestaña de prueba, porque el navegador integrado responde «Cancelar» a los diálogos. Solo afecta a la base de la web de desarrollo.
+- La web usa `expo-sqlite` sobre OPFS, no el motor nativo de Android: la persistencia no se demuestra aquí.
+- La web no ha vuelto a fallar con `createSyncAccessHandle` durante esta verificación; no se recargó la página mientras se probaba.
