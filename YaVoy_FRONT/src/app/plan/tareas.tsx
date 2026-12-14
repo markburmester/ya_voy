@@ -206,8 +206,7 @@ export default function PasoTareas() {
       return;
     }
     despachar({ tipo: 'fijarTareas', tareas: aTareasDelBorrador(elegidas, filas) });
-    // La ruta /plan/resultado la crea FE-009, que retira este cast.
-    router.push('/plan/resultado' as never);
+    router.push('/plan/resultado');
   }
 
   const botonCrear = alta ? null : (

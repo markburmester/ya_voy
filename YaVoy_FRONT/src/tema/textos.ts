@@ -126,6 +126,20 @@ export const textos = {
     tareasCrearYAnadir: "Crear y añadir",
     tareasErrorNombre: "Escribe un nombre",
     tareasErrorMinutos: "Escribe minutos enteros, de {minimo} a {maximo}",
+    resultadoTitulo: "Tu plan",
+    resultadoPlan: "{destino} a las {hora}",
+    resultadoEmpezar: "Empieza a prepararte a las",
+    resultadoSalida: "Sal de casa a las",
+    resultadoMinutos: "{n} min",
+    resultadoConfirmar: "Confirmar",
+    resultadoErrorCargar: "No he podido preparar tu horario. Vuelve a intentarlo.",
+    resultadoErrorConfirmar: "No he podido guardar el plan. Inténtalo otra vez.",
+    resultadoErrorYaActivo: "Ya tienes un plan activo.",
+    resultadoTarde: [
+      "Ya vas tarde: deberías haber empezado a las {hora}",
+      "Tendrías que haber empezado a las {hora}. El reloj no se ha enterado de que no llegas",
+      "Empezar a las {hora} era el plan. Ahora toca ir a toda máquina",
+    ],
   },
   humor: {
     empezarYa: [

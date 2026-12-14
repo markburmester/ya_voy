@@ -116,3 +116,36 @@ describe("catálogo textos", () => {
     }
   });
 });
+
+describe("textos del resultado del plan", () => {
+  it("cada variante de resultadoTarde tiene {hora} y no minutos de retraso", () => {
+    for (const variante of textos.asistente.resultadoTarde) {
+      expect(variante).toContain("{hora}");
+      expect(variante).not.toContain("{minutos}");
+      expect(variante).not.toContain("{n}");
+    }
+  });
+
+  it("interpolar pone la hora en la variante", () => {
+    for (const variante of textos.asistente.resultadoTarde) {
+      expect(interpolar(variante, { hora: "18:40" })).toContain("18:40");
+    }
+  });
+
+  it("existen las claves de la pantalla de resultado", () => {
+    for (const clave of [
+      "resultadoTitulo",
+      "resultadoPlan",
+      "resultadoEmpezar",
+      "resultadoSalida",
+      "resultadoMinutos",
+      "resultadoConfirmar",
+      "resultadoErrorCargar",
+      "resultadoErrorConfirmar",
+      "resultadoErrorYaActivo",
+      "resultadoTarde",
+    ]) {
+      expect(textos.asistente).toHaveProperty(clave);
+    }
+  });
+});

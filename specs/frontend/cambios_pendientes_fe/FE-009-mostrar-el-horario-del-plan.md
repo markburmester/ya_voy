@@ -143,3 +143,29 @@ Nuevas claves en `textos.asistente` (el texto exacto puede afinarse al implement
 - Impedir confirmar un plan cuya hora ya pasó.
 - Cambios en el esquema, en `planes.crear`, en `calcularHorario` o en `humor.llegasTarde`.
 - Errores de la web al recargar la base (FE-023).
+
+## Verificación
+
+**Estado: parcial. La spec permanece en pendientes** porque el criterio 11 no está completo (ver abajo). No se mueve a cerradas.
+
+Entorno: Metro en `http://127.0.0.1:8081`, una sola pestaña, base web con datos previos. Hora del navegador: 14:31 a 14:40 del 14/12/2026. El plan de prueba se creó con la propia app; la base web no tiene forma de cancelarlo desde la app hasta FE-011.
+
+Desviación: la tabla de textos añade `resultadoPlan` («{destino} a las {hora}») para mostrar destino y hora del plan. Es una clave nueva no listada en la spec.
+
+1. Formato de hora: test `formatearHora` de `__tests__/calculo/pasoResultado.test.ts` (4 tests) pasa.
+2. Vista base: test «vista base» pasa (`19:20`, `18:15`, `20:00`; filas `18:15–18:45`, `18:45–19:05`, `19:05–19:20`). En web, el caso de 15:25 y 15:55 se ve igual (criterio 9).
+3. Orden: test «otro orden» pasa; filas invertidas y mismas horas de empezar y salir.
+4. Ya vas tarde: test pasa (18:40 → true; 18:15:00.000 → false; 18:14 → false; 18:15:00.001 → true).
+5. Sin reloj: test «mismo ahora» pasa, sin mutar la entrada.
+6. Entradas inválidas: test pasa (margen −1 y duración 2.5 lanzan `RangeError`).
+7. Textos: 3 tests nuevos en `__tests__/tema-textos.test.ts` («textos del resultado del plan») pasan.
+8. `npm run typecheck`: sin errores (código 0). `npm test`: 24 suites y 259 tests en verde (antes 247, +12 nuevos). `npm run lint`: código 0. Ya no hay `as never` en `plan/tareas.tsx`; `router.push('/plan/resultado')` compila sin cast con las rutas tipadas.
+9. Web, caso normal: plan 16:30, destino Gimnasio (15 de trayecto y 5 de colchón), margen de ajustes 15 (leído en `/ajustes`), tareas Vestirse 10, Maquillarse 15 y Preparar bolso 5 min. La pantalla muestra empezar 15:25, tramos 15:25–15:35, 15:35–15:50 y 15:50–15:55, salida 15:55 y «Confirmar». Sin frase de «ya vas tarde». A mano: 16:30 − (15+15+5) = 15:55 y 15:55 − 30 = 15:25; coincide. «Atrás» vuelve a `/plan/tareas` con Vestirse, Maquillarse y Preparar bolso en ese orden y «Total: 30 min».
+10. Web, ya vas tarde: plan 14:40 con Gimnasio y Vestirse (10 min). Muestra empezar 13:55 y salida 14:05 (a mano: 14:40 − 35 = 14:05 y 14:05 − 10 = 13:55). Aparece «Empezar a las 13:55 era el plan. Ahora toca ir a toda máquina» (variante elegida al azar), sin minutos de retraso. «Confirmar» habilitado.
+11. Web, confirmar: **parcial.** Confirmar del plan de 16:30 navega a `/` y la consola no muestra errores. La app no tiene pantalla del plan activo (FE-011), así que la comprobación se hizo sobre los bytes del fichero de la base en OPFS (`expo-sqlite/b8okw0ilqqv`). Ahí aparecen «Cena de prueba», la cadena `activo` y el instante de las 16:30 de hoy como `hora_plan`. **Pendiente:** no se ha comprobado `destino_id`, ni el orden ni `duracion_min` de `plan_tareas` (no es una consulta SQL), ni que el botón atrás del navegador no vuelva al resultado tras confirmar. Eso exige un plan sin activo para repetir la confirmación, y el plan de prueba no se puede cancelar sin tocar los datos previos de la base.
+12. Web, plan ya activo: con el plan de 14:40 creado en el criterio 10, «Confirmar» muestra «Ya tienes un plan activo.», la ruta sigue en `/plan/resultado`, no navega, la frase y «Confirmar» siguen habilitados. El rechazo viene de `planes.crear` (`ErrorDatos`, que la consola registra). La base no guarda el segundo plan: el 14:40 no aparece en el fichero (el de 16:30 sí). Nota: la web muestra el texto del error como aviso flotante de desarrollo.
+13. Web, borrador vacío: abrir `/plan/resultado` en una carga limpia redirige a `/plan/hora` sin errores.
+14. Revisión del diff: `src/app/plan/resultado.tsx` y `src/calculo/pasoResultado.ts` no importan `expo-notifications` ni `src/avisos/`. El enganche de FE-010 es un comentario en `confirmar()`, sin código.
+15. Limitación: el navegador no demuestra la persistencia en el SQLite nativo de Android ni el comportamiento de `expo-sqlite` fuera de web. No aplica `prebuild` ni el móvil (no hay criterios `(dispositivo)`).
+
+**Pendiente para cerrar:** criterio 11 (estructura de `plan_tareas` y botón atrás tras confirmar).
