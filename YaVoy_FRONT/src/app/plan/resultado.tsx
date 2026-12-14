@@ -8,6 +8,8 @@ import { armarResultado, type VistaResultado } from '@/calculo/pasoResultado';
 import { Boton } from '@/componentes/Boton';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Texto } from '@/componentes/Texto';
+import { permisosCompletos, programarAvisosDelPlan, type EstadoPermisos } from '@/avisos/avisosPlan';
+import { permisosExpo, programadorExpo } from '@/avisos/expo';
 import { abrirBase } from '@/datos/abrirBase';
 import { crearRepositorio } from '@/datos/repositorio';
 import type { DatosPlan, TareaDePlan } from '@/datos/tipos';
@@ -15,6 +17,8 @@ import { elegirVariante, interpolar, textos } from '@/tema/textos';
 import { useTema } from '@/tema/useTema';
 
 type Estado = 'cargando' | 'listo' | 'errorCarga';
+
+type Fase = 'horario' | 'explicacion' | 'final';
 
 type Resultado = { vista: VistaResultado; destinoNombre: string };
 
@@ -58,6 +62,9 @@ export default function PasoResultado() {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [fase, setFase] = useState<Fase>('horario');
+  const [explicacionVista, setExplicacionVista] = useState(false);
+  const [textoFinal, setTextoFinal] = useState<string | null>(null);
 
   useEffect(() => {
     if (datos === null) {
@@ -91,15 +98,20 @@ export default function PasoResultado() {
     }
   }
 
-  async function confirmar() {
-    if (datos === null || ocupado) {
+  function irAlInicio() {
+    // Destino provisional: FE-011 y FE-012 sustituyen esta vuelta por la pantalla del plan activo.
+    router.dismissAll();
+    router.replace('/');
+  }
+
+  async function crearYProgramar() {
+    if (datos === null) {
       return;
     }
-    setOcupado(true);
-    setAviso(null);
+    let plan;
     try {
       const repo = crearRepositorio(await abrirBase());
-      await repo.planes.crear(datos, Date.now());
+      plan = await repo.planes.crear(datos, Date.now());
     } catch (error) {
       console.error(error);
       let mensaje: string = t.resultadoErrorConfirmar;
@@ -112,13 +124,82 @@ export default function PasoResultado() {
         console.error(errorComprobacion);
       }
       setAviso(mensaje);
+      setFase('horario');
       setOcupado(false);
       return;
     }
-    // Destino provisional: FE-011 y FE-012 sustituyen esta vuelta por la pantalla del plan activo.
-    // Aquí FE-010 programará los avisos con el plan creado, antes de volver.
-    router.dismissAll();
-    router.replace('/');
+
+    let programados;
+    try {
+      const repo = crearRepositorio(await abrirBase());
+      programados = await programarAvisosDelPlan({
+        plan,
+        repo,
+        programador: programadorExpo,
+        permisos: permisosExpo,
+        ahora: Date.now(),
+      });
+    } catch (error) {
+      console.error(error);
+      programados = { estado: 'error' } as const;
+    }
+
+    if (programados.estado === 'programados') {
+      if (programados.cantidad === 0 || programados.alarmasExactas) {
+        irAlInicio();
+        return;
+      }
+      setTextoFinal(t.avisosSinAlarmaExacta);
+    } else {
+      setTextoFinal(programados.estado === 'sin-permiso' ? t.avisosSinPermiso : t.avisosErrorProgramar);
+    }
+    setFase('final');
+    setOcupado(false);
+  }
+
+  async function confirmar() {
+    if (datos === null || ocupado) {
+      return;
+    }
+    setOcupado(true);
+    setAviso(null);
+    if (!explicacionVista) {
+      let estado: EstadoPermisos;
+      try {
+        estado = await permisosExpo.consultar();
+      } catch (error) {
+        console.error(error);
+        estado = { notificaciones: false, alarmasExactas: false };
+      }
+      if (!permisosCompletos(estado)) {
+        setExplicacionVista(true);
+        setFase('explicacion');
+        setOcupado(false);
+        return;
+      }
+    }
+    await crearYProgramar();
+  }
+
+  async function continuarConPermisos() {
+    if (ocupado) {
+      return;
+    }
+    setOcupado(true);
+    try {
+      await permisosExpo.pedir();
+    } catch (error) {
+      console.error(error);
+    }
+    await crearYProgramar();
+  }
+
+  async function ahoraNo() {
+    if (ocupado) {
+      return;
+    }
+    setOcupado(true);
+    await crearYProgramar();
   }
 
   const vista = resultado?.vista ?? null;
@@ -129,14 +210,32 @@ export default function PasoResultado() {
         contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ alignItems: 'flex-start' }}>
-          <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-        </View>
+        {fase !== 'final' ? (
+          <View style={{ alignItems: 'flex-start' }}>
+            <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
+          </View>
+        ) : null}
         <Texto variante="titulo">{t.resultadoTitulo}</Texto>
 
         {estado === 'errorCarga' ? <Texto variante="subtitulo">{t.resultadoErrorCargar}</Texto> : null}
 
-        {estado === 'listo' && resultado && vista && datos ? (
+        {fase === 'explicacion' ? (
+          <View style={{ gap: espaciado.l }}>
+            <Texto variante="subtitulo">{t.avisosExplicacionTitulo}</Texto>
+            <Texto>{t.avisosExplicacion}</Texto>
+            <Boton titulo={t.avisosContinuar} deshabilitado={ocupado} onPress={continuarConPermisos} />
+            <Boton variante="secundario" titulo={t.avisosAhoraNo} deshabilitado={ocupado} onPress={ahoraNo} />
+          </View>
+        ) : null}
+
+        {fase === 'final' ? (
+          <View style={{ gap: espaciado.l }}>
+            <Texto>{textoFinal}</Texto>
+            <Boton titulo={t.avisosSeguir} onPress={irAlInicio} />
+          </View>
+        ) : null}
+
+        {fase === 'horario' && estado === 'listo' && resultado && vista && datos ? (
           <>
             <View style={{ gap: espaciado.xs }}>
               {datos.nombre ? <Texto variante="subtitulo">{datos.nombre}</Texto> : null}

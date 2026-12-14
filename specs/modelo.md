@@ -30,7 +30,7 @@ Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base 
 - **Validación.** El repositorio recorta los nombres (no pueden quedar vacíos), exige enteros en los minutos y lanza `ErrorDatos`, sin escribir nada, ante cualquier infracción o id inexistente.
 - **Onboarding.** `ajustes.onboarding_hecho` vale 0 hasta que la usuaria completa el onboarding. `onboarding.completar` guarda en una sola transacción la estimación de cada tarea predefinida (sin crear mediciones) y pone la marca a 1; una vez en 1 no se puede volver a llamar, para no pisar estimaciones editadas después. `Ajustes` y `ajustes.guardar` no incluyen la marca.
 - **Borrador del asistente.** El plan a medias no se guarda en la base: vive en memoria (`Borrador`, `src/asistente/borrador.ts`) mientras está montado el layout `plan/`, y se pierde al salir o cerrar la app. `aDatosPlan` lo convierte en `DatosPlan` solo si tiene hora, destino y al menos una tarea (FE-006). Las tareas del borrador guardan su `tareaId` en el orden del plan y `duracionMin` igual a la pesimista del momento (FE-008); al volver atrás y avanzar se restauran sin las tareas archivadas entretanto. El paso de la hora (`validarPasoHora`) exige hoy, posterior a ahora, y un nombre de 40 caracteres como máximo tras recortarlo, o `null` si queda vacío.
-- **Sin avisos en la base.** No hay notificaciones programadas ni claves de ajustes fuera de `ajustes`.
+- **Sin avisos en la base.** Las notificaciones programadas viven en el sistema (`expo-notifications`), no en la base: no se guardan sus identificadores y cancelar es cancelar todas (FE-010). No hay claves de ajustes fuera de `ajustes`.
 
 ## Semilla
 

@@ -149,3 +149,41 @@ describe("textos del resultado del plan", () => {
     }
   });
 });
+
+describe("textos de los avisos del plan", () => {
+  const parejas: [string, string | null][] = [
+    ["preaviso", "min"],
+    ["inicio", null],
+    ["tarea", "tarea"],
+    ["salida", null],
+    ["recordatorioInicio", "min"],
+    ["recordatorioSalida", "min"],
+    ["revision", null],
+  ];
+
+  it.each(parejas)("%s tiene título y cuerpo con sus marcadores", (nombre, marcador) => {
+    const grupo = textos.avisos as Record<string, string>;
+    const titulo = grupo[`${nombre}Titulo`];
+    const cuerpo = grupo[`${nombre}Cuerpo`];
+    expect(titulo.length).toBeGreaterThan(0);
+    expect(cuerpo.length).toBeGreaterThan(0);
+    expect(titulo).not.toMatch(/[{}]/);
+    const encontrados = [...cuerpo.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]);
+    expect(encontrados).toEqual(marcador ? [marcador] : []);
+  });
+
+  it("existen las claves de permisos de la pantalla de resultado", () => {
+    for (const clave of [
+      "avisosExplicacionTitulo",
+      "avisosExplicacion",
+      "avisosContinuar",
+      "avisosAhoraNo",
+      "avisosSeguir",
+      "avisosSinPermiso",
+      "avisosSinAlarmaExacta",
+      "avisosErrorProgramar",
+    ]) {
+      expect(textos.asistente).toHaveProperty(clave);
+    }
+  });
+});

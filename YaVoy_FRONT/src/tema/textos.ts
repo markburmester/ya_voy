@@ -9,11 +9,20 @@ export const textos = {
     siguiente: "Siguiente",
   },
   avisos: {
-    probar: "Probar aviso",
-    programado: "Aviso en 10 s: sal de la app y espera",
-    sinPermiso: "Sin permiso de notificaciones",
-    tituloPrueba: "Ya Voy",
-    cuerpoPrueba: "¡Prueba de aviso! Si suena, vamos bien.",
+    preavisoTitulo: "Ojo, que se acerca",
+    preavisoCuerpo: "En {min} min toca empezar a prepararte. Ve despidiéndote del sofá",
+    inicioTitulo: "¡A prepararse!",
+    inicioCuerpo: "Es la hora: empieza ya. Cada minuto cuenta",
+    tareaTitulo: "Cambio de tarea",
+    tareaCuerpo: "Ya deberías estar con: {tarea}. ¡Sin escaquearse!",
+    salidaTitulo: "¡Sal de casa ya!",
+    salidaCuerpo: "Llaves, móvil y a la calle. El plan no se espera",
+    recordatorioInicioTitulo: "¿Sigues ahí?",
+    recordatorioInicioCuerpo: "Hace {min} min que tocaba empezar. Suelta el móvil y arranca",
+    recordatorioSalidaTitulo: "¡Que sales tarde!",
+    recordatorioSalidaCuerpo: "Han pasado {min} min de la hora de salir. A la puerta, ya",
+    revisionTitulo: "¿Qué tal fue?",
+    revisionCuerpo: "Cuéntame si te equivocaste en algún tiempo y afino tus cálculos",
   },
   ajustes: {
     abrir: "Ajustes",
@@ -135,6 +144,17 @@ export const textos = {
     resultadoErrorCargar: "No he podido preparar tu horario. Vuelve a intentarlo.",
     resultadoErrorConfirmar: "No he podido guardar el plan. Inténtalo otra vez.",
     resultadoErrorYaActivo: "Ya tienes un plan activo.",
+    avisosExplicacionTitulo: "Para avisarte a tiempo",
+    avisosExplicacion:
+      "Necesito tu permiso para mandarte avisos y, en Android, para que lleguen a su hora exacta. Sin ellos, el plan se guarda pero tendrás que mirar el reloj tú sola.",
+    avisosContinuar: "Continuar",
+    avisosAhoraNo: "Ahora no",
+    avisosSeguir: "Seguir",
+    avisosSinPermiso:
+      "Tu plan está guardado, pero sin permiso no te avisaré de nada. Puedes darlo en los ajustes del sistema.",
+    avisosSinAlarmaExacta:
+      "Tu plan está guardado. Sin el permiso de alarmas exactas, los avisos pueden llegar con retraso.",
+    avisosErrorProgramar: "Tu plan está guardado, pero no he podido programar los avisos.",
     resultadoTarde: [
       "Ya vas tarde: deberías haber empezado a las {hora}",
       "Tendrías que haber empezado a las {hora}. El reloj no se ha enterado de que no llegas",
