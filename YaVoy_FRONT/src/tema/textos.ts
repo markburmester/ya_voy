@@ -163,8 +163,13 @@ export const textos = {
       "Empezar a las {hora} era el plan. Ahora toca ir a toda máquina",
     ],
   },
+  inicio: {
+    titulo: "¿A qué hora has quedado?",
+    crearPlan: "Crear plan",
+    errorCargar: "No he podido abrir tus datos.",
+    reintentar: "Reintentar",
+  },
   planActivo: {
-    abrir: "Ver plan activo",
     titulo: "Tu plan",
     sinPlan: "No tienes ningún plan activo",
     crearPlan: "Crear plan",

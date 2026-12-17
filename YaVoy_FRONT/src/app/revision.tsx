@@ -106,7 +106,7 @@ export default function Revision() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace("/");
+      router.replace("/plan-activo");
     }
   }
 

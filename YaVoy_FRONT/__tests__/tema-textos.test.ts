@@ -211,7 +211,7 @@ describe("textos de la revisión", () => {
 describe("textos del plan activo", () => {
   it("existen las claves de la pantalla y del modo edición", () => {
     for (const clave of [
-      "abrir", "titulo", "sinPlan", "crearPlan", "errorCargar", "reintentar", "empiezasA",
+      "titulo", "sinPlan", "crearPlan", "errorCargar", "reintentar", "empiezasA",
       "faltaParaEmpezar", "salesA", "ahoraToca", "despues", "ultimaTarea", "paraSalir", "salYa",
       "paraElPlan", "planPasado", "revisar", "editar", "cancelar", "confirmarCancelar",
       "siCancelar", "noCancelar", "errorCancelar", "avisosNoQuitados", "volverAlInicio",
@@ -221,5 +221,14 @@ describe("textos del plan activo", () => {
     }
     expect(textos.asistente).toHaveProperty("resultadoGuardarCambios");
     expect(textos.asistente).toHaveProperty("resultadoErrorEditar");
+  });
+});
+
+describe("textos del inicio", () => {
+  it("existen las claves del inicio sin plan y se retiró el botón provisional", () => {
+    for (const clave of ["titulo", "crearPlan", "errorCargar", "reintentar"]) {
+      expect(textos.inicio).toHaveProperty(clave);
+    }
+    expect(textos.planActivo).not.toHaveProperty("abrir");
   });
 });

@@ -114,3 +114,24 @@ Se elimina `textos.planActivo.abrir`, que solo usaba el botón retirado. `textos
 - Al arrancar en frío tocando el aviso `revision`, `_layout.tsx` hace `push('/revision')` mientras el inicio hace `replace('/revision')`: puede quedar la revisión dos veces en la pila. No se toca `_layout.tsx` aquí; queda como **FE-027**.
 - Pantalla de historial, varios planes o planes de otros días (fuera de la v1).
 - Actualizar `specs/mapa.md` (al cerrar la spec, no al escribirla).
+
+## Verificación
+
+Comprobaciones ejecutadas el 2026-12-17. `npm run typecheck`, `npm test` y `npm run lint` desde `YaVoy_FRONT`. Recorridos en web: `npx expo start --web` (configuración `yavoy-web`, servida en `http://localhost:8082` porque el 8081 estaba ocupado) con el navegador integrado. Al ser un origen nuevo, la base OPFS empezó vacía.
+
+1. **Onboarding primero.** `__tests__/calculo/inicio.test.ts`, «lleva al onboarding si no está hecho, haya o no plan»: pasa. Cumple.
+2. **Sin plan.** Mismo archivo, «se queda en el inicio sin plan activo»: pasa. Cumple.
+3. **Plan activo.** «abre el plan activo antes de su hora» (`horaPlan = ahora + 1`): pasa. Cumple.
+4. **Revisión pendiente desde la hora.** «abre la revisión desde la hora del plan» (`horaPlan` igual a `ahora`, `ahora - 1` y `ahora - 2 h`): pasa. Cumple.
+5. **Compila y pasa.** `tsc --noEmit` sin salida de errores; Jest: 34 suites y 379 tests en verde; `expo lint` sin errores ni avisos. Cumple.
+6. **Primera vez (web).** Con la base vacía, abrir `/` acabó en `/onboarding` («Antes de empezar» con las seis tareas). «Listo» → `/` con «Ya Voy», «¿A qué hora has quedado?», «Crear plan», «Mis tiempos» y «Ajustes». No aparece «Ver plan activo». Cumple.
+7. **Accesos sin plan (web).** «Mis tiempos» → `/perfil`; su botón «Volver» → `/` con el inicio sin plan. «Ajustes» → `/ajustes`; «Atrás» → `/` con el inicio sin plan. Cumple.
+8. **Plan activo al abrir (web).** Plan a las 15:35 (sin trayecto, «Preparar bolso»), confirmado a las 15:30 con «Ahora no» y «Seguir» → `/plan-activo`. Al navegar a `/` (carga completa) a las 15:30:51 se mostró `/plan-activo` («Tu plan / En casa a las 15:35»). La primera lectura llegó con la redirección ya hecha: no se vieron los botones del inicio, aunque el sondeo no puede descartar un instante intermedio. Por código, solo el estado `sinPlan` los pinta. Con un segundo plan a las 15:40, «Cancelar plan» → «Sí, cancelar» → `/` con el inicio sin plan. Cumple.
+9. **Revisión al abrir (web).** A las 15:35:15, con el plan de las 15:35 aún activo, cargar `/` llevó a `/revision` («¿Te has equivocado en algo?»). «Atrás» → `/plan-activo` en fase `pasado` («Tu plan ya pasó…», con «Revisar el plan» y «Cancelar plan»), no de vuelta a la revisión. «Revisar el plan» → «Sí, a tiempo» → «Terminar» → `/` con el inicio sin plan. Cumple.
+10. **Sin botones provisionales.** En el diff, `src/app/index.tsx` no usa `textos.planActivo.abrir` y `textos.ts` ya no tiene esa clave. `tema-textos.test.ts` («se retiró el botón provisional») comprueba `not.toHaveProperty("abrir")` y pasa. Cumple.
+
+Limitaciones y hallazgos:
+
+- En la consola web aparece en cada carga el `UnavailabilityError` de `getLastNotificationResponse`, ya registrado como FE-026 y ajeno a este cambio.
+- Al cancelar el plan, el modo desarrollo registra «The action 'POP_TO_TOP' was not handled by any navigator». `/plan-activo` queda ahora sola en la pila y `irAlInicio` llama a `dismissAll()`. La navegación funciona; se registra como **FE-028**.
+- En web no se puede comprobar la apertura en frío desde un aviso (FE-027).
