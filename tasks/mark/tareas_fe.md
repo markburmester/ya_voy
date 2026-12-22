@@ -10,8 +10,6 @@ El identificador es inmutable. No cambia al reordenar, al reescribir el título 
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
 
-- [ ] **FE-026** Evitar el error de desarrollo en web al seguir respuestas de avisos
-  `src/avisos/expo.ts` (`fuenteRespuestasExpo.ultima`) lanza `UnavailabilityError` en web y `seguirRespuestasDeAviso` lo registra con `console.error`: cada carga muestra el aviso rojo de LogBox. Decidir si se omite en web.
 - [ ] **FE-027** Evitar la revisión duplicada al abrir la app desde el aviso
   `src/app/_layout.tsx` (`seguirRespuestasDeAviso` con la última respuesta) hace `push('/revision')` al arrancar en frío y el inicio de FE-012 hace `replace('/revision')`: la revisión puede quedar dos veces en la pila. Requiere **FE-012**. Comprobar si ocurre y decidir quién navega.
 - [ ] **FE-028** Evitar el aviso `POP_TO_TOP` al cancelar el plan activo
