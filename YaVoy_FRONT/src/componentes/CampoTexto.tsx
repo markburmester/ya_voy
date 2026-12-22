@@ -38,7 +38,7 @@ export function CampoTexto({
           minHeight: 52,
           borderWidth: enfocado || error ? 2 : 1,
           borderColor: colorBorde,
-          borderRadius: radios.m,
+          borderRadius: radios.esquina,
           paddingHorizontal: espaciado.m - (enfocado || error ? 1 : 0),
           backgroundColor: paleta.superficie,
           color: paleta.texto,

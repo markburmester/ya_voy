@@ -43,7 +43,7 @@ export function Opcion({
         gap: espaciado.m,
         paddingVertical: espaciado.m - 2,
         paddingHorizontal: espaciado.m - 1,
-        borderRadius: radios.l,
+        borderRadius: radios.esquina,
         borderWidth: 2,
         borderColor: marcada ? paleta.texto : paleta.borde,
         backgroundColor: marcada ? paleta.primarioSuave : paleta.superficie,

@@ -27,10 +27,10 @@ export type Paleta = {
 
 export type EsquemaColor = "light" | "dark";
 
-// Colores de la marca: amarillo de los rayos, ámbar, tinta y el azul del pantalón.
+// Colores de la marca: amarillo de los rayos, ámbar, tinta negra pura y el azul del pantalón.
 // El fondo de todas las pantallas es la imagen de rayos amarillos y ámbar; `fondo` es su
 // color base. `texto` y `textoSuave` se leen sobre los dos tonos de los rayos (ámbar
-// #FFB000: 9,8 y 5,3). El rojo del personaje se queda
+// #FFB000). El rojo del personaje se queda
 // en las ilustraciones: en la interfaz el rojo (error) solo marca errores y acciones
 // destructivas.
 export const paletaClara: Paleta = {
@@ -39,10 +39,10 @@ export const paletaClara: Paleta = {
   superficieAlterna: "#FFF1CC",
   borde: "#F0E2BF",
   bordeFuerte: "#CDBB92",
-  tinta: "#1A1423",
-  texto: "#1A1423",
-  textoSuave: "#4A4052",
-  primario: "#1A1423",
+  tinta: "#000000",
+  texto: "#000000",
+  textoSuave: "#3A3A3A",
+  primario: "#000000",
   sobrePrimario: "#FFC914",
   primarioSuave: "#FFF0C2",
   sobrePrimarioSuave: "#5C4000",
@@ -52,7 +52,7 @@ export const paletaClara: Paleta = {
   secundarioSuave: "#E6EDFF",
   sobreSecundarioSuave: "#1A3FB0",
   acento: "#FFB000",
-  sobreAcento: "#1A1423",
+  sobreAcento: "#000000",
   acentoSuave: "#FFE9C2",
   sobreAcentoSuave: "#7A4100",
   exito: "#15803D",
@@ -70,7 +70,7 @@ export const paletaOscura: Paleta = {
   texto: "#FFF8EC",
   textoSuave: "#BDB3C8",
   primario: "#FFC914",
-  sobrePrimario: "#1A1423",
+  sobrePrimario: "#000000",
   primarioSuave: "#3A2F12",
   sobrePrimarioSuave: "#FFDD73",
   enfasis: "#8FB0FF",

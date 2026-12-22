@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { ImageBackground, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Marca } from "@/componentes/Marca";
@@ -20,11 +20,14 @@ export function Pantalla({
 }): JSX.Element {
   const { paleta, espaciado } = useTema();
   return (
-    <ImageBackground
-      source={FONDO}
-      resizeMode="cover"
-      style={{ flex: 1, backgroundColor: paleta.fondo }}
-    >
+    <View style={{ flex: 1, backgroundColor: paleta.fondo, overflow: "hidden" }}>
+      {/* Capa absoluta: así el fondo (923 × 2000) no da su altura a la pantalla y el
+          scroll solo mide el contenido. Con ImageBackground la web estiraba la página. */}
+      <Image
+        source={FONDO}
+        resizeMode="cover"
+        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+      />
       <SafeAreaView style={[{ flex: 1 }, style]}>
         {marca ? (
           <View style={{ paddingTop: espaciado.s }}>
@@ -33,6 +36,6 @@ export function Pantalla({
         ) : null}
         {children}
       </SafeAreaView>
-    </ImageBackground>
+    </View>
   );
 }

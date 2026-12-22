@@ -250,7 +250,7 @@ export default function Perfil() {
                     />
 
                     {confirmandoBorrar ? (
-                      <View style={{ gap: espaciado.m, backgroundColor: paleta.errorSuave, borderRadius: radios.m, padding: espaciado.m }}>
+                      <View style={{ gap: espaciado.m, backgroundColor: paleta.errorSuave, borderRadius: radios.esquina, padding: espaciado.m }}>
                         <View style={{ gap: espaciado.xs }}>
                           <Texto style={{ fontWeight: "700" }}>
                             {interpolar(textos.perfil.confirmarBorrar, { nombre: fila.nombre })}

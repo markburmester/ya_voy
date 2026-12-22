@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 
 import { Texto } from "@/componentes/Texto";
 import { interpolar, textos } from "@/tema/textos";
+import { fuenteMarca } from "@/tema/medidas";
 import { useTema } from "@/tema/useTema";
 
 export function Encabezado({
@@ -25,7 +26,20 @@ export function Encabezado({
   return (
     <View style={{ gap: espaciado.m }}>
       {alVolver || paso ? (
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 40 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            minHeight: 48,
+            paddingHorizontal: espaciado.m,
+            paddingVertical: espaciado.xs,
+            backgroundColor: paleta.superficie,
+            borderWidth: 2,
+            borderColor: paleta.tinta,
+            borderRadius: radios.esquina,
+          }}
+        >
           {alVolver ? (
             <Pressable
               accessibilityRole="button"
@@ -41,37 +55,17 @@ export function Encabezado({
                 opacity: pressed ? 0.6 : 1,
               })}
             >
-              <Texto color="texto" style={{ fontSize: 22, lineHeight: 22, fontWeight: "700" }}>
+              <Texto style={{ fontFamily: fuenteMarca, fontWeight: "400", fontSize: 20, lineHeight: 22 }}>
                 {"‹"}
               </Texto>
-              <Texto color="texto" style={{ fontWeight: "700" }}>
+              <Texto style={{ fontFamily: fuenteMarca, fontWeight: "400", fontSize: 15 }}>
                 {textoVolver}
               </Texto>
             </Pressable>
           ) : (
             <View />
           )}
-          {paso ? (
-            <Texto variante="etiqueta">
-              {interpolar(textos.general.paso, { actual: paso.actual, total: paso.total })}
-            </Texto>
-          ) : null}
-        </View>
-      ) : null}
-
-      {paso ? (
-        <View style={{ flexDirection: "row", gap: espaciado.xs }}>
-          {Array.from({ length: paso.total }, (_, i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                height: 4,
-                borderRadius: radios.redondo,
-                backgroundColor: i < paso.actual ? paleta.texto : paleta.borde,
-              }}
-            />
-          ))}
+          {paso ? <IndicadorPasos actual={paso.actual} total={paso.total} /> : null}
         </View>
       ) : null}
 
@@ -86,6 +80,44 @@ export function Encabezado({
           {subtitulo ? <Texto color="textoSuave">{subtitulo}</Texto> : null}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+// Circulitos: los pasos hechos rellenos de tinta, el actual más grande y en ámbar,
+// los que faltan vacíos. Al lado, «1 de 4».
+function IndicadorPasos({ actual, total }: { actual: number; total: number }): JSX.Element {
+  const { paleta, espaciado, radios } = useTema();
+  const texto = interpolar(textos.general.paso, { actual, total });
+  return (
+    <View
+      accessible
+      accessibilityLabel={texto}
+      style={{ flexDirection: "row", alignItems: "center", gap: espaciado.s }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        {Array.from({ length: total }, (_, i) => {
+          const numero = i + 1;
+          const esActual = numero === actual;
+          const tamano = esActual ? 16 : 11;
+          return (
+            <View
+              key={numero}
+              style={{
+                width: tamano,
+                height: tamano,
+                borderRadius: radios.redondo,
+                borderWidth: 2,
+                borderColor: paleta.tinta,
+                backgroundColor: esActual ? paleta.acento : numero < actual ? paleta.tinta : paleta.superficie,
+              }}
+            />
+          );
+        })}
+      </View>
+      <Texto style={{ fontFamily: fuenteMarca, fontWeight: "400", fontSize: 13, fontVariant: ["tabular-nums"] }}>
+        {texto}
+      </Texto>
     </View>
   );
 }

@@ -7,7 +7,7 @@ export const textos = {
     borrar: "Borrar",
     atras: "Atrás",
     siguiente: "Siguiente",
-    paso: "Paso {actual} de {total}",
+    paso: "{actual} de {total}",
   },
   avisos: {
     preavisoTitulo: "Ojo, que se acerca",
@@ -116,6 +116,7 @@ export const textos = {
     destinoErrorGuardar: "No he podido guardar el destino. Inténtalo otra vez.",
     tareasTitulo: "Tareas",
     tareasPregunta: "¿Qué tienes que hacer antes de salir?",
+    tareasPreguntaEnCasa: "¿Qué tienes que hacer antes de tu plan?",
     tareasErrorCargar: "No he podido cargar tus tareas. Vuelve a intentarlo.",
     tareasErrorGuardar: "No he podido guardar la tarea. Inténtalo otra vez.",
     tareasSinTareas: "Aún no tienes tareas. Crea la primera.",
@@ -167,8 +168,16 @@ export const textos = {
     ],
   },
   inicio: {
-    titulo: "¿A qué hora has quedado?",
-    crearPlan: "Crear plan",
+    // Frase del inicio: cada vez que entras a la app sale una al azar.
+    frases: [
+      "¡Tú puedes! ¡Llega puntual!",
+      "No les hagas esperar... 😢",
+      "¡Espabila! No llegues tarde",
+      "Que no te esperen. ¡Espérales tú!",
+      "Cambia «ya voy» por «ya estoy»",
+      "¡No más disculpas por llegar tarde!",
+    ],
+    crearPlan: "Empezar",
     errorCargar: "No he podido abrir tus datos.",
     reintentar: "Reintentar",
   },

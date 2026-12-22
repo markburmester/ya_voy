@@ -306,7 +306,7 @@ function Pastilla({ texto }: { texto: string }) {
       style={{
         alignSelf: 'flex-start',
         backgroundColor: `${paleta.sobrePrimario}24`,
-        borderRadius: radios.redondo,
+        borderRadius: radios.esquina,
         paddingVertical: espaciado.xs + 2,
         paddingHorizontal: espaciado.m,
         marginTop: espaciado.xs,

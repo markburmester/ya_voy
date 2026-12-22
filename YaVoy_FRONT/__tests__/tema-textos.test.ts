@@ -226,8 +226,12 @@ describe("textos del plan activo", () => {
 
 describe("textos del inicio", () => {
   it("existen las claves del inicio sin plan y se retiró el botón provisional", () => {
-    for (const clave of ["titulo", "crearPlan", "errorCargar", "reintentar"]) {
+    for (const clave of ["frases", "crearPlan", "errorCargar", "reintentar"]) {
       expect(textos.inicio).toHaveProperty(clave);
+    }
+    expect(textos.inicio.frases.length).toBeGreaterThan(1);
+    for (const frase of textos.inicio.frases) {
+      expect(frase.trim()).not.toBe("");
     }
     expect(textos.planActivo).not.toHaveProperty("abrir");
   });

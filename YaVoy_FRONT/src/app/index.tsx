@@ -11,7 +11,7 @@ import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { abrirBase } from "@/datos/abrirBase";
 import { crearRepositorio } from "@/datos/repositorio";
-import { textos } from "@/tema/textos";
+import { elegirVariante, textos } from "@/tema/textos";
 import { useTema } from "@/tema/useTema";
 
 type Carga = { estado: "cargando" } | { estado: "error" } | { estado: "sinPlan" };
@@ -21,6 +21,8 @@ export default function Inicio() {
   const router = useRouter();
   const t = textos.inicio;
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
+  // Una frase por entrada: se elige al montar el inicio y no cambia al volver a pintar.
+  const [frase] = useState(() => elegirVariante(t.frases));
 
   const cargar = useCallback(
     async (esVigente: () => boolean) => {
@@ -90,10 +92,10 @@ export default function Inicio() {
           accessibilityRole="header"
           style={{ textAlign: "center", fontSize: 32, lineHeight: 38, marginTop: espaciado.s }}
         >
-          {t.titulo}
+          {frase}
         </Texto>
         <View style={{ gap: espaciado.s, marginTop: espaciado.m }}>
-          <Boton titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
+          <Boton grande titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
           <View style={{ flexDirection: "row", gap: espaciado.s }}>
             <View style={{ flex: 1 }}>
               <Boton

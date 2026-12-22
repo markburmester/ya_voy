@@ -65,8 +65,10 @@ describe("acento sin rojo", () => {
         const [r, g, b] = [1, 3, 5].map((i) => parseInt(paleta[clave].slice(i, i + 2), 16));
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
+        // Los grises y el negro no tienen tono: no pueden parecer rojos.
+        if (max === min) continue;
         let tono = 0;
-        if (max !== min) {
+        {
           if (max === r) tono = (60 * ((g - b) / (max - min)) + 360) % 360;
           else if (max === g) tono = 60 * ((b - r) / (max - min)) + 120;
           else tono = 60 * ((r - g) / (max - min)) + 240;

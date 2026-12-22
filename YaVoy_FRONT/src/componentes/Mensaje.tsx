@@ -25,7 +25,7 @@ export function Mensaje({
       accessibilityRole={tono === "error" ? "alert" : undefined}
       style={{
         backgroundColor: paleta[colores.fondo],
-        borderRadius: radios.m,
+        borderRadius: radios.esquina,
         paddingVertical: espaciado.s + espaciado.xs,
         paddingHorizontal: espaciado.m,
       }}

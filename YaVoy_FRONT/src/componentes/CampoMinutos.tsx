@@ -55,7 +55,7 @@ export function CampoMinutos({
         style={({ pressed }) => ({
           width: 52,
           height: 52,
-          borderRadius: radios.m,
+          borderRadius: radios.esquina,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: paleta.primarioSuave,
@@ -82,7 +82,7 @@ export function CampoMinutos({
             minHeight: 52,
             borderWidth: enfocado || error ? 2 : 1,
             borderColor: error ? paleta.error : enfocado ? paleta.enfasis : paleta.bordeFuerte,
-            borderRadius: radios.m,
+            borderRadius: radios.esquina,
             backgroundColor: paleta.superficie,
             paddingHorizontal: espaciado.m,
           }}

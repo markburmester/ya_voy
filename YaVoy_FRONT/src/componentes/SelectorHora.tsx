@@ -29,7 +29,7 @@ export function SelectorHora({
         style={({ pressed }) => ({
           width: 72,
           height: 44,
-          borderRadius: radios.m,
+          borderRadius: radios.esquina,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: paleta.primarioSuave,
@@ -53,7 +53,7 @@ export function SelectorHora({
         justifyContent: 'center',
         gap: espaciado.m,
         backgroundColor: paleta.superficie,
-        borderRadius: radios.l,
+        borderRadius: radios.esquina,
         borderWidth: 1,
         borderColor: paleta.borde,
         paddingVertical: espaciado.l,

@@ -4,6 +4,7 @@ import { Pressable } from "react-native";
 import type { Paleta } from "@/tema/paleta";
 import { useTema } from "@/tema/useTema";
 import { Texto } from "@/componentes/Texto";
+import { fuenteMarca } from "@/tema/medidas";
 
 export type VarianteBoton = "primario" | "secundario" | "contorno" | "texto" | "peligro";
 
@@ -24,6 +25,7 @@ export function Boton({
   variante = "primario",
   deshabilitado = false,
   compacto = false,
+  grande = false,
   etiquetaAccesible,
 }: {
   titulo: string;
@@ -31,6 +33,8 @@ export function Boton({
   variante?: VarianteBoton;
   deshabilitado?: boolean;
   compacto?: boolean;
+  /** Botón principal de una pantalla de entrada: más alto y con letra más grande. */
+  grande?: boolean;
   etiquetaAccesible?: string;
 }): JSX.Element {
   const { paleta, espaciado, radios, sombras } = useTema();
@@ -48,9 +52,9 @@ export function Boton({
         }
       }}
       style={({ pressed }) => ({
-        minHeight: compacto ? 40 : 52,
+        minHeight: grande ? 68 : compacto ? 40 : 52,
         paddingHorizontal: variante === "texto" ? espaciado.s : compacto ? espaciado.m : espaciado.l,
-        borderRadius: compacto ? radios.s : radios.m,
+        borderRadius: radios.esquina,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colores.fondo ? paleta[colores.fondo] : "transparent",
@@ -72,9 +76,11 @@ export function Boton({
         color={colores.texto}
         variante={compacto ? "pequeno" : "cuerpo"}
         style={{
-          fontWeight: variante === "primario" ? "800" : "700",
+          fontFamily: fuenteMarca,
+          fontWeight: "400",
           textAlign: "center",
           textDecorationLine: variante === "texto" ? "underline" : "none",
+          ...(grande ? { fontSize: 22, lineHeight: 28 } : null),
         }}
       >
         {titulo}

@@ -19,7 +19,7 @@ export function Tarjeta({
       style={[
         {
           backgroundColor: destacada ? paleta.primario : paleta.superficie,
-          borderRadius: radios.l,
+          borderRadius: radios.esquina,
           padding: destacada ? espaciado.l : espaciado.m,
           gap: espaciado.s,
           borderWidth: destacada || tono === "marcada" ? 2 : 1,

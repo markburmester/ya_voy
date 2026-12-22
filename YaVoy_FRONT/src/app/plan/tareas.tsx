@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import { NUM_MEDICIONES } from '@/calculo/estimacion';
+import { buscarDestinoEnCasa } from '@/calculo/pasoDestino';
 import { MINUTOS_MAX, MINUTOS_MIN } from '@/calculo/minutosOnboarding';
 import { armarFilasPerfil, type FilaPerfil, validarEdicion } from '@/calculo/perfil';
 import {
@@ -35,14 +36,17 @@ import { useTema } from '@/tema/useTema';
 type Estado = 'cargando' | 'listo' | 'errorCarga';
 type ErroresAlta = { nombre?: boolean; minutos?: boolean };
 
-async function cargarFilas(): Promise<FilaPerfil[]> {
+async function cargarFilas(destinoId: number | null): Promise<{ filas: FilaPerfil[]; enCasa: boolean }> {
   const repo = crearRepositorio(await abrirBase());
+  const destino = destinoId === null ? null : await repo.destinos.obtener(destinoId);
+  // Con «Quedo en casa» no hay que salir: la pregunta habla del plan, no de salir.
+  const enCasa = destino !== null && buscarDestinoEnCasa([destino]) !== null;
   const tareas = await repo.tareas.listar();
   const medicionesPorTarea = new Map<number, Medicion[]>();
   for (const tarea of tareas) {
     medicionesPorTarea.set(tarea.id, await repo.mediciones.ultimas(tarea.id, NUM_MEDICIONES));
   }
-  return armarFilasPerfil(tareas, medicionesPorTarea);
+  return { filas: armarFilasPerfil(tareas, medicionesPorTarea), enCasa };
 }
 
 export default function PasoTareas() {
@@ -51,6 +55,8 @@ export default function PasoTareas() {
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
   const [tareasGuardadas] = useState(() => borrador.tareas);
+  const [destinoId] = useState(() => borrador.destinoId);
+  const [enCasa, setEnCasa] = useState(false);
 
   const [estado, setEstado] = useState<Estado>('cargando');
   const [filas, setFilas] = useState<FilaPerfil[]>([]);
@@ -64,12 +70,13 @@ export default function PasoTareas() {
 
   useEffect(() => {
     let vigente = true;
-    cargarFilas()
-      .then((lista) => {
+    cargarFilas(destinoId)
+      .then(({ filas: lista, enCasa: quedaEnCasa }) => {
         if (!vigente) {
           return;
         }
         setFilas(lista);
+        setEnCasa(quedaEnCasa);
         setElegidas(
           restaurarElegidas(
             tareasGuardadas,
@@ -87,7 +94,7 @@ export default function PasoTareas() {
     return () => {
       vigente = false;
     };
-  }, [tareasGuardadas]);
+  }, [tareasGuardadas, destinoId]);
 
   const ordenPorDefecto = filas.map((fila) => fila.id);
   const disponibles = filas.filter((fila) => !elegidas.includes(fila.id));
@@ -152,7 +159,7 @@ export default function PasoTareas() {
       return;
     }
     try {
-      const lista = await cargarFilas();
+      const { filas: lista } = await cargarFilas(destinoId);
       setFilas(lista);
       fijar(
         marcarTarea(
@@ -235,7 +242,7 @@ export default function PasoTareas() {
           alVolver={volver}
           paso={{ actual: 3, total: 4 }}
           antetitulo={t.tareasTitulo}
-          titulo={sinTareas ? undefined : t.tareasPregunta}
+          titulo={sinTareas ? undefined : enCasa ? t.tareasPreguntaEnCasa : t.tareasPregunta}
         />
 
         {estado === 'errorCarga' ? <Mensaje texto={t.tareasErrorCargar} /> : null}
@@ -261,7 +268,7 @@ export default function PasoTareas() {
                         borderWidth: 1.5,
                         borderStyle: 'dashed',
                         borderColor: paleta.bordeFuerte,
-                        borderRadius: radios.l,
+                        borderRadius: radios.esquina,
                         padding: espaciado.l,
                         alignItems: 'center',
                       }}
@@ -363,7 +370,7 @@ export default function PasoTareas() {
                               style={{
                                 width: 32,
                                 height: 32,
-                                borderRadius: radios.redondo,
+                                borderRadius: radios.esquina,
                                 backgroundColor: paleta.primarioSuave,
                                 alignItems: 'center',
                                 justifyContent: 'center',
