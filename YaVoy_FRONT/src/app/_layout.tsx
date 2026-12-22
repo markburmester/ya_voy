@@ -19,7 +19,8 @@ export default function Layout() {
   const router = useRouter();
 
   useEffect(
-    () => seguirRespuestasDeAviso(fuenteRespuestasExpo, (ruta) => router.push(ruta as never)),
+    // replace y no push: el inicio también abre /revision al arrancar y no deben apilarse dos.
+    () => seguirRespuestasDeAviso(fuenteRespuestasExpo, (ruta) => router.replace(ruta as never)),
     [router],
   );
 

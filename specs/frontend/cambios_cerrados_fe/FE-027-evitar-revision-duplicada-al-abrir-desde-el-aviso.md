@@ -55,3 +55,11 @@ Limitación conocida: en web no hay avisos que tocar, así que el arranque en fr
 - El aviso `POP_TO_TOP` al cancelar el plan activo (FE-028).
 - Que «Atrás» desde la revisión, con el inicio debajo, vuelva a redirigir a la revisión: con `replace` el inicio ya no queda debajo al venir del aviso.
 - Avisos que lleven a otras rutas: `rutaDeAviso` solo conoce `revision`.
+
+## Verificación
+
+1. **Compilador, tests y lint.** Desde `YaVoy_FRONT`: `npm run typecheck` y `npm run lint` terminan con código 0 y sin salida; `npm test` da 34 suites y 380 tests pasados. Cumple.
+2. **Navegación del aviso con `replace`.** `src/app/_layout.tsx` pasa a `seguirRespuestasDeAviso` el callback `(ruta) => router.replace(ruta as never)`, y `grep -c "router.push"` en ese archivo da 0. Cumple.
+3. **Arranque normal sin cambios en web.** Con `npx expo start --web` en el 8081, en una sola pestaña y en el origen limpio `http://127.0.0.2:8081` (en `localhost:8081` había un plan de prueba activo y no se tocó): se completó el onboarding con «Listo» y se volvió a cargar `/`. La pantalla muestra «¿A qué hora has quedado?» con «Crear plan», «Mis tiempos» y «Ajustes», y la consola no registra ningún error. Cumple.
+
+Limitación: en web no hay avisos que tocar, así que no se pudo recorrer el arranque en frío desde el aviso de revisión ni comprobar la pila resultante. Por la decisión del 2026-12-09 no se comprueba en el móvil.
