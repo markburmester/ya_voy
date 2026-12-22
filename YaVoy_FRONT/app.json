@@ -50,6 +50,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "516029be-1b96-49ca-aea1-8f379c8128e6"
+      }
+    },
+    "owner": "elxuleta",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/516029be-1b96-49ca-aea1-8f379c8128e6"
     }
   }
 }
