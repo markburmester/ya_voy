@@ -96,7 +96,9 @@ export default function PlanActivo() {
   }, [carga.estado, enfocada, fase]);
 
   function irAlInicio() {
-    router.dismissAll();
+    if (router.canDismiss()) {
+      router.dismissAll();
+    }
     router.replace('/');
   }
 

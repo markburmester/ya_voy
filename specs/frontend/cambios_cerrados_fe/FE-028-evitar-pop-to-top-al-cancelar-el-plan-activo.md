@@ -42,3 +42,10 @@ Limitación conocida: en web `cancelarTodos` no hace nada y no puede fallar, as�
 
 - `dismissAll()` en `src/app/plan/resultado.tsx` (FE-025).
 - El resto de la navegación de `/plan-activo`: «Editar», «Revisar el plan» y «Crear plan» sin plan.
+
+## Verificación
+
+1. **Compilador, tests y lint.** Desde `YaVoy_FRONT`: `npm run typecheck` y `npm run lint` terminan con código 0 y sin salida; `npm test` da 34 suites y 380 tests pasados. Cumple.
+2. **Cancelar sin el aviso `POP_TO_TOP`.** Con `npx expo start --web` en el 8081, en el origen `http://127.0.0.2:8081` sin plan activo. Las dos primeras cargas mostraron «No he podido abrir tus datos» con `createSyncAccessHandle` en consola, porque quedaba otra pestaña del origen abierta (FE-023); tras cerrarla y recargar, el inicio cargó bien. El recorrido: «Crear plan», hora 12:35, «Sin trayecto», tarea «Vestirse», «Confirmar», «Ahora no» en el panel de permisos y «Seguir». Se llegó a `/plan-activo` («En casa a las 12:35»). Después, «Cancelar plan» y «Sí, cancelar». Se llegó a `/` con «¿A qué hora has quedado?». En esa carga la consola solo muestra el aviso de React DevTools y los tres `warn` de `expo-notifications` sobre funciones no soportadas en web. No hay «The action 'POP_TO_TOP' was not handled by any navigator» ni ningún otro error. Cumple.
+
+Limitación: en web `cancelarTodos` no puede fallar, así que el botón «Volver al inicio» de `avisosNoQuitados` no se pudo alcanzar. Llama a la misma `irAlInicio()` recorrida en el criterio 2.
