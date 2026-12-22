@@ -65,7 +65,7 @@ export const textos = {
   perfil: {
     abrir: "Mis tiempos",
     titulo: "Mis tiempos",
-    vacio: "Aún no tienes tareas. Crea una desde el asistente y aparecerá aquí.",
+    vacio: "Aún no tienes tareas. Crea la primera con «+ Crear tarea».",
     minutos: "{n} min",
     editar: "Editar",
     nombre: "Nombre",

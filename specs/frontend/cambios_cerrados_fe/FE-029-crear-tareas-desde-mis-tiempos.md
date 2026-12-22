@@ -46,3 +46,14 @@ Limitación conocida: en web `repo.tareas.crear` no falla en condiciones normale
 
 - Reordenar tareas en Mis tiempos.
 - Restaurar tareas borradas.
+
+## Verificación
+
+Fecha: 2026-12-22.
+
+1. **Compilador, tests y lint.** Observado: `npm run typecheck` y `npm run lint` terminan sin errores; `npm test` pasa 34 suites y 382 tests.
+2. **Crear una tarea.** Observado con `npx expo start --web` en `http://127.0.0.6:8081`, en una sola pestaña, tras completar el onboarding. En Mis tiempos, «+ Crear tarea», «Planchar» y 12 minutos, y «Guardar»: el formulario se cierra y aparece «Planchar» con «12 min» al final de la lista. Tras recargar la página sigue ahí. En `/plan/tareas` aparece el botón «Añadir Planchar». La consola no registra errores.
+3. **Validación.** Observado en el mismo origen: «Guardar» con el formulario vacío marca «Escribe un nombre»; con «Planchar» y 0 minutos marca «Escribe minutos enteros, de 1 a 180». En los dos casos la lista sigue con 6 tareas.
+4. **Un solo formulario.** Observado: con el alta abierta, «Editar» en «Planchar» cierra el alta («Nueva tarea» desaparece) y abre la edición con «Borrar»; con la edición abierta, «+ Crear tarea» la cierra y abre el alta. «Cancelar» cierra el alta y la lista sigue con 7 tareas.
+
+Limitación: en web `repo.tareas.crear` no falla, así que el mensaje `textos.perfil.errorGuardar` al crear no se ha podido provocar.

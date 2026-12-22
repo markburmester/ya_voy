@@ -44,6 +44,10 @@ export default function Perfil() {
   const [errorEdit, setErrorEdit] = useState<ErrorEdicion | null>(null);
   const [confirmandoBorrar, setConfirmandoBorrar] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [alta, setAlta] = useState(false);
+  const [nombreAlta, setNombreAlta] = useState("");
+  const [minutosAlta, setMinutosAlta] = useState("");
+  const [errorAlta, setErrorAlta] = useState<ErrorEdicion | null>(null);
 
   useEffect(() => {
     let vigente = true;
@@ -75,6 +79,7 @@ export default function Perfil() {
   }
 
   function abrirEdicion(fila: FilaPerfil) {
+    cerrarAlta();
     setEditandoId(fila.id);
     setNombreEdit(fila.nombre);
     setMinutosEdit(String(fila.estimacionMin));
@@ -87,6 +92,44 @@ export default function Perfil() {
     setEditandoId(null);
     setErrorEdit(null);
     setConfirmandoBorrar(false);
+  }
+
+  function abrirAlta() {
+    cerrarEdicion();
+    setAviso(null);
+    setAlta(true);
+  }
+
+  function cerrarAlta() {
+    setAlta(false);
+    setNombreAlta("");
+    setMinutosAlta("");
+    setErrorAlta(null);
+  }
+
+  async function crear() {
+    const resultado = validarEdicion(nombreAlta, minutosAlta);
+    if (!resultado.ok) {
+      setErrorAlta(resultado.error);
+      return;
+    }
+    setErrorAlta(null);
+    setAviso(null);
+    setGuardando(true);
+    try {
+      const repo = crearRepositorio(await abrirBase());
+      await repo.tareas.crear({
+        nombre: resultado.valor.nombre,
+        estimacionMin: resultado.valor.estimacionMin,
+      });
+      cerrarAlta();
+      await recargar();
+    } catch (error) {
+      // El formulario sigue abierto con lo escrito para poder reintentar.
+      console.error(error);
+      setAviso(textos.perfil.errorGuardar);
+    }
+    setGuardando(false);
   }
 
   async function guardar(fila: FilaPerfil) {
@@ -265,6 +308,45 @@ export default function Perfil() {
             );
           })}
         </View>
+
+        {filas === null ? null : alta ? (
+          <Tarjeta tono="marcada" style={{ gap: espaciado.l }}>
+            <Texto variante="subtitulo">{textos.asistente.tareasNuevaTitulo}</Texto>
+            <CampoTexto
+              etiqueta={textos.perfil.nombre}
+              valor={nombreAlta}
+              onCambio={(texto) => {
+                setNombreAlta(texto);
+                setErrorAlta(null);
+              }}
+              error={errorAlta === "nombreVacio" ? textos.perfil.errorNombre : undefined}
+            />
+            <CampoMinutos
+              etiqueta={textos.perfil.estimacion}
+              valor={minutosAlta}
+              onCambio={(texto) => {
+                setMinutosAlta(texto);
+                setErrorAlta(null);
+              }}
+              rango={{ minimo: MINUTOS_MIN, maximo: MINUTOS_MAX }}
+              error={
+                errorAlta === "minutosInvalidos"
+                  ? interpolar(textos.perfil.errorMinutos, { minimo: MINUTOS_MIN, maximo: MINUTOS_MAX })
+                  : undefined
+              }
+            />
+            <View style={{ flexDirection: "row", gap: espaciado.s }}>
+              <View style={{ flex: 1 }}>
+                <Boton variante="contorno" titulo={textos.general.cancelar} onPress={cerrarAlta} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Boton titulo={textos.general.guardar} deshabilitado={guardando} onPress={crear} />
+              </View>
+            </View>
+          </Tarjeta>
+        ) : (
+          <Boton variante="texto" titulo={`+ ${textos.asistente.tareasCrear}`} onPress={abrirAlta} />
+        )}
 
         {aviso ? <Mensaje texto={aviso} /> : null}
       </Contenido>
