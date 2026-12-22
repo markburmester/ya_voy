@@ -6,7 +6,7 @@ user-invocable: false
 
 # Levantar Ya Voy en local
 
-Arranca Metro para que el development build instalado en el Android del usuario cargue el código local, y comprueba que responde. Los comandos de referencia están en `comandos.md` cuando exista (lo crea **ENT-001**); esta skill solo fija el orden y las comprobaciones.
+Arranca Metro para que el development build instalado en el Android del usuario cargue el código local, y comprueba que responde. Los comandos de referencia están en `YaVoy_FRONT/comandos.md`; esta skill solo fija el orden y las comprobaciones.
 
 ## Antes de arrancar
 

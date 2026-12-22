@@ -35,3 +35,9 @@ Los comandos de referencia están en `YaVoy_FRONT/comandos.md`; esta skill solo 
 
 - Revisar o reescribir el contenido de `YaVoy_FRONT/comandos.md`.
 - Otras skills.
+
+## Verificación
+
+1. **Referencia directa.** `grep -c 'cuando exista\|lo crea \*\*ENT-001\*\*' skills/yavoy-levantar/SKILL.md` da 0, y la línea 9 dice «Los comandos de referencia están en `YaVoy_FRONT/comandos.md`; esta skill solo fija el orden y las comprobaciones.». Cumple.
+2. **La ruta existe.** `git ls-files YaVoy_FRONT/comandos.md` devuelve `YaVoy_FRONT/comandos.md`. Cumple.
+3. **Sin espacios sobrantes.** `git diff --check` termina con código 0 y sin avisos de espacios. Cumple.
