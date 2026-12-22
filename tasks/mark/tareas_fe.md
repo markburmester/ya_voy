@@ -9,6 +9,3 @@ Cada tarea es una casilla: `- [ ] **FE-001** Crear…`. Con una `x` dentro, `- [
 El identificador es inmutable. No cambia al reordenar, al reescribir el título ni al cerrar la tarea, y no se reutiliza. Una tarea nueva toma el siguiente libre de su prefijo, y ese número sube aquí: FE-029.
 
 Las decisiones de producto de la v1 están en `tasks/mark/plan_v1.md`. Para afrontar una tarea manda `specs/constitucion.md`.
-
-- [ ] **FE-028** Evitar el aviso `POP_TO_TOP` al cancelar el plan activo
-  `src/app/plan-activo.tsx` (`irAlInicio`) llama a `router.dismissAll()` antes de `replace('/')`. Desde FE-012 el inicio abre `/plan-activo` con `replace` y la pantalla queda sola en la pila: en web, al cancelar, el desarrollo registra «The action 'POP_TO_TOP' was not handled by any navigator». Navega bien; decidir si se llama solo con `router.canDismiss()`.
