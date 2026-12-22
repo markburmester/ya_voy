@@ -63,6 +63,10 @@ export const fuenteRespuestasExpo: FuenteRespuestas = {
     return () => suscripcion.remove();
   },
   async ultima() {
+    // En web no hay respuestas a avisos y la API lanza UnavailabilityError.
+    if (Platform.OS === 'web') {
+      return null;
+    }
     const respuesta = await Notifications.getLastNotificationResponse();
     return respuesta ? aRespuesta(respuesta) : null;
   },

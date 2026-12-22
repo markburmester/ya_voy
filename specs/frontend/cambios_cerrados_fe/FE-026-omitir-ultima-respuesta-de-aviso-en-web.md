@@ -45,3 +45,11 @@ async ultima() {
 - La revisión duplicada en la pila al abrir la app desde el aviso (FE-027).
 - El aviso `POP_TO_TOP` al cancelar el plan activo (FE-028).
 - Otras llamadas de `expo-notifications` en web (`programar`, permisos): no se han visto fallar y no se tocan.
+
+## Verificación
+
+1. **Compilador, tests y lint.** Desde `YaVoy_FRONT`: `npm run typecheck` termina sin errores; `npm test` da 34 suites y 380 tests pasados; `npm run lint` no muestra avisos ni errores. Cumple.
+2. **Web da `null` sin llamar a la API.** El test nuevo «ultima da null en web sin llamar a la API» (`__tests__/avisos/expo.test.ts`) pasa, y el existente «ultima traduce la última respuesta o da null» sigue pasando con `Platform.OS = 'android'`. Cumple.
+3. **Sin aviso rojo en web.** Con `npx expo start --web` (puerto 8082, el 8081 estaba ocupado) y una sola pestaña del navegador integrado: se cargó `/`, que redirige a `/onboarding` con el layout raíz montado, y se recargó tres veces. En las cuatro cargas la consola solo muestra el aviso informativo de React DevTools y los tres `warn` de `expo-notifications` sobre funciones no soportadas en web. No hay ningún `error`, ni `UnavailabilityError`, ni mención a `getLastNotificationResponse`, y el texto de la página no muestra LogBox. Cumple.
+
+Limitación: en web no se puede demostrar que `ultima()` siga abriendo la revisión al arrancar desde un aviso en Android. Lo cubre el test de Android del criterio 2.

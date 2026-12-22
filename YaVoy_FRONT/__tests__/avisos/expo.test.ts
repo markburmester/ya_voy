@@ -120,6 +120,12 @@ describe('fuenteRespuestasExpo', () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
+  it('ultima da null en web sin llamar a la API', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    expect(await fuenteRespuestasExpo.ultima()).toBeNull();
+    expect(N.getLastNotificationResponse).not.toHaveBeenCalled();
+  });
+
   it('ultima traduce la última respuesta o da null', async () => {
     N.getLastNotificationResponse.mockResolvedValueOnce(respuesta);
     expect(await fuenteRespuestasExpo.ultima()).toEqual({
