@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { decidirInicio } from "@/calculo/inicio";
 import { Boton } from "@/componentes/Boton";
 import { Contenido } from "@/componentes/Contenido";
-import { Logo } from "@/componentes/Logo";
+import { Marca } from "@/componentes/Marca";
 import { Mensaje } from "@/componentes/Mensaje";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
@@ -72,7 +72,7 @@ export default function Inicio() {
 
   if (carga.estado === "error") {
     return (
-      <Pantalla>
+      <Pantalla marca={false}>
         <Contenido centrado>
           <Mensaje texto={t.errorCargar} />
           <Boton titulo={t.reintentar} onPress={() => void cargar(() => true)} />
@@ -82,19 +82,16 @@ export default function Inicio() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla marca={false}>
       <Contenido centrado>
-        <View style={{ alignItems: "center", gap: espaciado.l }}>
-          <Logo />
-          <View style={{ alignItems: "center", gap: espaciado.s }}>
-            <Texto variante="etiqueta" color="primario">
-              {textos.app.nombre}
-            </Texto>
-            <Texto variante="titulo" accessibilityRole="header" style={{ textAlign: "center", fontSize: 32, lineHeight: 38 }}>
-              {t.titulo}
-            </Texto>
-          </View>
-        </View>
+        <Marca tamano="grande" />
+        <Texto
+          variante="titulo"
+          accessibilityRole="header"
+          style={{ textAlign: "center", fontSize: 32, lineHeight: 38, marginTop: espaciado.s }}
+        >
+          {t.titulo}
+        </Texto>
         <View style={{ gap: espaciado.s, marginTop: espaciado.m }}>
           <Boton titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
           <View style={{ flexDirection: "row", gap: espaciado.s }}>

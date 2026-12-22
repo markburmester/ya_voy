@@ -79,7 +79,6 @@ export default function Onboarding() {
       {filas ? (
         <Contenido>
           <Encabezado
-            antetitulo={textos.app.nombre}
             titulo={textos.onboarding.titulo}
             subtitulo={textos.onboarding.intro}
           />
@@ -90,7 +89,7 @@ export default function Onboarding() {
                   <Texto variante="subtitulo" style={{ flex: 1 }}>
                     {tarea.nombre}
                   </Texto>
-                  <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                  <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
                     {interpolar(textos.onboarding.minutos, { n: minutos })}
                   </Texto>
                 </View>

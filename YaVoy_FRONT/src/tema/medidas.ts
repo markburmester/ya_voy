@@ -8,7 +8,7 @@ export const anchoMaximo = 560;
 
 export const sombras = {
   tarjeta: "0px 1px 2px rgba(20, 18, 50, 0.06), 0px 4px 12px rgba(20, 18, 50, 0.05)",
-  destacada: "0px 8px 24px rgba(79, 70, 229, 0.28)",
+  destacada: "3px 4px 0px #1A1423",
 } as const;
 
 export type VarianteTexto = "display" | "titulo" | "subtitulo" | "cuerpo" | "pequeno" | "etiqueta";

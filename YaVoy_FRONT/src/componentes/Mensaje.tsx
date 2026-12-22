@@ -8,7 +8,7 @@ import { useTema } from "@/tema/useTema";
 const TONOS: Record<"error" | "atencion" | "info", { fondo: keyof Paleta; texto: keyof Paleta }> = {
   error: { fondo: "errorSuave", texto: "error" },
   atencion: { fondo: "acentoSuave", texto: "sobreAcentoSuave" },
-  info: { fondo: "primarioSuave", texto: "sobrePrimarioSuave" },
+  info: { fondo: "secundarioSuave", texto: "sobreSecundarioSuave" },
 };
 
 export function Mensaje({

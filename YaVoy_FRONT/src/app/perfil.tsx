@@ -163,7 +163,7 @@ export default function Perfil() {
                       </Texto>
                     ) : null}
                   </View>
-                  <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                  <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
                     {interpolar(textos.perfil.minutos, { n: fila.pesimistaMin })}
                   </Texto>
                   {editando ? null : (

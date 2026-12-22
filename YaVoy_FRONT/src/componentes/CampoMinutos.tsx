@@ -81,7 +81,7 @@ export function CampoMinutos({
             alignItems: "center",
             minHeight: 52,
             borderWidth: enfocado || error ? 2 : 1,
-            borderColor: error ? paleta.error : enfocado ? paleta.primario : paleta.bordeFuerte,
+            borderColor: error ? paleta.error : enfocado ? paleta.enfasis : paleta.bordeFuerte,
             borderRadius: radios.m,
             backgroundColor: paleta.superficie,
             paddingHorizontal: espaciado.m,

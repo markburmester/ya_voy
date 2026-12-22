@@ -45,7 +45,7 @@ export function Opcion({
         paddingHorizontal: espaciado.m - 1,
         borderRadius: radios.l,
         borderWidth: 2,
-        borderColor: marcada ? paleta.primario : paleta.borde,
+        borderColor: marcada ? paleta.texto : paleta.borde,
         backgroundColor: marcada ? paleta.primarioSuave : paleta.superficie,
         boxShadow: marcada ? undefined : sombras.tarjeta,
         opacity: deshabilitada ? 0.5 : pressed ? 0.85 : 1,
@@ -58,13 +58,13 @@ export function Opcion({
             height: 22,
             borderRadius: radios.redondo,
             borderWidth: 2,
-            borderColor: marcada ? paleta.primario : paleta.bordeFuerte,
+            borderColor: marcada ? paleta.texto : paleta.bordeFuerte,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           {marcada ? (
-            <View style={{ width: 10, height: 10, borderRadius: radios.redondo, backgroundColor: paleta.primario }} />
+            <View style={{ width: 10, height: 10, borderRadius: radios.redondo, backgroundColor: paleta.texto }} />
           ) : null}
         </View>
       ) : null}

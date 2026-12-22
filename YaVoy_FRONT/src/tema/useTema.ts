@@ -1,5 +1,3 @@
-import { useColorScheme } from "react-native";
-
 import { elegirPaleta, type EsquemaColor, type Paleta } from "@/tema/paleta";
 import { anchoMaximo, espaciado, radios, sombras, tipografia } from "@/tema/medidas";
 
@@ -14,8 +12,9 @@ export type Tema = {
 };
 
 export function useTema(): Tema {
-  const sistema = useColorScheme();
-  const esquema: EsquemaColor = sistema === "dark" ? "dark" : "light";
+  // El fondo de marca (rayos amarillos) es el mismo con el sistema en claro u oscuro,
+  // así que la app usa siempre la paleta clara.
+  const esquema: EsquemaColor = "light";
   return {
     esquema,
     paleta: elegirPaleta(esquema),

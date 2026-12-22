@@ -222,7 +222,7 @@ export default function PasoTareas() {
 
   function minutos(n: number) {
     return (
-      <Texto variante="subtitulo" color="primario" style={{ fontVariant: ['tabular-nums'] }}>
+      <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ['tabular-nums'] }}>
         {interpolar(t.tareasMinutos, { n })}
       </Texto>
     );
@@ -250,7 +250,7 @@ export default function PasoTareas() {
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <Texto variante="etiqueta">{t.tareasTuPlan}</Texto>
                     {elegidas.length > 0 ? (
-                      <Texto variante="pequeno" color="primario" style={{ fontWeight: '700' }}>
+                      <Texto variante="pequeno" color="enfasis" style={{ fontWeight: '700' }}>
                         {interpolar(t.tareasTotal, { n: total })}
                       </Texto>
                     ) : null}
@@ -286,6 +286,8 @@ export default function PasoTareas() {
                               height: 32,
                               borderRadius: radios.redondo,
                               backgroundColor: paleta.primario,
+                              borderWidth: 2,
+                              borderColor: paleta.tinta,
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}

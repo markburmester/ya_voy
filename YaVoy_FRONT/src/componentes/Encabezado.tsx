@@ -41,10 +41,10 @@ export function Encabezado({
                 opacity: pressed ? 0.6 : 1,
               })}
             >
-              <Texto color="primario" style={{ fontSize: 22, lineHeight: 22, fontWeight: "700" }}>
+              <Texto color="texto" style={{ fontSize: 22, lineHeight: 22, fontWeight: "700" }}>
                 {"‹"}
               </Texto>
-              <Texto color="primario" style={{ fontWeight: "700" }}>
+              <Texto color="texto" style={{ fontWeight: "700" }}>
                 {textoVolver}
               </Texto>
             </Pressable>
@@ -68,7 +68,7 @@ export function Encabezado({
                 flex: 1,
                 height: 4,
                 borderRadius: radios.redondo,
-                backgroundColor: i < paso.actual ? paleta.primario : paleta.borde,
+                backgroundColor: i < paso.actual ? paleta.texto : paleta.borde,
               }}
             />
           ))}
@@ -77,7 +77,7 @@ export function Encabezado({
 
       {titulo || subtitulo || antetitulo ? (
         <View style={{ gap: espaciado.s }}>
-          {antetitulo ? <Texto variante="etiqueta" color="primario">{antetitulo}</Texto> : null}
+          {antetitulo ? <Texto variante="etiqueta" color="texto">{antetitulo}</Texto> : null}
           {titulo ? (
             <Texto variante="titulo" accessibilityRole="header">
               {titulo}

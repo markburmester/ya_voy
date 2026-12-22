@@ -21,7 +21,7 @@ export function CampoTexto({
 }): JSX.Element {
   const { paleta, espaciado, radios, tipografia } = useTema();
   const [enfocado, setEnfocado] = useState(false);
-  const colorBorde = error ? paleta.error : enfocado ? paleta.primario : paleta.bordeFuerte;
+  const colorBorde = error ? paleta.error : enfocado ? paleta.enfasis : paleta.bordeFuerte;
 
   return (
     <View style={{ gap: espaciado.s }}>

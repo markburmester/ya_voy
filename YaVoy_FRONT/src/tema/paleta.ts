@@ -4,14 +4,18 @@ export type Paleta = {
   superficieAlterna: string;
   borde: string;
   bordeFuerte: string;
+  tinta: string;
   texto: string;
   textoSuave: string;
   primario: string;
   sobrePrimario: string;
   primarioSuave: string;
   sobrePrimarioSuave: string;
+  enfasis: string;
   secundario: string;
   sobreSecundario: string;
+  secundarioSuave: string;
+  sobreSecundarioSuave: string;
   acento: string;
   sobreAcento: string;
   acentoSuave: string;
@@ -23,48 +27,61 @@ export type Paleta = {
 
 export type EsquemaColor = "light" | "dark";
 
-// El rojo (error) se reserva para errores y acciones destructivas; nunca como acento.
+// Colores de la marca: amarillo de los rayos, ámbar, tinta y el azul del pantalón.
+// El fondo de todas las pantallas es la imagen de rayos amarillos y ámbar; `fondo` es su
+// color base. `texto` y `textoSuave` se leen sobre los dos tonos de los rayos (ámbar
+// #FFB000: 9,8 y 5,3). El rojo del personaje se queda
+// en las ilustraciones: en la interfaz el rojo (error) solo marca errores y acciones
+// destructivas.
 export const paletaClara: Paleta = {
-  fondo: "#F5F4FA",
+  fondo: "#FFC914",
   superficie: "#FFFFFF",
-  superficieAlterna: "#EFEEF6",
-  borde: "#E3E1EE",
-  bordeFuerte: "#C9C6DA",
-  texto: "#1B1A2E",
-  textoSuave: "#5B5973",
-  primario: "#4F46E5",
-  sobrePrimario: "#FFFFFF",
-  primarioSuave: "#EAE9FE",
-  sobrePrimarioSuave: "#3730A3",
-  secundario: "#0F766E",
+  superficieAlterna: "#FFF1CC",
+  borde: "#F0E2BF",
+  bordeFuerte: "#CDBB92",
+  tinta: "#1A1423",
+  texto: "#1A1423",
+  textoSuave: "#4A4052",
+  primario: "#1A1423",
+  sobrePrimario: "#FFC914",
+  primarioSuave: "#FFF0C2",
+  sobrePrimarioSuave: "#5C4000",
+  enfasis: "#1D4ED8",
+  secundario: "#2255EE",
   sobreSecundario: "#FFFFFF",
-  acento: "#F5A524",
-  sobreAcento: "#1B1A2E",
-  acentoSuave: "#FFF3DA",
-  sobreAcentoSuave: "#7A4A00",
+  secundarioSuave: "#E6EDFF",
+  sobreSecundarioSuave: "#1A3FB0",
+  acento: "#FFB000",
+  sobreAcento: "#1A1423",
+  acentoSuave: "#FFE9C2",
+  sobreAcentoSuave: "#7A4100",
   exito: "#15803D",
-  error: "#B42318",
+  error: "#C8261B",
   errorSuave: "#FDECEA",
 };
 
 export const paletaOscura: Paleta = {
-  fondo: "#111120",
-  superficie: "#1B1A2E",
-  superficieAlterna: "#24233A",
-  borde: "#2E2C47",
-  bordeFuerte: "#46436A",
-  texto: "#F3F2FA",
-  textoSuave: "#ABA8C3",
-  primario: "#A5A1FF",
-  sobrePrimario: "#16143A",
-  primarioSuave: "#2B2960",
-  sobrePrimarioSuave: "#D6D4FF",
-  secundario: "#5EE0CF",
-  sobreSecundario: "#062B27",
-  acento: "#FFC04D",
-  sobreAcento: "#111120",
-  acentoSuave: "#3A2E14",
-  sobreAcentoSuave: "#FFD98A",
+  fondo: "#17131D",
+  superficie: "#221C2A",
+  superficieAlterna: "#2B2433",
+  borde: "#3A3145",
+  bordeFuerte: "#5A4E68",
+  tinta: "#0B0910",
+  texto: "#FFF8EC",
+  textoSuave: "#BDB3C8",
+  primario: "#FFC914",
+  sobrePrimario: "#1A1423",
+  primarioSuave: "#3A2F12",
+  sobrePrimarioSuave: "#FFDD73",
+  enfasis: "#8FB0FF",
+  secundario: "#7FA2FF",
+  sobreSecundario: "#0D1A45",
+  secundarioSuave: "#1E2747",
+  sobreSecundarioSuave: "#B9CCFF",
+  acento: "#FFB000",
+  sobreAcento: "#17131D",
+  acentoSuave: "#3A2C0E",
+  sobreAcentoSuave: "#FFD27A",
   exito: "#5FD98A",
   error: "#FF8A80",
   errorSuave: "#3B1E25",

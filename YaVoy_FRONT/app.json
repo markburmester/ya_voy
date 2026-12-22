@@ -7,9 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "yavoy",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "package": "com.markburmester.yavoy",
       "permissions": [
@@ -18,10 +15,8 @@
         "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFC914",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -34,16 +29,20 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#FFC914",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 200,
+          "dark": {
+            "backgroundColor": "#17131D",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-dev-client",
       [
         "expo-notifications",
         {
-          "color": "#C23B22"
+          "color": "#FFB000"
         }
       ],
       "expo-sqlite"

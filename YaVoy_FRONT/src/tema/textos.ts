@@ -80,8 +80,8 @@ export const textos = {
     volver: "Volver",
   },
   onboarding: {
-    titulo: "Antes de empezar",
-    intro: "¿Cuánto crees que tardas en cada cosa? Sin trampas: luego la app aprende de lo que midas de verdad.",
+    titulo: "Bienvenida, Ana",
+    intro: "Vamos a ver cuánto tardas en hacer cada cosa. Sé honesta. Pero no te preocupes, que lo podrás cambiar más adelante.",
     minutos: "{n} min",
     listo: "Listo",
     error: "No he podido guardar tus tiempos. Inténtalo otra vez.",

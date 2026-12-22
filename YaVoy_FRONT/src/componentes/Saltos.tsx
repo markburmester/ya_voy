@@ -20,7 +20,7 @@ export function Saltos({
         <View key={salto} style={{ flex: 1 }}>
           <Boton
             compacto
-            variante="secundario"
+            variante="contorno"
             titulo={salto > 0 ? `+${salto}` : `−${Math.abs(salto)}`}
             deshabilitado={bloqueado?.(salto) ?? false}
             onPress={() => alPulsar(salto)}

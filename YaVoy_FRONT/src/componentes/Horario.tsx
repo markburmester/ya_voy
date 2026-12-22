@@ -64,8 +64,8 @@ export function Horario({
                 height: 12,
                 borderRadius: radios.redondo,
                 borderWidth: 2,
-                borderColor: hecha || actual ? paleta.primario : paleta.bordeFuerte,
-                backgroundColor: hecha || actual ? paleta.primario : "transparent",
+                borderColor: hecha || actual ? paleta.texto : paleta.bordeFuerte,
+                backgroundColor: actual ? paleta.acento : hecha ? paleta.texto : "transparent",
               }}
             />
             <View style={{ flex: 1, gap: 2 }}>
@@ -102,7 +102,7 @@ export function Horario({
         }}
       >
         <Texto style={{ fontWeight: "700" }}>{textoSalida}</Texto>
-        <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+        <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
           {horaSalida}
         </Texto>
       </View>

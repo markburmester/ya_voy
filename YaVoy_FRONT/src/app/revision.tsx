@@ -161,7 +161,7 @@ export default function Revision() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <Texto variante="subtitulo">{tarea.nombre}</Texto>
                     {editando ? (
-                      <Texto variante="pequeno" color={cambiada ? "primario" : "textoSuave"} style={{ fontWeight: "600" }}>
+                      <Texto variante="pequeno" color={cambiada ? "enfasis" : "textoSuave"} style={{ fontWeight: "600" }}>
                         {cambiada
                           ? interpolar(textos.revision.previstoAhora, {
                               previsto: tarea.duracionMin,
@@ -172,7 +172,7 @@ export default function Revision() {
                     ) : null}
                   </View>
                   {editando ? null : (
-                    <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                    <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
                       {interpolar(textos.revision.minutos, { min: tarea.duracionMin })}
                     </Texto>
                   )}
@@ -243,7 +243,7 @@ export default function Revision() {
             <View style={{ gap: espaciado.s }}>
               <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
                 <Texto color="textoSuave">{textos.revision.cuantoTarde}</Texto>
-                <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
                   {interpolar(textos.revision.minutos, { min: puntualidad.minutos })}
                 </Texto>
               </View>
