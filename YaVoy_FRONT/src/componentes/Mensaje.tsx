@@ -11,7 +11,7 @@ const TONOS: Record<
 > = {
   error: { fondo: "superficie", texto: "rojoMarca", borde: "rojoMarca" },
   atencion: { fondo: "superficie", texto: "naranja", borde: "naranja" },
-  info: { fondo: "secundarioSuave", texto: "sobreSecundarioSuave" },
+  info: { fondo: "superficie", texto: "texto", borde: "superficie" },
 };
 
 export function Mensaje({

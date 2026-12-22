@@ -39,7 +39,7 @@ export const textos = {
     restar: "Restar un minuto",
     sumar: "Sumar un minuto",
     anadir: "Añadir destino",
-    vacio: "Aún no tienes destinos. ¡Añade el primero y deja de improvisar rutas!",
+    vacio: "Aún no tienes destinos",
     resumen: "{trayecto} min + {colchon} de colchón",
     borrar: "Borrar",
     confirmarBorrar: "¿Borrar {nombre}?",
