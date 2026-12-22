@@ -4,6 +4,9 @@ import { View } from "react-native";
 
 import { decidirInicio } from "@/calculo/inicio";
 import { Boton } from "@/componentes/Boton";
+import { Contenido } from "@/componentes/Contenido";
+import { Logo } from "@/componentes/Logo";
+import { Mensaje } from "@/componentes/Mensaje";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { abrirBase } from "@/datos/abrirBase";
@@ -63,52 +66,55 @@ export default function Inicio() {
     }, [cargar]),
   );
 
-  const contenedor = { padding: espaciado.l, gap: espaciado.l };
-
   if (carga.estado === "cargando") {
-    return (
-      <Pantalla>
-        <View style={contenedor}>
-          <Texto color="textoSuave">…</Texto>
-        </View>
-      </Pantalla>
-    );
+    return <Pantalla />;
   }
 
   if (carga.estado === "error") {
     return (
       <Pantalla>
-        <View style={contenedor}>
-          <Texto color="error">{t.errorCargar}</Texto>
+        <Contenido centrado>
+          <Mensaje texto={t.errorCargar} />
           <Boton titulo={t.reintentar} onPress={() => void cargar(() => true)} />
-        </View>
+        </Contenido>
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla style={{ alignItems: "center", justifyContent: "center", padding: espaciado.l }}>
-      <Texto variante="titulo">{textos.app.nombre}</Texto>
-      <View style={{ marginTop: espaciado.m }}>
-        <Texto variante="titulo">{t.titulo}</Texto>
-      </View>
-      <View style={{ marginTop: espaciado.l }}>
-        <Boton titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
-      </View>
-      <View style={{ marginTop: espaciado.m }}>
-        <Boton
-          variante="secundario"
-          titulo={textos.perfil.abrir}
-          onPress={() => router.push("/perfil")}
-        />
-      </View>
-      <View style={{ marginTop: espaciado.m }}>
-        <Boton
-          variante="secundario"
-          titulo={textos.ajustes.abrir}
-          onPress={() => router.push("/ajustes")}
-        />
-      </View>
+    <Pantalla>
+      <Contenido centrado>
+        <View style={{ alignItems: "center", gap: espaciado.l }}>
+          <Logo />
+          <View style={{ alignItems: "center", gap: espaciado.s }}>
+            <Texto variante="etiqueta" color="primario">
+              {textos.app.nombre}
+            </Texto>
+            <Texto variante="titulo" accessibilityRole="header" style={{ textAlign: "center", fontSize: 32, lineHeight: 38 }}>
+              {t.titulo}
+            </Texto>
+          </View>
+        </View>
+        <View style={{ gap: espaciado.s, marginTop: espaciado.m }}>
+          <Boton titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
+          <View style={{ flexDirection: "row", gap: espaciado.s }}>
+            <View style={{ flex: 1 }}>
+              <Boton
+                variante="contorno"
+                titulo={textos.perfil.abrir}
+                onPress={() => router.push("/perfil")}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Boton
+                variante="contorno"
+                titulo={textos.ajustes.abrir}
+                onPress={() => router.push("/ajustes")}
+              />
+            </View>
+          </View>
+        </View>
+      </Contenido>
     </Pantalla>
   );
 }

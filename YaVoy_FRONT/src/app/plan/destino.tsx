@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import {
@@ -12,6 +12,12 @@ import {
 } from '@/calculo/ajustes';
 import { buscarDestinoEnCasa, DESTINO_EN_CASA } from '@/calculo/pasoDestino';
 import { Boton } from '@/componentes/Boton';
+import { CampoTexto } from '@/componentes/CampoTexto';
+import { Contenido } from '@/componentes/Contenido';
+import { Encabezado } from '@/componentes/Encabezado';
+import { Mensaje } from '@/componentes/Mensaje';
+import { Opcion } from '@/componentes/Opcion';
+import { Tarjeta } from '@/componentes/Tarjeta';
 import { CampoMinutos, textoErrorMinutos } from '@/componentes/CampoMinutos';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Texto } from '@/componentes/Texto';
@@ -32,7 +38,7 @@ type ErroresDestino = {
 const COLCHON_INICIAL = String(COLCHON_POR_DEFECTO_MIN);
 
 export default function PasoDestino() {
-  const { espaciado, paleta, radios, tipografia } = useTema();
+  const { espaciado, paleta } = useTema();
   const router = useRouter();
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
@@ -145,70 +151,41 @@ export default function PasoDestino() {
 
   const sinDestinos = destinos.length === 0;
 
-  const botonSinTrayecto = (
-    <Boton
-      variante="secundario"
-      titulo={t.destinoSinTrayecto}
-      deshabilitado={ocupado}
-      onPress={sinTrayecto}
-    />
-  );
-
   return (
     <Pantalla>
-      <ScrollView
-        contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={{ alignItems: 'flex-start' }}>
-          <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-        </View>
-        <Texto variante="titulo">{t.destinoTitulo}</Texto>
+      <Contenido>
+        <Encabezado
+          alVolver={volver}
+          paso={{ actual: 2, total: 4 }}
+          antetitulo={t.destinoTitulo}
+          titulo={t.destinoPregunta}
+        />
 
-        {estado === 'errorCarga' ? (
-          <Texto variante="subtitulo">{t.destinoErrorCargar}</Texto>
-        ) : null}
+        {estado === 'errorCarga' ? <Mensaje texto={t.destinoErrorCargar} /> : null}
 
         {estado === 'listo' && vista === 'lista' ? (
           <>
-            <Texto variante="subtitulo">{t.destinoPregunta}</Texto>
             <View style={{ gap: espaciado.s }}>
-              {destinos.map((destino) => {
-                const marcado = destino.id === elegido;
-                return (
-                  <Pressable
-                    key={destino.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: marcado }}
-                    disabled={ocupado}
-                    onPress={() => setElegido(destino.id)}
-                    style={{
-                      minHeight: 48,
-                      borderWidth: marcado ? 2 : 1,
-                      borderColor: marcado ? paleta.primario : paleta.borde,
-                      borderRadius: radios.s,
-                      padding: espaciado.m,
-                      gap: espaciado.xs,
-                      backgroundColor: paleta.superficie,
-                    }}
-                  >
-                    <Texto variante="subtitulo">{destino.nombre}</Texto>
-                    <Texto variante="pequeno" color="textoSuave">
-                      {interpolar(t.destinoResumen, {
-                        trayecto: destino.trayectoMin,
-                        colchon: destino.colchonMin,
-                      })}
-                    </Texto>
-                  </Pressable>
-                );
-              })}
+              {destinos.map((destino) => (
+                <Opcion
+                  key={destino.id}
+                  titulo={destino.nombre}
+                  detalle={interpolar(t.destinoResumen, {
+                    trayecto: destino.trayectoMin,
+                    colchon: destino.colchonMin,
+                  })}
+                  marcada={destino.id === elegido}
+                  deshabilitada={ocupado}
+                  onPress={() => setElegido(destino.id)}
+                />
+              ))}
+              <Boton
+                titulo={`+ ${t.destinoAnadir}`}
+                variante="texto"
+                onPress={abrirFormulario}
+                deshabilitado={ocupado}
+              />
             </View>
-            <Boton
-              titulo={t.destinoAnadir}
-              variante="secundario"
-              onPress={abrirFormulario}
-              deshabilitado={ocupado}
-            />
             <Boton
               titulo={textos.general.siguiente}
               deshabilitado={elegido === null || ocupado}
@@ -223,100 +200,105 @@ export default function PasoDestino() {
         ) : null}
 
         {estado === 'listo' && vista === 'formulario' ? (
-          <>
-            {sinDestinos ? <Texto variante="subtitulo">{t.destinoVacio}</Texto> : null}
-            <Texto variante="subtitulo">{textos.ajustes.destinoNuevo}</Texto>
+          <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
             <View style={{ gap: espaciado.xs }}>
-              <Texto variante="subtitulo">{textos.ajustes.destinoNombre}</Texto>
-              <TextInput
-                accessibilityLabel={textos.ajustes.destinoNombre}
-                value={nombre}
-                onChangeText={(texto) => {
-                  setNombre(texto);
-                  setErrores((e) => ({ ...e, nombre: undefined }));
+              <Texto variante="subtitulo">{textos.ajustes.destinoNuevo}</Texto>
+              {sinDestinos ? <Texto color="textoSuave">{t.destinoVacio}</Texto> : null}
+            </View>
+            <CampoTexto
+              etiqueta={textos.ajustes.destinoNombre}
+              valor={nombre}
+              onCambio={(texto) => {
+                setNombre(texto);
+                setErrores((e) => ({ ...e, nombre: undefined }));
+                setAviso(null);
+              }}
+              error={errores.nombre ? textos.ajustes.errorNombreVacio : undefined}
+            />
+
+            <View style={{ gap: espaciado.xs }}>
+              <CampoMinutos
+                etiqueta={textos.ajustes.destinoTrayecto}
+                valor={trayecto}
+                onCambio={(texto) => {
+                  setTrayecto(texto);
+                  setErrores((e) => ({ ...e, trayectoMin: undefined }));
                   setAviso(null);
                 }}
-                placeholderTextColor={paleta.textoSuave}
-                style={{
-                  minHeight: 48,
-                  borderWidth: 1,
-                  borderColor: paleta.borde,
-                  borderRadius: radios.s,
-                  paddingHorizontal: espaciado.m,
-                  backgroundColor: paleta.superficie,
-                  color: paleta.texto,
-                  fontSize: tipografia.cuerpo.fontSize,
-                }}
+                rango={RANGOS.trayectoMin}
+                error={
+                  errores.trayectoMin
+                    ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
+                    : undefined
+                }
               />
-              {errores.nombre ? (
-                <Texto variante="pequeno" color="error">
-                  {textos.ajustes.errorNombreVacio}
-                </Texto>
-              ) : null}
+              <Texto variante="pequeno" color="textoSuave">
+                {textos.ajustes.destinoTrayectoAyuda}
+              </Texto>
             </View>
 
-            <CampoMinutos
-              etiqueta={textos.ajustes.destinoTrayecto}
-              valor={trayecto}
-              onCambio={(texto) => {
-                setTrayecto(texto);
-                setErrores((e) => ({ ...e, trayectoMin: undefined }));
-                setAviso(null);
-              }}
-              rango={RANGOS.trayectoMin}
-              error={
-                errores.trayectoMin
-                  ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
-                  : undefined
-              }
-            />
-            <Texto variante="pequeno" color="textoSuave">
-              {textos.ajustes.destinoTrayectoAyuda}
-            </Texto>
-
-            <CampoMinutos
-              etiqueta={textos.ajustes.destinoColchon}
-              valor={colchon}
-              onCambio={(texto) => {
-                setColchon(texto);
-                setErrores((e) => ({ ...e, colchonMin: undefined }));
-                setAviso(null);
-              }}
-              rango={RANGOS.colchonMin}
-              error={
-                errores.colchonMin
-                  ? textoErrorMinutos(errores.colchonMin, RANGOS.colchonMin)
-                  : undefined
-              }
-            />
-            <Texto variante="pequeno" color="textoSuave">
-              {textos.ajustes.destinoColchonAyuda}
-            </Texto>
-
-            <Boton
-              titulo={t.destinoGuardarYElegir}
-              deshabilitado={ocupado}
-              onPress={guardarYElegir}
-            />
-            {sinDestinos ? null : (
-              <Boton
-                titulo={textos.general.cancelar}
-                variante="secundario"
-                deshabilitado={ocupado}
-                onPress={cancelarFormulario}
+            <View style={{ gap: espaciado.xs }}>
+              <CampoMinutos
+                etiqueta={textos.ajustes.destinoColchon}
+                valor={colchon}
+                onCambio={(texto) => {
+                  setColchon(texto);
+                  setErrores((e) => ({ ...e, colchonMin: undefined }));
+                  setAviso(null);
+                }}
+                rango={RANGOS.colchonMin}
+                error={
+                  errores.colchonMin
+                    ? textoErrorMinutos(errores.colchonMin, RANGOS.colchonMin)
+                    : undefined
+                }
               />
-            )}
-          </>
+              <Texto variante="pequeno" color="textoSuave">
+                {textos.ajustes.destinoColchonAyuda}
+              </Texto>
+            </View>
+
+            <View style={{ gap: espaciado.s }}>
+              <Boton
+                titulo={t.destinoGuardarYElegir}
+                deshabilitado={ocupado}
+                onPress={guardarYElegir}
+              />
+              {sinDestinos ? null : (
+                <Boton
+                  titulo={textos.general.cancelar}
+                  variante="contorno"
+                  deshabilitado={ocupado}
+                  onPress={cancelarFormulario}
+                />
+              )}
+            </View>
+          </Tarjeta>
         ) : null}
 
-        {estado === 'listo' ? botonSinTrayecto : null}
+        {aviso ? <Mensaje texto={aviso} /> : null}
+
         {estado === 'listo' ? (
-          <Texto variante="pequeno" color="textoSuave">
-            {t.destinoSinTrayectoAyuda}
-          </Texto>
+          <View style={{ gap: espaciado.s, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaciado.s, alignSelf: 'stretch' }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: paleta.borde }} />
+              <Texto variante="etiqueta">{t.destinoO}</Texto>
+              <View style={{ flex: 1, height: 1, backgroundColor: paleta.borde }} />
+            </View>
+            <View style={{ alignSelf: 'stretch' }}>
+              <Boton
+                variante="contorno"
+                titulo={t.destinoSinTrayecto}
+                deshabilitado={ocupado}
+                onPress={sinTrayecto}
+              />
+            </View>
+            <Texto variante="pequeno" color="textoSuave" style={{ textAlign: 'center' }}>
+              {t.destinoSinTrayectoAyuda}
+            </Texto>
+          </View>
         ) : null}
-        {aviso ? <Texto color="error">{aviso}</Texto> : null}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }

@@ -17,7 +17,7 @@ export function SelectorHora({
   hora: HoraDelDia;
   onCambio: (hora: HoraDelDia) => void;
 }): JSX.Element {
-  const { paleta, espaciado, radios } = useTema();
+  const { paleta, espaciado, radios, sombras, tipografia } = useTema();
   const t = textos.asistente;
 
   function boton(columna: 'horas' | 'minutos', sentido: 1 | -1, nombre: string) {
@@ -27,37 +27,50 @@ export function SelectorHora({
         accessibilityLabel={nombre}
         onPress={() => onCambio(ajustarHoraDelDia(hora, columna, sentido))}
         style={({ pressed }) => ({
-          width: 64,
-          height: 48,
+          width: 72,
+          height: 44,
           borderRadius: radios.m,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: paleta.secundario,
-          opacity: pressed ? 0.85 : 1,
+          backgroundColor: paleta.primarioSuave,
+          opacity: pressed ? 0.75 : 1,
         })}
       >
-        <Texto color="sobreSecundario" variante="subtitulo">
+        <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ fontSize: 22 }}>
           {sentido === 1 ? t.horaMas : t.horaMenos}
         </Texto>
       </Pressable>
     );
   }
 
+  const cifras = { ...tipografia.display, fontSize: 56, lineHeight: 64 };
+
   return (
     <View
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espaciado.m }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: espaciado.m,
+        backgroundColor: paleta.superficie,
+        borderRadius: radios.l,
+        borderWidth: 1,
+        borderColor: paleta.borde,
+        paddingVertical: espaciado.l,
+        boxShadow: sombras.tarjeta,
+      }}
     >
       <View style={{ alignItems: 'center', gap: espaciado.s }}>
         {boton('horas', 1, t.horaMasHoras)}
-        <Texto variante="titulo" accessibilityLabel={t.horaHoras}>
+        <Texto style={cifras} accessibilityLabel={t.horaHoras}>
           {dosCifras(hora.horas)}
         </Texto>
         {boton('horas', -1, t.horaMenosHoras)}
       </View>
-      <Texto variante="titulo">:</Texto>
+      <Texto style={[cifras, { color: paleta.textoSuave }]}>:</Texto>
       <View style={{ alignItems: 'center', gap: espaciado.s }}>
         {boton('minutos', 1, t.horaMasMinutos)}
-        <Texto variante="titulo" accessibilityLabel={t.horaMinutos}>
+        <Texto style={cifras} accessibilityLabel={t.horaMinutos}>
           {dosCifras(hora.minutos)}
         </Texto>
         {boton('minutos', -1, t.horaMenosMinutos)}

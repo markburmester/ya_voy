@@ -1,9 +1,13 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
+import { Alert, Platform, Pressable, View } from "react-native";
 
 import { type ErrorMinutos, RANGOS, validarAjustes } from "@/calculo/ajustes";
 import { Boton } from "@/componentes/Boton";
+import { Contenido } from "@/componentes/Contenido";
+import { Encabezado } from "@/componentes/Encabezado";
+import { Mensaje } from "@/componentes/Mensaje";
+import { Tarjeta } from "@/componentes/Tarjeta";
 import { CampoMinutos, textoErrorMinutos } from "@/componentes/CampoMinutos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
@@ -33,7 +37,7 @@ function confirmar(mensaje: string): Promise<boolean> {
 }
 
 export default function Ajustes() {
-  const { espaciado, paleta, radios } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const [margen, setMargen] = useState("");
   const [preaviso, setPreaviso] = useState("");
@@ -142,75 +146,60 @@ export default function Ajustes() {
     }
   }
 
-  const tarjeta = {
-    backgroundColor: paleta.superficie,
-    borderRadius: radios.m,
-    padding: espaciado.m,
-    gap: espaciado.m,
-  } as const;
-
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}>
-        <View style={{ alignItems: "flex-start" }}>
-          <Boton
-            variante="secundario"
-            titulo={textos.general.atras}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          />
-        </View>
-        <Texto variante="titulo">{textos.ajustes.titulo}</Texto>
+      <Contenido>
+        <Encabezado
+          alVolver={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          titulo={textos.ajustes.titulo}
+        />
 
-        <View style={tarjeta}>
-          <CampoMinutos
-            etiqueta={textos.ajustes.margen}
-            valor={margen}
-            onCambio={cambiarMargen}
-            rango={RANGOS.margenMin}
-            error={errores.margenMin ? textoErrorMinutos(errores.margenMin, RANGOS.margenMin) : undefined}
-          />
-          <Texto variante="pequeno" color="textoSuave">
-            {textos.ajustes.margenAyuda}
-          </Texto>
-          <CampoMinutos
-            etiqueta={textos.ajustes.preaviso}
-            valor={preaviso}
-            onCambio={cambiarPreaviso}
-            rango={RANGOS.preavisoMin}
-            error={
-              errores.preavisoMin ? textoErrorMinutos(errores.preavisoMin, RANGOS.preavisoMin) : undefined
-            }
-          />
-          <Texto variante="pequeno" color="textoSuave">
-            {textos.ajustes.preavisoAyuda}
-          </Texto>
-          {avisoAjustes ? <Texto color="textoSuave">{avisoAjustes}</Texto> : null}
+        <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+          <View style={{ gap: espaciado.xs }}>
+            <CampoMinutos
+              etiqueta={textos.ajustes.margen}
+              valor={margen}
+              onCambio={cambiarMargen}
+              rango={RANGOS.margenMin}
+              error={errores.margenMin ? textoErrorMinutos(errores.margenMin, RANGOS.margenMin) : undefined}
+            />
+            <Texto variante="pequeno" color="textoSuave">
+              {textos.ajustes.margenAyuda}
+            </Texto>
+          </View>
+          <View style={{ gap: espaciado.xs }}>
+            <CampoMinutos
+              etiqueta={textos.ajustes.preaviso}
+              valor={preaviso}
+              onCambio={cambiarPreaviso}
+              rango={RANGOS.preavisoMin}
+              error={
+                errores.preavisoMin ? textoErrorMinutos(errores.preavisoMin, RANGOS.preavisoMin) : undefined
+              }
+            />
+            <Texto variante="pequeno" color="textoSuave">
+              {textos.ajustes.preavisoAyuda}
+            </Texto>
+          </View>
+          {avisoAjustes ? (
+            <Mensaje tono={avisoAjustes === textos.ajustes.guardado ? "info" : "error"} texto={avisoAjustes} />
+          ) : null}
           <Boton titulo={textos.general.guardar} onPress={guardarAjustes} />
-        </View>
+        </Tarjeta>
 
-        <View style={{ gap: espaciado.m }}>
-          <Texto variante="subtitulo">{textos.ajustes.destinos}</Texto>
+        <View style={{ gap: espaciado.s }}>
+          <Texto variante="etiqueta">{textos.ajustes.destinos}</Texto>
           {destinos && destinos.length === 0 ? (
-            <Texto color="textoSuave">{textos.ajustes.vacio}</Texto>
+            <Mensaje tono="info" texto={textos.ajustes.vacio} />
           ) : null}
           {(destinos ?? []).map((destino) => (
-            <View
-              key={destino.id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: espaciado.s,
-                backgroundColor: paleta.superficie,
-                borderRadius: radios.m,
-                padding: espaciado.m,
-              }}
-            >
+            <Tarjeta key={destino.id} style={{ flexDirection: "row", alignItems: "center", gap: espaciado.s }}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() =>
                   router.push({ pathname: "/ajustes/destino", params: { id: String(destino.id) } })
                 }
-                style={{ flex: 1, gap: espaciado.xs }}
+                style={({ pressed }) => ({ flex: 1, gap: 2, opacity: pressed ? 0.6 : 1 })}
               >
                 <Texto variante="subtitulo">{destino.nombre}</Texto>
                 <Texto variante="pequeno" color="textoSuave">
@@ -221,19 +210,21 @@ export default function Ajustes() {
                 </Texto>
               </Pressable>
               <Boton
-                variante="secundario"
+                compacto
+                variante="peligro"
                 titulo={textos.ajustes.borrar}
                 onPress={() => borrarDestino(destino)}
               />
-            </View>
+            </Tarjeta>
           ))}
-          {avisoDestinos ? <Texto color="error">{avisoDestinos}</Texto> : null}
+          {avisoDestinos ? <Mensaje texto={avisoDestinos} /> : null}
           <Boton
-            titulo={textos.ajustes.anadir}
+            variante="texto"
+            titulo={`+ ${textos.ajustes.anadir}`}
             onPress={() => router.push("/ajustes/destino")}
           />
         </View>
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }

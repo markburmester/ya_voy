@@ -8,12 +8,13 @@ import { useTema } from "@/tema/useTema";
 export function Texto(
   props: TextProps & { variante?: VarianteTexto; color?: keyof Paleta },
 ): JSX.Element {
-  const { variante = "cuerpo", color = "texto", style, ...resto } = props;
+  const { variante = "cuerpo", color, style, ...resto } = props;
   const { paleta, tipografia } = useTema();
+  const colorPorDefecto: keyof Paleta = variante === "etiqueta" ? "textoSuave" : "texto";
   return (
     <Text
       {...resto}
-      style={[tipografia[variante], { color: paleta[color] }, style]}
+      style={[tipografia[variante], { color: paleta[color ?? colorPorDefecto] }, style]}
     />
   );
 }

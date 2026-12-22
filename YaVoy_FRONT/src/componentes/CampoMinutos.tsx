@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
 import { ajustarMinutos, type ErrorMinutos, type Rango } from "@/calculo/ajustes";
@@ -34,62 +34,82 @@ export function CampoMinutos({
   error?: string;
 }): JSX.Element {
   const { paleta, espaciado, radios, tipografia } = useTema();
+  const [enfocado, setEnfocado] = useState(false);
 
   const pasos = [
     { delta: -1 as const, simbolo: textos.ajustes.menos, nombre: textos.ajustes.restar },
     { delta: 1 as const, simbolo: textos.ajustes.mas, nombre: textos.ajustes.sumar },
   ];
 
-  return (
-    <View style={{ gap: espaciado.xs }}>
-      <Texto variante="subtitulo">{etiqueta}</Texto>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: espaciado.s }}>
-        {pasos.map(({ delta, simbolo, nombre }) => {
-          const siguiente = ajustarMinutos(valor, delta, rango);
-          const bloqueado = siguiente === valor;
-          return (
-            <Pressable
-              key={delta}
-              accessibilityRole="button"
-              accessibilityLabel={nombre}
-              accessibilityState={{ disabled: bloqueado }}
-              disabled={bloqueado}
-              onPress={() => onCambio(siguiente)}
-              style={({ pressed }) => ({
-                width: 48,
-                height: 48,
-                borderRadius: radios.m,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: paleta.secundario,
-                opacity: bloqueado ? 0.5 : pressed ? 0.85 : 1,
-              })}
-            >
-              <Texto color="sobreSecundario" variante="subtitulo">
-                {simbolo}
-              </Texto>
-            </Pressable>
-          );
+  function botonPaso({ delta, simbolo, nombre }: (typeof pasos)[number]) {
+    const siguiente = ajustarMinutos(valor, delta, rango);
+    const bloqueado = siguiente === valor;
+    return (
+      <Pressable
+        key={delta}
+        accessibilityRole="button"
+        accessibilityLabel={nombre}
+        accessibilityState={{ disabled: bloqueado }}
+        disabled={bloqueado}
+        onPress={() => onCambio(siguiente)}
+        style={({ pressed }) => ({
+          width: 52,
+          height: 52,
+          borderRadius: radios.m,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: paleta.primarioSuave,
+          opacity: bloqueado ? 0.4 : pressed ? 0.75 : 1,
         })}
-        <TextInput
-          accessibilityLabel={etiqueta}
-          value={valor}
-          onChangeText={onCambio}
-          keyboardType="number-pad"
-          placeholderTextColor={paleta.textoSuave}
+      >
+        <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ fontSize: 22 }}>
+          {simbolo}
+        </Texto>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={{ gap: espaciado.s }}>
+      <Texto style={{ fontWeight: "600" }}>{etiqueta}</Texto>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: espaciado.s }}>
+        {botonPaso(pasos[0])}
+        <View
           style={{
             flex: 1,
-            minHeight: 48,
-            borderWidth: 1,
-            borderColor: paleta.borde,
-            borderRadius: radios.s,
-            paddingHorizontal: espaciado.m,
+            flexDirection: "row",
+            alignItems: "center",
+            minHeight: 52,
+            borderWidth: enfocado || error ? 2 : 1,
+            borderColor: error ? paleta.error : enfocado ? paleta.primario : paleta.bordeFuerte,
+            borderRadius: radios.m,
             backgroundColor: paleta.superficie,
-            color: paleta.texto,
-            fontSize: tipografia.subtitulo.fontSize,
-            textAlign: "center",
+            paddingHorizontal: espaciado.m,
           }}
-        />
+        >
+          <TextInput
+            accessibilityLabel={etiqueta}
+            value={valor}
+            onChangeText={onCambio}
+            keyboardType="number-pad"
+            placeholderTextColor={paleta.textoSuave}
+            onFocus={() => setEnfocado(true)}
+            onBlur={() => setEnfocado(false)}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              color: paleta.texto,
+              fontSize: tipografia.subtitulo.fontSize,
+              fontWeight: "700",
+              textAlign: "center",
+              outlineWidth: 0,
+            }}
+          />
+          <Texto color="textoSuave" variante="pequeno">
+            {textos.ajustes.unidadMinutos}
+          </Texto>
+        </View>
+        {botonPaso(pasos[1])}
       </View>
       {error ? (
         <Texto variante="pequeno" color="error">

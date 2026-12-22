@@ -8,7 +8,7 @@ export function Pantalla({
   children,
   style,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }): JSX.Element {
   const { paleta } = useTema();

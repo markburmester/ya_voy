@@ -102,7 +102,7 @@ describe("catálogo textos", () => {
   it("app.nombre es 'Ya Voy' y existen las claves de general y humor", () => {
     expect(textos.app.nombre).toBe("Ya Voy");
     expect(Object.keys(textos.general).sort()).toEqual(
-      ["aceptar", "atras", "borrar", "cancelar", "guardar", "siguiente"],
+      ["aceptar", "atras", "borrar", "cancelar", "guardar", "paso", "siguiente"],
     );
     expect(Object.keys(textos.humor).sort()).toEqual(["empezarYa", "llegasTarde"]);
   });

@@ -10,6 +10,15 @@ const PARES: [keyof Paleta, keyof Paleta][] = [
   ["sobrePrimario", "primario"],
   ["sobreSecundario", "secundario"],
   ["sobreAcento", "acento"],
+  ["textoSuave", "superficie"],
+  ["textoSuave", "superficieAlterna"],
+  ["sobrePrimarioSuave", "primarioSuave"],
+  ["sobreAcentoSuave", "acentoSuave"],
+  ["primario", "superficie"],
+  ["primario", "fondo"],
+  ["error", "superficie"],
+  ["error", "errorSuave"],
+  ["exito", "superficie"],
 ];
 
 describe("elegirPaleta", () => {
@@ -42,6 +51,26 @@ describe("paletas", () => {
     (_nombre, paleta) => {
       for (const [texto, fondo] of PARES) {
         expect(contraste(paleta[texto], paleta[fondo])).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+});
+
+describe("acento sin rojo", () => {
+  it.each([["clara", paletaClara], ["oscura", paletaOscura]])(
+    "en la paleta %s, primario, secundario y acento no son rojizos",
+    (_nombre, paleta) => {
+      for (const clave of ["primario", "secundario", "acento"] as const) {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(paleta[clave].slice(i, i + 2), 16));
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        let tono = 0;
+        if (max !== min) {
+          if (max === r) tono = (60 * ((g - b) / (max - min)) + 360) % 360;
+          else if (max === g) tono = 60 * ((b - r) / (max - min)) + 120;
+          else tono = 60 * ((r - g) / (max - min)) + 240;
+        }
+        expect(tono >= 30 && tono <= 330).toBe(true);
       }
     },
   );

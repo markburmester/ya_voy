@@ -1,11 +1,16 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { View } from "react-native";
 
 import { NUM_MEDICIONES } from "@/calculo/estimacion";
 import { MINUTOS_MAX, MINUTOS_MIN } from "@/calculo/minutosOnboarding";
 import { armarFilasPerfil, type FilaPerfil, validarEdicion } from "@/calculo/perfil";
 import { Boton } from "@/componentes/Boton";
+import { CampoTexto } from "@/componentes/CampoTexto";
+import { Contenido } from "@/componentes/Contenido";
+import { Encabezado } from "@/componentes/Encabezado";
+import { Mensaje } from "@/componentes/Mensaje";
+import { Tarjeta } from "@/componentes/Tarjeta";
 import { CampoMinutos } from "@/componentes/CampoMinutos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
@@ -29,7 +34,7 @@ async function cargarFilas(): Promise<FilaPerfil[]> {
 }
 
 export default function Perfil() {
-  const { espaciado, paleta, radios, tipografia } = useTema();
+  const { espaciado, paleta, radios } = useTema();
   const router = useRouter();
   const [filas, setFilas] = useState<FilaPerfil[] | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -135,150 +140,134 @@ export default function Perfil() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}>
-        <View style={{ alignItems: "flex-start" }}>
-          <Boton variante="secundario" titulo={textos.perfil.volver} onPress={volver} />
-        </View>
-        <Texto variante="titulo">{textos.perfil.titulo}</Texto>
+      <Contenido>
+        <Encabezado alVolver={volver} textoVolver={textos.perfil.volver} titulo={textos.perfil.titulo} />
 
-        {filas && filas.length === 0 ? <Texto color="textoSuave">{textos.perfil.vacio}</Texto> : null}
+        {filas && filas.length === 0 ? <Mensaje tono="info" texto={textos.perfil.vacio} /> : null}
 
-        {(filas ?? []).map((fila) => {
-          const editando = editandoId === fila.id;
-          return (
-            <View
-              key={fila.id}
-              style={{
-                backgroundColor: paleta.superficie,
-                borderRadius: radios.m,
-                padding: espaciado.m,
-                gap: espaciado.s,
-              }}
-            >
-              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: espaciado.s }}>
-                <View style={{ flex: 1, gap: espaciado.xs }}>
-                  <Texto variante="subtitulo">{fila.nombre}</Texto>
-                  {fila.predefinida ? (
-                    <Texto variante="pequeno" color="textoSuave">
-                      {textos.perfil.predefinida}
-                    </Texto>
-                  ) : null}
-                </View>
-                <View style={{ alignItems: "flex-end", gap: espaciado.xs }}>
-                  <Texto variante="subtitulo">
-                    {interpolar(textos.perfil.minutos, { n: fila.pesimistaMin })}
-                  </Texto>
-                  {fila.diferencia ? (
-                    <Texto variante="pequeno" color="textoSuave">
-                      {textoDiferencia(fila.diferencia)}
-                    </Texto>
-                  ) : null}
-                </View>
-              </View>
-
-              {editando ? (
-                <View style={{ gap: espaciado.m }}>
-                  <View style={{ gap: espaciado.xs }}>
-                    <Texto variante="subtitulo">{textos.perfil.nombre}</Texto>
-                    <TextInput
-                      accessibilityLabel={textos.perfil.nombre}
-                      value={nombreEdit}
-                      onChangeText={(texto) => {
-                        setNombreEdit(texto);
-                        setErrorEdit(null);
-                      }}
-                      placeholderTextColor={paleta.textoSuave}
-                      style={{
-                        minHeight: 48,
-                        borderWidth: 1,
-                        borderColor: paleta.borde,
-                        borderRadius: radios.s,
-                        paddingHorizontal: espaciado.m,
-                        backgroundColor: paleta.fondo,
-                        color: paleta.texto,
-                        fontSize: tipografia.cuerpo.fontSize,
-                      }}
-                    />
-                    {errorEdit === "nombreVacio" ? (
-                      <Texto variante="pequeno" color="error">
-                        {textos.perfil.errorNombre}
+        <View style={{ gap: espaciado.s }}>
+          {(filas ?? []).map((fila) => {
+            const editando = editandoId === fila.id;
+            return (
+              <Tarjeta key={fila.id} tono={editando ? "marcada" : "normal"} style={{ gap: espaciado.m }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espaciado.s }}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Texto variante="subtitulo">{fila.nombre}</Texto>
+                    {fila.diferencia ? (
+                      <Texto variante="pequeno" color="textoSuave">
+                        {textoDiferencia(fila.diferencia)}
+                      </Texto>
+                    ) : fila.predefinida ? (
+                      <Texto variante="pequeno" color="textoSuave">
+                        {textos.perfil.predefinida}
                       </Texto>
                     ) : null}
                   </View>
-
-                  <CampoMinutos
-                    etiqueta={textos.perfil.estimacion}
-                    valor={minutosEdit}
-                    onCambio={(texto) => {
-                      setMinutosEdit(texto);
-                      setErrorEdit(null);
-                    }}
-                    rango={{ minimo: MINUTOS_MIN, maximo: MINUTOS_MAX }}
-                    error={
-                      errorEdit === "minutosInvalidos"
-                        ? interpolar(textos.perfil.errorMinutos, {
-                            minimo: MINUTOS_MIN,
-                            maximo: MINUTOS_MAX,
-                          })
-                        : undefined
-                    }
-                  />
-
-                  {confirmandoBorrar ? (
-                    <View style={{ gap: espaciado.s }}>
-                      <Texto>{interpolar(textos.perfil.confirmarBorrar, { nombre: fila.nombre })}</Texto>
-                      <Texto variante="pequeno" color="textoSuave">
-                        {textos.perfil.avisoBorrar}
-                      </Texto>
-                      <Boton
-                        titulo={textos.general.borrar}
-                        deshabilitado={guardando}
-                        onPress={() => borrar(fila)}
-                      />
-                      <Boton
-                        variante="secundario"
-                        titulo={textos.general.cancelar}
-                        onPress={() => setConfirmandoBorrar(false)}
-                      />
-                    </View>
-                  ) : (
-                    <View style={{ gap: espaciado.s }}>
-                      <Boton
-                        titulo={textos.general.guardar}
-                        deshabilitado={guardando}
-                        onPress={() => guardar(fila)}
-                      />
-                      <Boton
-                        variante="secundario"
-                        titulo={textos.general.cancelar}
-                        onPress={cerrarEdicion}
-                      />
-                      {fila.predefinida ? null : (
-                        <Boton
-                          variante="secundario"
-                          titulo={textos.general.borrar}
-                          deshabilitado={guardando}
-                          onPress={() => setConfirmandoBorrar(true)}
-                        />
-                      )}
-                    </View>
+                  <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                    {interpolar(textos.perfil.minutos, { n: fila.pesimistaMin })}
+                  </Texto>
+                  {editando ? null : (
+                    <Boton
+                      compacto
+                      variante="secundario"
+                      titulo={textos.perfil.editar}
+                      onPress={() => abrirEdicion(fila)}
+                    />
                   )}
                 </View>
-              ) : (
-                <View style={{ alignItems: "flex-start" }}>
-                  <Boton
-                    variante="secundario"
-                    titulo={textos.perfil.editar}
-                    onPress={() => abrirEdicion(fila)}
-                  />
-                </View>
-              )}
-            </View>
-          );
-        })}
 
-        {aviso ? <Texto color="error">{aviso}</Texto> : null}
-      </ScrollView>
+                {editando ? (
+                  <View style={{ gap: espaciado.l }}>
+                    <CampoTexto
+                      etiqueta={textos.perfil.nombre}
+                      valor={nombreEdit}
+                      onCambio={(texto) => {
+                        setNombreEdit(texto);
+                        setErrorEdit(null);
+                      }}
+                      error={errorEdit === "nombreVacio" ? textos.perfil.errorNombre : undefined}
+                    />
+
+                    <CampoMinutos
+                      etiqueta={textos.perfil.estimacion}
+                      valor={minutosEdit}
+                      onCambio={(texto) => {
+                        setMinutosEdit(texto);
+                        setErrorEdit(null);
+                      }}
+                      rango={{ minimo: MINUTOS_MIN, maximo: MINUTOS_MAX }}
+                      error={
+                        errorEdit === "minutosInvalidos"
+                          ? interpolar(textos.perfil.errorMinutos, {
+                              minimo: MINUTOS_MIN,
+                              maximo: MINUTOS_MAX,
+                            })
+                          : undefined
+                      }
+                    />
+
+                    {confirmandoBorrar ? (
+                      <View style={{ gap: espaciado.m, backgroundColor: paleta.errorSuave, borderRadius: radios.m, padding: espaciado.m }}>
+                        <View style={{ gap: espaciado.xs }}>
+                          <Texto style={{ fontWeight: "700" }}>
+                            {interpolar(textos.perfil.confirmarBorrar, { nombre: fila.nombre })}
+                          </Texto>
+                          <Texto variante="pequeno" color="textoSuave">
+                            {textos.perfil.avisoBorrar}
+                          </Texto>
+                        </View>
+                        <View style={{ flexDirection: "row", gap: espaciado.s }}>
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              variante="contorno"
+                              titulo={textos.general.cancelar}
+                              onPress={() => setConfirmandoBorrar(false)}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              variante="peligro"
+                              titulo={textos.general.borrar}
+                              deshabilitado={guardando}
+                              onPress={() => borrar(fila)}
+                            />
+                          </View>
+                        </View>
+                      </View>
+                    ) : (
+                      <View style={{ gap: espaciado.s }}>
+                        <View style={{ flexDirection: "row", gap: espaciado.s }}>
+                          <View style={{ flex: 1 }}>
+                            <Boton variante="contorno" titulo={textos.general.cancelar} onPress={cerrarEdicion} />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              titulo={textos.general.guardar}
+                              deshabilitado={guardando}
+                              onPress={() => guardar(fila)}
+                            />
+                          </View>
+                        </View>
+                        {fila.predefinida ? null : (
+                          <Boton
+                            compacto
+                            variante="peligro"
+                            titulo={textos.general.borrar}
+                            deshabilitado={guardando}
+                            onPress={() => setConfirmandoBorrar(true)}
+                          />
+                        )}
+                      </View>
+                    )}
+                  </View>
+                ) : null}
+              </Tarjeta>
+            );
+          })}
+        </View>
+
+        {aviso ? <Mensaje texto={aviso} /> : null}
+      </Contenido>
     </Pantalla>
   );
 }

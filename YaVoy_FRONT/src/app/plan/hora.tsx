@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import {
@@ -10,9 +10,12 @@ import {
   type HoraDelDia,
 } from '@/calculo/pasoHora';
 import { Boton } from '@/componentes/Boton';
+import { CampoTexto } from '@/componentes/CampoTexto';
+import { Contenido } from '@/componentes/Contenido';
+import { Encabezado } from '@/componentes/Encabezado';
+import { Mensaje } from '@/componentes/Mensaje';
 import { Pantalla } from '@/componentes/Pantalla';
 import { SelectorHora } from '@/componentes/SelectorHora';
-import { Texto } from '@/componentes/Texto';
 import { interpolar, textos } from '@/tema/textos';
 import { useTema } from '@/tema/useTema';
 
@@ -25,7 +28,7 @@ function horaDelBorrador(horaPlan: number | null, ahora: number): HoraDelDia | n
 }
 
 export default function PasoHora() {
-  const { espaciado, paleta, radios, tipografia } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
@@ -72,57 +75,37 @@ export default function PasoHora() {
 
   return (
     <Pantalla>
-      <ScrollView
-        contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={{ alignItems: 'flex-start' }}>
-          <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-        </View>
-        <Texto variante="titulo">{t.horaTitulo}</Texto>
+      <Contenido>
+        <Encabezado
+          alVolver={volver}
+          paso={{ actual: 1, total: 4 }}
+          antetitulo={t.horaTitulo}
+          titulo={hora === null ? undefined : t.horaPregunta}
+        />
 
         {hora === null ? (
-          <Texto variante="subtitulo">{t.horaSinHoras}</Texto>
+          <Mensaje tono="atencion" texto={t.horaSinHoras} />
         ) : (
           <>
             <View style={{ gap: espaciado.s }}>
-              <Texto variante="subtitulo">{t.horaPregunta}</Texto>
               <SelectorHora hora={hora} onCambio={cambiarHora} />
-              {errorHora ? (
-                <Texto variante="pequeno" color="error" style={{ textAlign: 'center' }}>
-                  {t.horaErrorPasada}
-                </Texto>
-              ) : null}
+              {errorHora ? <Mensaje texto={t.horaErrorPasada} /> : null}
             </View>
 
-            <View style={{ gap: espaciado.xs }}>
-              <Texto variante="subtitulo">{t.horaNombre}</Texto>
-              <TextInput
-                accessibilityLabel={t.horaNombre}
-                value={nombre}
-                onChangeText={setNombre}
-                placeholder={t.horaNombreEjemplo}
-                placeholderTextColor={paleta.textoSuave}
-                style={{
-                  minHeight: 48,
-                  borderWidth: 1,
-                  borderColor: paleta.borde,
-                  borderRadius: radios.s,
-                  paddingHorizontal: espaciado.m,
-                  backgroundColor: paleta.superficie,
-                  color: paleta.texto,
-                  fontSize: tipografia.cuerpo.fontSize,
-                }}
-              />
-              {errorNombre ? (
-                <Texto variante="pequeno" color="error">
-                  {interpolar(t.horaErrorNombreLargo, {
-                    maximo: LONGITUD_MAX_NOMBRE,
-                    n: nombre.trim().length,
-                  })}
-                </Texto>
-              ) : null}
-            </View>
+            <CampoTexto
+              etiqueta={t.horaNombre}
+              valor={nombre}
+              onCambio={setNombre}
+              placeholder={t.horaNombreEjemplo}
+              error={
+                errorNombre
+                  ? interpolar(t.horaErrorNombreLargo, {
+                      maximo: LONGITUD_MAX_NOMBRE,
+                      n: nombre.trim().length,
+                    })
+                  : undefined
+              }
+            />
 
             <Boton
               titulo={textos.general.siguiente}
@@ -131,7 +114,7 @@ export default function PasoHora() {
             />
           </>
         )}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }

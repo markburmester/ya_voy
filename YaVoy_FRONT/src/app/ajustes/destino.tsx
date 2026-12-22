@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { View } from "react-native";
 
 import {
   COLCHON_POR_DEFECTO_MIN,
@@ -10,6 +10,11 @@ import {
   validarDestino,
 } from "@/calculo/ajustes";
 import { Boton } from "@/componentes/Boton";
+import { CampoTexto } from "@/componentes/CampoTexto";
+import { Contenido } from "@/componentes/Contenido";
+import { Encabezado } from "@/componentes/Encabezado";
+import { Mensaje } from "@/componentes/Mensaje";
+import { Tarjeta } from "@/componentes/Tarjeta";
 import { CampoMinutos, textoErrorMinutos } from "@/componentes/CampoMinutos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
@@ -26,7 +31,7 @@ type ErroresDestino = {
 };
 
 export default function FormularioDestino() {
-  const { espaciado, paleta, radios, tipografia } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const idEditado = id === undefined ? null : Number(id);
@@ -113,94 +118,73 @@ export default function FormularioDestino() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}>
-        <View style={{ alignItems: "flex-start" }}>
-          <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-        </View>
+      <Contenido>
+        <Encabezado alVolver={volver} titulo={estado === "listo" ? titulo : undefined} />
 
-        {estado === "noExiste" ? (
-          <Texto variante="subtitulo">{textos.ajustes.destinoNoExiste}</Texto>
-        ) : null}
+        {estado === "noExiste" ? <Mensaje texto={textos.ajustes.destinoNoExiste} /> : null}
 
         {estado === "listo" ? (
           <>
-            <Texto variante="titulo">{titulo}</Texto>
-            <View style={{ gap: espaciado.xs }}>
-              <Texto variante="subtitulo">{textos.ajustes.destinoNombre}</Texto>
-              <TextInput
-                accessibilityLabel={textos.ajustes.destinoNombre}
-                value={nombre}
-                onChangeText={(texto) => {
+            <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+              <CampoTexto
+                etiqueta={textos.ajustes.destinoNombre}
+                valor={nombre}
+                onCambio={(texto) => {
                   setNombre(texto);
                   setErrores((e) => ({ ...e, nombre: undefined }));
                   setAviso(null);
                 }}
-                placeholderTextColor={paleta.textoSuave}
-                style={{
-                  minHeight: 48,
-                  borderWidth: 1,
-                  borderColor: paleta.borde,
-                  borderRadius: radios.s,
-                  paddingHorizontal: espaciado.m,
-                  backgroundColor: paleta.superficie,
-                  color: paleta.texto,
-                  fontSize: tipografia.cuerpo.fontSize,
-                }}
+                error={errores.nombre ? textos.ajustes.errorNombreVacio : undefined}
               />
-              {errores.nombre ? (
-                <Texto variante="pequeno" color="error">
-                  {textos.ajustes.errorNombreVacio}
+
+              <View style={{ gap: espaciado.xs }}>
+                <CampoMinutos
+                  etiqueta={textos.ajustes.destinoTrayecto}
+                  valor={trayecto}
+                  onCambio={(texto) => {
+                    setTrayecto(texto);
+                    setErrores((e) => ({ ...e, trayectoMin: undefined }));
+                    setAviso(null);
+                  }}
+                  rango={RANGOS.trayectoMin}
+                  error={
+                    errores.trayectoMin
+                      ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
+                      : undefined
+                  }
+                />
+                <Texto variante="pequeno" color="textoSuave">
+                  {textos.ajustes.destinoTrayectoAyuda}
                 </Texto>
-              ) : null}
-            </View>
+              </View>
 
-            <CampoMinutos
-              etiqueta={textos.ajustes.destinoTrayecto}
-              valor={trayecto}
-              onCambio={(texto) => {
-                setTrayecto(texto);
-                setErrores((e) => ({ ...e, trayectoMin: undefined }));
-                setAviso(null);
-              }}
-              rango={RANGOS.trayectoMin}
-              error={
-                errores.trayectoMin
-                  ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
-                  : undefined
-              }
-            />
-            <Texto variante="pequeno" color="textoSuave">
-              {textos.ajustes.destinoTrayectoAyuda}
-            </Texto>
+              <View style={{ gap: espaciado.xs }}>
+                <CampoMinutos
+                  etiqueta={textos.ajustes.destinoColchon}
+                  valor={colchon}
+                  onCambio={(texto) => {
+                    setColchon(texto);
+                    setErrores((e) => ({ ...e, colchonMin: undefined }));
+                    setAviso(null);
+                  }}
+                  rango={RANGOS.colchonMin}
+                  error={
+                    errores.colchonMin
+                      ? textoErrorMinutos(errores.colchonMin, RANGOS.colchonMin)
+                      : undefined
+                  }
+                />
+                <Texto variante="pequeno" color="textoSuave">
+                  {textos.ajustes.destinoColchonAyuda}
+                </Texto>
+              </View>
+            </Tarjeta>
 
-            <CampoMinutos
-              etiqueta={textos.ajustes.destinoColchon}
-              valor={colchon}
-              onCambio={(texto) => {
-                setColchon(texto);
-                setErrores((e) => ({ ...e, colchonMin: undefined }));
-                setAviso(null);
-              }}
-              rango={RANGOS.colchonMin}
-              error={
-                errores.colchonMin
-                  ? textoErrorMinutos(errores.colchonMin, RANGOS.colchonMin)
-                  : undefined
-              }
-            />
-            <Texto variante="pequeno" color="textoSuave">
-              {textos.ajustes.destinoColchonAyuda}
-            </Texto>
-
-            {aviso ? <Texto color="error">{aviso}</Texto> : null}
-            <Boton
-              titulo={textos.general.guardar}
-              deshabilitado={guardando}
-              onPress={guardar}
-            />
+            {aviso ? <Mensaje texto={aviso} /> : null}
+            <Boton titulo={textos.general.guardar} deshabilitado={guardando} onPress={guardar} />
           </>
         ) : null}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }

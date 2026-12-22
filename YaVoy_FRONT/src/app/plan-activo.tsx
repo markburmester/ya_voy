@@ -1,11 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { cancelarPlanActivo } from '@/avisos/cancelarPlan';
 import { programadorExpo } from '@/avisos/expo';
 import { armarPlanActivo, formatearCuentaAtras } from '@/calculo/planActivo';
 import { Boton } from '@/componentes/Boton';
+import { Contenido } from '@/componentes/Contenido';
+import { Encabezado } from '@/componentes/Encabezado';
+import { Horario } from '@/componentes/Horario';
+import { Mensaje } from '@/componentes/Mensaje';
+import { Tarjeta } from '@/componentes/Tarjeta';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Texto } from '@/componentes/Texto';
 import { abrirBase } from '@/datos/abrirBase';
@@ -23,7 +28,7 @@ type Carga =
 type Cancelacion = 'ninguna' | 'confirmando' | 'ocupado' | 'errorPlan' | 'avisosNoQuitados';
 
 export default function PlanActivo() {
-  const { espaciado, paleta, radios } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const t = textos.planActivo;
 
@@ -126,28 +131,23 @@ export default function PlanActivo() {
     return formatearCuentaAtras(ms ?? 0);
   }
 
-  const contenedor = { padding: espaciado.l, gap: espaciado.l };
-
   if (carga.estado === 'cargando') {
-    return (
-      <Pantalla>
-        <View style={contenedor}>
-          <Texto color="textoSuave">…</Texto>
-        </View>
-      </Pantalla>
-    );
+    return <Pantalla />;
   }
 
   if (carga.estado === 'errorCarga') {
     return (
       <Pantalla>
-        <View style={contenedor}>
-          <Texto color="error">{t.errorCargar}</Texto>
-          <Boton titulo={t.reintentar} onPress={() => {
+        <Contenido centrado>
+          <Mensaje texto={t.errorCargar} />
+          <Boton
+            titulo={t.reintentar}
+            onPress={() => {
               setCarga({ estado: 'cargando' });
               void cargar(() => true);
-            }} />
-        </View>
+            }}
+          />
+        </Contenido>
       </Pantalla>
     );
   }
@@ -155,11 +155,10 @@ export default function PlanActivo() {
   if (carga.estado === 'sinPlan' || vista === null) {
     return (
       <Pantalla>
-        <View style={contenedor}>
-          <Texto variante="titulo">{t.titulo}</Texto>
-          <Texto>{t.sinPlan}</Texto>
+        <Contenido centrado>
+          <Encabezado titulo={t.titulo} subtitulo={t.sinPlan} />
           <Boton titulo={t.crearPlan} onPress={() => router.push('/plan/hora')} />
-        </View>
+        </Contenido>
       </Pantalla>
     );
   }
@@ -170,49 +169,48 @@ export default function PlanActivo() {
   if (cancelacion === 'avisosNoQuitados') {
     return (
       <Pantalla>
-        <View style={contenedor}>
-          <Texto>{t.avisosNoQuitados}</Texto>
+        <Contenido centrado>
+          <Mensaje tono="atencion" texto={t.avisosNoQuitados} />
           <Boton titulo={t.volverAlInicio} onPress={irAlInicio} />
-        </View>
+        </Contenido>
       </Pantalla>
     );
   }
 
+  const destino = interpolar(textos.asistente.resultadoPlan, {
+    destino: carga.destinoNombre,
+    hora: vista.horaPlan,
+  });
+
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={contenedor}>
-        <View style={{ gap: espaciado.xs }}>
-          <Texto variante="titulo">{plan.nombre ?? t.titulo}</Texto>
-          <Texto>
-            {interpolar(textos.asistente.resultadoPlan, { destino: carga.destinoNombre, hora: vista.horaPlan })}
-          </Texto>
-        </View>
+      <Contenido>
+        <Encabezado
+          antetitulo={plan.nombre ? destino : t.titulo}
+          titulo={plan.nombre ?? destino}
+        />
 
-        <View
-          style={{ backgroundColor: paleta.primario, borderRadius: radios.m, padding: espaciado.l, gap: espaciado.s }}
-        >
+        <Tarjeta tono="destacada" style={{ gap: espaciado.s }}>
           {vista.fase === 'antes' ? (
             <>
-              <Texto variante="subtitulo" color="sobrePrimario">
+              <Texto variante="etiqueta" color="sobrePrimario" style={{ opacity: 0.85 }}>
                 {interpolar(t.empiezasA, { hora: vista.horaEmpezar })}
               </Texto>
-              <Texto variante="titulo" color="sobrePrimario">
+              <Texto variante="display" color="sobrePrimario" style={{ fontSize: 32, lineHeight: 40, letterSpacing: -0.5 }}>
                 {interpolar(t.faltaParaEmpezar, { tiempo: tiempo(vista.msParaEmpezar) })}
               </Texto>
-              <Texto color="sobrePrimario">
-                {`${interpolar(t.salesA, { hora: vista.horaSalida })} (${tiempo(vista.msParaSalir)})`}
-              </Texto>
+              <Pastilla texto={`${interpolar(t.salesA, { hora: vista.horaSalida })} · ${tiempo(vista.msParaSalir)}`} />
             </>
           ) : null}
           {vista.fase === 'preparando' && vista.actual ? (
             <>
-              <Texto variante="subtitulo" color="sobrePrimario">
+              <Texto variante="etiqueta" color="sobrePrimario" style={{ opacity: 0.85 }}>
                 {interpolar(t.ahoraToca, { tarea: vista.actual.nombre })}
               </Texto>
-              <Texto variante="titulo" color="sobrePrimario">
+              <Texto variante="display" color="sobrePrimario">
                 {tiempo(vista.actual.msRestantes)}
               </Texto>
-              <Texto color="sobrePrimario">
+              <Texto color="sobrePrimario" style={{ opacity: 0.9 }}>
                 {vista.siguiente
                   ? interpolar(t.despues, {
                       tarea: vista.siguiente.nombre,
@@ -220,15 +218,15 @@ export default function PlanActivo() {
                     })
                   : t.ultimaTarea}
               </Texto>
-              <Texto color="sobrePrimario">{interpolar(t.paraSalir, { tiempo: tiempo(vista.msParaSalir) })}</Texto>
+              <Pastilla texto={interpolar(t.paraSalir, { tiempo: tiempo(vista.msParaSalir) })} />
             </>
           ) : null}
           {vista.fase === 'salida' ? (
             <>
-              <Texto variante="titulo" color="sobrePrimario">
+              <Texto variante="display" color="sobrePrimario" style={{ fontSize: 36, lineHeight: 44 }}>
                 {t.salYa}
               </Texto>
-              <Texto color="sobrePrimario">{interpolar(t.paraElPlan, { tiempo: tiempo(vista.msParaElPlan) })}</Texto>
+              <Pastilla texto={interpolar(t.paraElPlan, { tiempo: tiempo(vista.msParaElPlan) })} />
             </>
           ) : null}
           {vista.fase === 'pasado' ? (
@@ -236,79 +234,87 @@ export default function PlanActivo() {
               {t.planPasado}
             </Texto>
           ) : null}
-        </View>
+        </Tarjeta>
 
         {vista.fase === 'pasado' ? (
           <Boton titulo={t.revisar} onPress={() => router.push('/revision')} />
         ) : (
-          <View style={{ gap: espaciado.s }}>
-            {vista.filas.map((fila) => (
-              <View
-                key={fila.tareaId}
-                style={{
-                  backgroundColor: paleta.superficie,
-                  borderRadius: radios.m,
-                  padding: espaciado.m,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  gap: espaciado.s,
-                  borderWidth: fila.estado === 'actual' ? 2 : 0,
-                  borderColor: paleta.primario,
-                  opacity: fila.estado === 'hecha' ? 0.6 : 1,
-                }}
-              >
-                <View style={{ flex: 1, gap: espaciado.xs }}>
-                  <Texto variante="subtitulo">{fila.nombre}</Texto>
-                  <Texto variante="pequeno" color="textoSuave">
-                    {`${fila.inicio}–${fila.fin} · ${etiquetas[fila.estado]}`}
-                  </Texto>
-                </View>
-                <Texto variante="subtitulo">
-                  {interpolar(textos.asistente.resultadoMinutos, { n: fila.duracionMin })}
-                </Texto>
+          <Horario
+            filas={vista.filas.map((fila) => ({
+              clave: fila.tareaId,
+              nombre: fila.nombre,
+              inicio: fila.inicio,
+              fin: fila.fin,
+              minutos: interpolar(textos.asistente.resultadoMinutos, { n: fila.duracionMin }),
+              estado: fila.estado,
+              etiquetaEstado: etiquetas[fila.estado],
+            }))}
+            textoSalida={textos.asistente.resultadoSalida}
+            horaSalida={vista.horaSalida}
+          />
+        )}
+
+        {cancelacion === 'errorPlan' ? <Mensaje texto={t.errorCancelar} /> : null}
+
+        {cancelacion === 'confirmando' || cancelacion === 'ocupado' ? (
+          <Tarjeta style={{ gap: espaciado.m, padding: espaciado.l }}>
+            <Texto variante="subtitulo">{t.confirmarCancelar}</Texto>
+            <View style={{ flexDirection: 'row', gap: espaciado.s }}>
+              <View style={{ flex: 1 }}>
+                <Boton
+                  titulo={t.noCancelar}
+                  variante="contorno"
+                  deshabilitado={cancelacion === 'ocupado'}
+                  onPress={() => setCancelacion('ninguna')}
+                />
               </View>
-            ))}
-            <View
-              style={{
-                backgroundColor: paleta.superficie,
-                borderRadius: radios.m,
-                padding: espaciado.m,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: espaciado.s,
-              }}
-            >
-              <Texto variante="subtitulo">{textos.asistente.resultadoSalida}</Texto>
-              <Texto variante="subtitulo">{vista.horaSalida}</Texto>
+              <View style={{ flex: 1 }}>
+                <Boton
+                  titulo={t.siCancelar}
+                  variante="peligro"
+                  deshabilitado={cancelacion === 'ocupado'}
+                  onPress={cancelarPlan}
+                />
+              </View>
+            </View>
+          </Tarjeta>
+        ) : (
+          <View style={{ flexDirection: 'row', gap: espaciado.s }}>
+            {vista.fase !== 'pasado' ? (
+              <View style={{ flex: 1 }}>
+                <Boton
+                  titulo={t.editar}
+                  variante="secundario"
+                  onPress={() => router.push({ pathname: '/plan/editar', params: { id: String(plan.id) } })}
+                />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Boton titulo={t.cancelar} variante="peligro" onPress={() => setCancelacion('confirmando')} />
             </View>
           </View>
         )}
-
-        {cancelacion === 'errorPlan' ? <Texto color="error">{t.errorCancelar}</Texto> : null}
-
-        {vista.fase !== 'pasado' ? (
-          <Boton
-            titulo={t.editar}
-            variante="secundario"
-            onPress={() => router.push({ pathname: '/plan/editar', params: { id: String(plan.id) } })}
-          />
-        ) : null}
-
-        {cancelacion === 'confirmando' || cancelacion === 'ocupado' ? (
-          <View style={{ gap: espaciado.s }}>
-            <Texto variante="subtitulo">{t.confirmarCancelar}</Texto>
-            <Boton titulo={t.siCancelar} deshabilitado={cancelacion === 'ocupado'} onPress={cancelarPlan} />
-            <Boton
-              titulo={t.noCancelar}
-              variante="secundario"
-              deshabilitado={cancelacion === 'ocupado'}
-              onPress={() => setCancelacion('ninguna')}
-            />
-          </View>
-        ) : (
-          <Boton titulo={t.cancelar} variante="secundario" onPress={() => setCancelacion('confirmando')} />
-        )}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
+  );
+}
+
+function Pastilla({ texto }: { texto: string }) {
+  const { espaciado, radios, paleta } = useTema();
+  return (
+    <View
+      style={{
+        alignSelf: 'flex-start',
+        backgroundColor: `${paleta.sobrePrimario}24`,
+        borderRadius: radios.redondo,
+        paddingVertical: espaciado.xs + 2,
+        paddingHorizontal: espaciado.m,
+        marginTop: espaciado.xs,
+      }}
+    >
+      <Texto variante="pequeno" color="sobrePrimario" style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+        {texto}
+      </Texto>
+    </View>
   );
 }

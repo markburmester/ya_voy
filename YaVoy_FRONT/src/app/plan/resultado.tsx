@@ -1,11 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import { aDatosPlan } from '@/asistente/borrador';
 import { armarResultado, type VistaResultado } from '@/calculo/pasoResultado';
 import { Boton } from '@/componentes/Boton';
+import { Contenido } from '@/componentes/Contenido';
+import { Encabezado } from '@/componentes/Encabezado';
+import { Horario } from '@/componentes/Horario';
+import { Mensaje } from '@/componentes/Mensaje';
+import { Tarjeta } from '@/componentes/Tarjeta';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Texto } from '@/componentes/Texto';
 import { permisosCompletos, programarAvisosDelPlan, type EstadoPermisos } from '@/avisos/avisosPlan';
@@ -49,7 +54,7 @@ async function cargarResultado(datos: DatosPlan, ahora: number): Promise<Resulta
 }
 
 export default function PasoResultado() {
-  const { espaciado, paleta, radios } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const { borrador } = useBorrador();
   const t = textos.asistente;
@@ -211,110 +216,83 @@ export default function PasoResultado() {
 
   return (
     <Pantalla>
-      <ScrollView
-        contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}
-        keyboardShouldPersistTaps="handled"
-      >
-        {fase !== 'final' ? (
-          <View style={{ alignItems: 'flex-start' }}>
-            <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-          </View>
-        ) : null}
-        <Texto variante="titulo">{t.resultadoTitulo}</Texto>
+      <Contenido>
+        <Encabezado
+          alVolver={fase !== 'final' ? volver : undefined}
+          paso={fase === 'horario' ? { actual: 4, total: 4 } : undefined}
+          antetitulo={t.resultadoTitulo}
+          titulo={
+            fase === 'horario' && resultado && vista
+              ? (datos?.nombre ??
+                interpolar(t.resultadoPlan, { destino: resultado.destinoNombre, hora: vista.horaPlan }))
+              : undefined
+          }
+          subtitulo={
+            fase === 'horario' && resultado && vista && datos?.nombre
+              ? interpolar(t.resultadoPlan, { destino: resultado.destinoNombre, hora: vista.horaPlan })
+              : undefined
+          }
+        />
 
-        {estado === 'errorCarga' ? <Texto variante="subtitulo">{t.resultadoErrorCargar}</Texto> : null}
+        {estado === 'errorCarga' ? <Mensaje texto={t.resultadoErrorCargar} /> : null}
 
         {fase === 'explicacion' ? (
-          <View style={{ gap: espaciado.l }}>
-            <Texto variante="subtitulo">{t.avisosExplicacionTitulo}</Texto>
-            <Texto>{t.avisosExplicacion}</Texto>
-            <Boton titulo={t.avisosContinuar} deshabilitado={ocupado} onPress={continuarConPermisos} />
-            <Boton variante="secundario" titulo={t.avisosAhoraNo} deshabilitado={ocupado} onPress={ahoraNo} />
-          </View>
+          <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+            <View style={{ gap: espaciado.s }}>
+              <Texto variante="subtitulo">{t.avisosExplicacionTitulo}</Texto>
+              <Texto color="textoSuave">{t.avisosExplicacion}</Texto>
+            </View>
+            <View style={{ gap: espaciado.s }}>
+              <Boton titulo={t.avisosContinuar} deshabilitado={ocupado} onPress={continuarConPermisos} />
+              <Boton variante="contorno" titulo={t.avisosAhoraNo} deshabilitado={ocupado} onPress={ahoraNo} />
+            </View>
+          </Tarjeta>
         ) : null}
 
         {fase === 'final' ? (
-          <View style={{ gap: espaciado.l }}>
-            <Texto>{textoFinal}</Texto>
+          <>
+            {textoFinal ? <Mensaje tono="atencion" texto={textoFinal} /> : null}
             <Boton titulo={t.avisosSeguir} onPress={irAlPlanActivo} />
-          </View>
+          </>
         ) : null}
 
         {fase === 'horario' && estado === 'listo' && resultado && vista && datos ? (
           <>
-            <View style={{ gap: espaciado.xs }}>
-              {datos.nombre ? <Texto variante="subtitulo">{datos.nombre}</Texto> : null}
-              <Texto>{interpolar(t.resultadoPlan, { destino: resultado.destinoNombre, hora: vista.horaPlan })}</Texto>
-            </View>
-
-            <View
-              style={{
-                backgroundColor: paleta.primario,
-                borderRadius: radios.m,
-                padding: espaciado.l,
-                gap: espaciado.xs,
-              }}
-            >
-              <Texto variante="subtitulo" color="sobrePrimario">
+            <Tarjeta tono="destacada" style={{ gap: espaciado.xs }}>
+              <Texto variante="etiqueta" color="sobrePrimario" style={{ opacity: 0.85 }}>
                 {t.resultadoEmpezar}
               </Texto>
-              <Texto variante="titulo" color="sobrePrimario">
+              <Texto variante="display" color="sobrePrimario">
                 {vista.horaEmpezar}
               </Texto>
-            </View>
+            </Tarjeta>
 
             {vista.yaTarde ? (
-              <Texto variante="subtitulo" color="primario">
-                {interpolar(fraseTarde, { hora: vista.horaEmpezar })}
-              </Texto>
+              <Mensaje tono="atencion" texto={interpolar(fraseTarde, { hora: vista.horaEmpezar })} />
             ) : null}
 
-            <View style={{ gap: espaciado.s }}>
-              {vista.filas.map((fila) => (
-                <View
-                  key={fila.tareaId}
-                  style={{
-                    backgroundColor: paleta.superficie,
-                    borderRadius: radios.m,
-                    padding: espaciado.m,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    gap: espaciado.s,
-                  }}
-                >
-                  <View style={{ flex: 1, gap: espaciado.xs }}>
-                    <Texto variante="subtitulo">{fila.nombre}</Texto>
-                    <Texto variante="pequeno" color="textoSuave">
-                      {`${fila.inicio}–${fila.fin}`}
-                    </Texto>
-                  </View>
-                  <Texto variante="subtitulo">{interpolar(t.resultadoMinutos, { n: fila.duracionMin })}</Texto>
-                </View>
-              ))}
-            </View>
+            <Horario
+              filas={vista.filas.map((fila) => ({
+                clave: fila.tareaId,
+                nombre: fila.nombre,
+                inicio: fila.inicio,
+                fin: fila.fin,
+                minutos: interpolar(t.resultadoMinutos, { n: fila.duracionMin }),
+              }))}
+              textoSalida={t.resultadoSalida}
+              horaSalida={vista.horaSalida}
+            />
 
-            <View
-              style={{
-                backgroundColor: paleta.superficie,
-                borderRadius: radios.m,
-                padding: espaciado.m,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: espaciado.s,
-              }}
-            >
-              <Texto variante="subtitulo">{t.resultadoSalida}</Texto>
-              <Texto variante="subtitulo">{vista.horaSalida}</Texto>
-            </View>
+            {aviso ? <Mensaje texto={aviso} /> : null}
 
-            {aviso ? (
-              <Texto color="error">{aviso}</Texto>
-            ) : null}
-
-            <Boton titulo={planId !== null ? t.resultadoGuardarCambios : t.resultadoConfirmar} deshabilitado={ocupado} onPress={confirmar} />
+            <Boton
+              titulo={planId !== null ? t.resultadoGuardarCambios : t.resultadoConfirmar}
+              deshabilitado={ocupado}
+              onPress={confirmar}
+            />
           </>
         ) : null}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }

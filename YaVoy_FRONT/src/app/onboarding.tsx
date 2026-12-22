@@ -1,9 +1,14 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { ajustarMinutos, SALTOS } from "@/calculo/minutosOnboarding";
 import { Boton } from "@/componentes/Boton";
+import { Contenido } from "@/componentes/Contenido";
+import { Encabezado } from "@/componentes/Encabezado";
+import { Mensaje } from "@/componentes/Mensaje";
+import { Saltos } from "@/componentes/Saltos";
+import { Tarjeta } from "@/componentes/Tarjeta";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
 import { abrirBase } from "@/datos/abrirBase";
@@ -71,36 +76,36 @@ export default function Onboarding() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: espaciado.l, gap: espaciado.m }}>
-        {filas ? (
-          <>
-            <Texto variante="titulo">{textos.onboarding.titulo}</Texto>
-            <Texto>{textos.onboarding.intro}</Texto>
+      {filas ? (
+        <Contenido>
+          <Encabezado
+            antetitulo={textos.app.nombre}
+            titulo={textos.onboarding.titulo}
+            subtitulo={textos.onboarding.intro}
+          />
+          <View style={{ gap: espaciado.s }}>
             {filas.map(({ tarea, minutos }) => (
-              <View key={tarea.id} style={{ gap: espaciado.s }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Texto variante="subtitulo">{tarea.nombre}</Texto>
-                  <Texto variante="subtitulo">{interpolar(textos.onboarding.minutos, { n: minutos })}</Texto>
+              <Tarjeta key={tarea.id} style={{ gap: espaciado.m }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: espaciado.s }}>
+                  <Texto variante="subtitulo" style={{ flex: 1 }}>
+                    {tarea.nombre}
+                  </Texto>
+                  <Texto variante="subtitulo" color="primario" style={{ fontVariant: ["tabular-nums"] }}>
+                    {interpolar(textos.onboarding.minutos, { n: minutos })}
+                  </Texto>
                 </View>
-                <View style={{ flexDirection: "row", gap: espaciado.s }}>
-                  {SALTOS.map((salto) => (
-                    <View key={salto} style={{ flex: 1 }}>
-                      <Boton
-                        variante="secundario"
-                        titulo={salto > 0 ? `+${salto}` : `−${-salto}`}
-                        deshabilitado={ajustarMinutos(minutos, salto) === minutos}
-                        onPress={() => cambiar(tarea.id, salto)}
-                      />
-                    </View>
-                  ))}
-                </View>
-              </View>
+                <Saltos
+                  saltos={SALTOS}
+                  bloqueado={(salto) => ajustarMinutos(minutos, salto) === minutos}
+                  alPulsar={(salto) => cambiar(tarea.id, salto)}
+                />
+              </Tarjeta>
             ))}
-            {fallo ? <Texto color="error">{textos.onboarding.error}</Texto> : null}
-            <Boton titulo={textos.onboarding.listo} deshabilitado={guardando} onPress={listo} />
-          </>
-        ) : null}
-      </ScrollView>
+          </View>
+          {fallo ? <Mensaje texto={textos.onboarding.error} /> : null}
+          <Boton titulo={textos.onboarding.listo} deshabilitado={guardando} onPress={listo} />
+        </Contenido>
+      ) : null}
     </Pantalla>
   );
 }

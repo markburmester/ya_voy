@@ -7,6 +7,7 @@ export const textos = {
     borrar: "Borrar",
     atras: "Atrás",
     siguiente: "Siguiente",
+    paso: "Paso {actual} de {total}",
   },
   avisos: {
     preavisoTitulo: "Ojo, que se acerca",
@@ -36,6 +37,7 @@ export const textos = {
     errorCargar: "No he podido cargar los ajustes. Vuelve a abrir la pantalla.",
     menos: "−",
     mas: "+",
+    unidadMinutos: "min",
     restar: "Restar un minuto",
     sumar: "Sumar un minuto",
     destinos: "Destinos frecuentes",
@@ -103,6 +105,7 @@ export const textos = {
     horaSinHoras: "Hoy ya no quedan horas: los planes son solo para hoy. Mañana será otro día.",
     destinoTitulo: "Destino",
     destinoPregunta: "¿A dónde vas?",
+    destinoO: "o",
     destinoResumen: "{trayecto} min de trayecto + {colchon} de colchón",
     destinoVacio: "Aún no tienes destinos. Crea el primero: se guarda y queda elegido.",
     destinoAnadir: "Añadir destino",

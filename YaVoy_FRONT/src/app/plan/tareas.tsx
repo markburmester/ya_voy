@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import { NUM_MEDICIONES } from '@/calculo/estimacion';
@@ -16,6 +16,12 @@ import {
   sumarMinutos,
 } from '@/calculo/pasoTareas';
 import { Boton } from '@/componentes/Boton';
+import { CampoTexto } from '@/componentes/CampoTexto';
+import { Contenido } from '@/componentes/Contenido';
+import { Encabezado } from '@/componentes/Encabezado';
+import { Mensaje } from '@/componentes/Mensaje';
+import { Opcion } from '@/componentes/Opcion';
+import { Tarjeta } from '@/componentes/Tarjeta';
 import { CampoMinutos } from '@/componentes/CampoMinutos';
 import { Pantalla } from '@/componentes/Pantalla';
 import { Texto } from '@/componentes/Texto';
@@ -39,45 +45,8 @@ async function cargarFilas(): Promise<FilaPerfil[]> {
   return armarFilasPerfil(tareas, medicionesPorTarea);
 }
 
-function BotonFila({
-  titulo,
-  etiqueta,
-  deshabilitado = false,
-  onPress,
-}: {
-  titulo: string;
-  etiqueta: string;
-  deshabilitado?: boolean;
-  onPress: () => void;
-}) {
-  const { paleta, espaciado, radios } = useTema();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={etiqueta}
-      accessibilityState={{ disabled: deshabilitado }}
-      disabled={deshabilitado}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 48,
-        minWidth: 48,
-        paddingHorizontal: espaciado.s,
-        borderRadius: radios.s,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: paleta.secundario,
-        opacity: deshabilitado ? 0.5 : pressed ? 0.85 : 1,
-      })}
-    >
-      <Texto color="sobreSecundario" variante="pequeno">
-        {titulo}
-      </Texto>
-    </Pressable>
-  );
-}
-
 export default function PasoTareas() {
-  const { espaciado, paleta, radios, tipografia } = useTema();
+  const { espaciado, paleta, radios } = useTema();
   const router = useRouter();
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
@@ -210,40 +179,21 @@ export default function PasoTareas() {
   }
 
   const botonCrear = alta ? null : (
-    <Boton variante="secundario" titulo={t.tareasCrear} onPress={abrirAlta} deshabilitado={ocupado} />
+    <Boton variante="texto" titulo={`+ ${t.tareasCrear}`} onPress={abrirAlta} deshabilitado={ocupado} />
   );
 
   const formularioAlta = alta ? (
-    <View style={{ gap: espaciado.m, backgroundColor: paleta.superficie, borderRadius: radios.m, padding: espaciado.m }}>
+    <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
       <Texto variante="subtitulo">{t.tareasNuevaTitulo}</Texto>
-      <View style={{ gap: espaciado.xs }}>
-        <Texto variante="subtitulo">{t.tareasNombre}</Texto>
-        <TextInput
-          accessibilityLabel={t.tareasNombre}
-          value={nombreNueva}
-          onChangeText={(texto) => {
-            setNombreNueva(texto);
-            setErroresAlta((e) => ({ ...e, nombre: false }));
-          }}
-          placeholderTextColor={paleta.textoSuave}
-          style={{
-            minHeight: 48,
-            borderWidth: 1,
-            borderColor: paleta.borde,
-            borderRadius: radios.s,
-            paddingHorizontal: espaciado.m,
-            backgroundColor: paleta.fondo,
-            color: paleta.texto,
-            fontSize: tipografia.cuerpo.fontSize,
-          }}
-        />
-        {erroresAlta.nombre ? (
-          <Texto variante="pequeno" color="error">
-            {t.tareasErrorNombre}
-          </Texto>
-        ) : null}
-      </View>
-
+      <CampoTexto
+        etiqueta={t.tareasNombre}
+        valor={nombreNueva}
+        onCambio={(texto) => {
+          setNombreNueva(texto);
+          setErroresAlta((e) => ({ ...e, nombre: false }));
+        }}
+        error={erroresAlta.nombre ? t.tareasErrorNombre : undefined}
+      />
       <CampoMinutos
         etiqueta={t.tareasEstimacion}
         valor={minutosNueva}
@@ -258,46 +208,68 @@ export default function PasoTareas() {
             : undefined
         }
       />
-
-      <Boton titulo={t.tareasCrearYAnadir} onPress={crearYAnadir} deshabilitado={ocupado} />
-      <Boton
-        variante="secundario"
-        titulo={textos.general.cancelar}
-        onPress={cerrarAlta}
-        deshabilitado={ocupado}
-      />
-    </View>
+      <View style={{ gap: espaciado.s }}>
+        <Boton titulo={t.tareasCrearYAnadir} onPress={crearYAnadir} deshabilitado={ocupado} />
+        <Boton
+          variante="contorno"
+          titulo={textos.general.cancelar}
+          onPress={cerrarAlta}
+          deshabilitado={ocupado}
+        />
+      </View>
+    </Tarjeta>
   ) : null;
+
+  function minutos(n: number) {
+    return (
+      <Texto variante="subtitulo" color="primario" style={{ fontVariant: ['tabular-nums'] }}>
+        {interpolar(t.tareasMinutos, { n })}
+      </Texto>
+    );
+  }
 
   return (
     <Pantalla>
-      <ScrollView
-        contentContainerStyle={{ padding: espaciado.l, gap: espaciado.l }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={{ alignItems: 'flex-start' }}>
-          <Boton variante="secundario" titulo={textos.general.atras} onPress={volver} />
-        </View>
-        <Texto variante="titulo">{t.tareasTitulo}</Texto>
+      <Contenido>
+        <Encabezado
+          alVolver={volver}
+          paso={{ actual: 3, total: 4 }}
+          antetitulo={t.tareasTitulo}
+          titulo={sinTareas ? undefined : t.tareasPregunta}
+        />
 
-        {estado === 'errorCarga' ? (
-          <Texto variante="subtitulo">{t.tareasErrorCargar}</Texto>
-        ) : null}
+        {estado === 'errorCarga' ? <Mensaje texto={t.tareasErrorCargar} /> : null}
 
         {estado === 'listo' ? (
           <>
             {sinTareas ? (
-              <Texto variante="subtitulo">{t.tareasSinTareas}</Texto>
+              <Mensaje tono="info" texto={t.tareasSinTareas} />
             ) : (
               <>
-                <Texto variante="subtitulo">{t.tareasPregunta}</Texto>
-
                 <View style={{ gap: espaciado.s }}>
-                  <Texto variante="subtitulo">{t.tareasTuPlan}</Texto>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <Texto variante="etiqueta">{t.tareasTuPlan}</Texto>
+                    {elegidas.length > 0 ? (
+                      <Texto variante="pequeno" color="primario" style={{ fontWeight: '700' }}>
+                        {interpolar(t.tareasTotal, { n: total })}
+                      </Texto>
+                    ) : null}
+                  </View>
                   {elegidas.length === 0 ? (
-                    <Texto variante="pequeno" color="textoSuave">
-                      {t.tareasVacioPlan}
-                    </Texto>
+                    <View
+                      style={{
+                        borderWidth: 1.5,
+                        borderStyle: 'dashed',
+                        borderColor: paleta.bordeFuerte,
+                        borderRadius: radios.l,
+                        padding: espaciado.l,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Texto color="textoSuave" style={{ textAlign: 'center' }}>
+                        {t.tareasVacioPlan}
+                      </Texto>
+                    </View>
                   ) : null}
                   {elegidas.map((id, indice) => {
                     const fila = filas.find((candidata) => candidata.id === id);
@@ -306,17 +278,23 @@ export default function PasoTareas() {
                     }
                     const ultima = indice === elegidas.length - 1;
                     return (
-                      <View
-                        key={id}
-                        style={{
-                          backgroundColor: paleta.superficie,
-                          borderRadius: radios.m,
-                          padding: espaciado.m,
-                          gap: espaciado.s,
-                        }}
-                      >
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espaciado.s }}>
-                          <View style={{ flex: 1, gap: espaciado.xs }}>
+                      <Tarjeta key={id} style={{ gap: espaciado.m }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaciado.m }}>
+                          <View
+                            style={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: radios.redondo,
+                              backgroundColor: paleta.primario,
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <Texto variante="pequeno" color="sobrePrimario" style={{ fontWeight: '800' }}>
+                              {indice + 1}
+                            </Texto>
+                          </View>
+                          <View style={{ flex: 1, gap: 2 }}>
                             <Texto variante="subtitulo">{fila.nombre}</Texto>
                             {fila.diferencia ? (
                               <Texto variante="pequeno" color="textoSuave">
@@ -324,71 +302,78 @@ export default function PasoTareas() {
                               </Texto>
                             ) : null}
                           </View>
-                          <Texto variante="subtitulo">
-                            {interpolar(t.tareasMinutos, { n: fila.pesimistaMin })}
-                          </Texto>
+                          {minutos(fila.pesimistaMin)}
                         </View>
                         <View style={{ flexDirection: 'row', gap: espaciado.s }}>
-                          <BotonFila
-                            titulo={t.tareasSubir}
-                            etiqueta={interpolar(t.tareasSubirA, { nombre: fila.nombre })}
-                            deshabilitado={indice === 0}
-                            onPress={() => mover(id, 'arriba')}
-                          />
-                          <BotonFila
-                            titulo={t.tareasBajar}
-                            etiqueta={interpolar(t.tareasBajarA, { nombre: fila.nombre })}
-                            deshabilitado={ultima}
-                            onPress={() => mover(id, 'abajo')}
-                          />
-                          <BotonFila
-                            titulo={t.tareasQuitar}
-                            etiqueta={interpolar(t.tareasQuitarA, { nombre: fila.nombre })}
-                            onPress={() => fijar(quitarTarea(elegidas, id), filas)}
-                          />
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              compacto
+                              variante="secundario"
+                              titulo={`↑ ${t.tareasSubir}`}
+                              etiquetaAccesible={interpolar(t.tareasSubirA, { nombre: fila.nombre })}
+                              deshabilitado={indice === 0}
+                              onPress={() => mover(id, 'arriba')}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              compacto
+                              variante="secundario"
+                              titulo={`↓ ${t.tareasBajar}`}
+                              etiquetaAccesible={interpolar(t.tareasBajarA, { nombre: fila.nombre })}
+                              deshabilitado={ultima}
+                              onPress={() => mover(id, 'abajo')}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Boton
+                              compacto
+                              variante="contorno"
+                              titulo={t.tareasQuitar}
+                              etiquetaAccesible={interpolar(t.tareasQuitarA, { nombre: fila.nombre })}
+                              onPress={() => fijar(quitarTarea(elegidas, id), filas)}
+                            />
+                          </View>
                         </View>
-                      </View>
+                      </Tarjeta>
                     );
                   })}
-                  {elegidas.length > 0 ? (
-                    <Texto variante="subtitulo">{interpolar(t.tareasTotal, { n: total })}</Texto>
-                  ) : null}
                 </View>
 
                 {disponibles.length > 0 ? (
                   <View style={{ gap: espaciado.s }}>
-                    <Texto variante="subtitulo">{t.tareasAnadir}</Texto>
+                    <Texto variante="etiqueta">{t.tareasAnadir}</Texto>
                     {disponibles.map((fila) => (
-                      <Pressable
+                      <Opcion
                         key={fila.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={interpolar(t.tareasAnadirA, { nombre: fila.nombre })}
+                        rol="button"
+                        marcada={false}
+                        titulo={fila.nombre}
+                        detalle={fila.diferencia ? textoDiferencia(fila.diferencia) : undefined}
+                        etiquetaAccesible={interpolar(t.tareasAnadirA, { nombre: fila.nombre })}
                         onPress={() => fijar(marcarTarea(elegidas, fila.id, ordenPorDefecto), filas)}
-                        style={({ pressed }) => ({
-                          minHeight: 48,
-                          borderWidth: 1,
-                          borderColor: paleta.borde,
-                          borderRadius: radios.m,
-                          padding: espaciado.m,
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          gap: espaciado.s,
-                          backgroundColor: paleta.superficie,
-                          opacity: pressed ? 0.85 : 1,
-                        })}
-                      >
-                        <View style={{ flex: 1, gap: espaciado.xs }}>
-                          <Texto variante="subtitulo">{fila.nombre}</Texto>
-                          {fila.diferencia ? (
-                            <Texto variante="pequeno" color="textoSuave">
-                              {textoDiferencia(fila.diferencia)}
+                        derecha={
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaciado.m }}>
+                            <Texto color="textoSuave" style={{ fontVariant: ['tabular-nums'] }}>
+                              {interpolar(t.tareasMinutos, { n: fila.pesimistaMin })}
                             </Texto>
-                          ) : null}
-                        </View>
-                        <Texto variante="subtitulo">
-                          {interpolar(t.tareasMinutos, { n: fila.pesimistaMin })}
-                        </Texto>
-                      </Pressable>
+                            <View
+                              style={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: radios.redondo,
+                                backgroundColor: paleta.primarioSuave,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ lineHeight: 22 }}>
+                                +
+                              </Texto>
+                            </View>
+                          </View>
+                        }
+                      />
                     ))}
                   </View>
                 ) : null}
@@ -397,6 +382,7 @@ export default function PasoTareas() {
 
             {formularioAlta}
             {botonCrear}
+            {aviso ? <Mensaje texto={aviso} /> : null}
             {sinTareas ? null : (
               <Boton
                 titulo={textos.general.siguiente}
@@ -406,9 +392,7 @@ export default function PasoTareas() {
             )}
           </>
         ) : null}
-
-        {aviso ? <Texto color="error">{aviso}</Texto> : null}
-      </ScrollView>
+      </Contenido>
     </Pantalla>
   );
 }
