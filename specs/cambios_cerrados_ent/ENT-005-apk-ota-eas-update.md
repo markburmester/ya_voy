@@ -141,3 +141,22 @@ npx eas-cli update --channel preview --message "<qué cambia>"
 - Incrementar `versionCode` automáticamente.
 - Automatizar builds o actualizaciones (CI, EAS Workflows).
 - El sonido propio de los avisos (**ENT-004**).
+
+## Verificación
+
+Estado: **cerrada**. Todos los criterios verificados o anotados como limitación de dispositivo según `specs/validacion.md`. Sin recorridos en el móvil.
+
+Comprobaciones ejecutadas desde `YaVoy_FRONT/` el 2026-12-22:
+
+1. `npx expo install expo-updates` lo dejó en `dependencies` con `~58.0.24`; no añadió entrada a `plugins`. `npx expo-doctor`: 19/20; falla solo el check de versiones por parches atrasados que ya existían (`expo-router` 58.0.35 frente a ~58.1.1, `expo`, `expo-dev-client`, `expo-notifications`, `expo-sqlite`, `react-native`, `react-native-worklets`, `jest-expo`), ninguno de `expo-updates`. Anotado como **ENT-006**. **Cumple** con ese aviso.
+2. `__tests__/configuracion-eas.test.ts`: 4 tests en verde. **Cumple.**
+3. `npm run typecheck`: código 0. `npx jest`: 35 suites y 386 tests en verde. `npm run lint`: código 0. **Cumple.**
+4. `npx expo config --type public`: `runtimeVersion` `{ policy: "fingerprint" }` y `updates.url` `https://u.expo.dev/516029be-1b96-49ca-aea1-8f379c8128e6`. `npx expo prebuild --clean --platform android --no-install`: código 0; el manifiesto declara `expo.modules.updates.EXPO_UPDATE_URL` con esa URL y `EXPO_RUNTIME_VERSION` (`file:fingerprint` en `strings.xml`). `android/` se borró y `package.json` se restauró tras el prebuild. **Cumple.**
+5. `YaVoy_FRONT/comandos.md` (sección «APK con actualizaciones OTA (EAS)») y `specs/mapa.md` actualizados. **Cumple.**
+6. Con autorización del usuario, `npx eas-cli build --platform android --profile preview --non-interactive` (commit `c97291d`): estado `FINISHED`. Build: https://expo.dev/accounts/elxuleta/projects/ya-voy/builds/86be42a4-fca0-4f2e-8fa6-0cafd35212b4. Runtime version `75f80239b4a101813628c057273cf85b8e6b21ef`, igual al fingerprint calculado en el PC con `npx expo-updates fingerprint:generate --platform android`. `eas channel:list` muestra el canal `preview`, creado por el build, enlazado a la rama `preview`. **Cumple.**
+7. (dispositivo) **Limitación:** la instalación del APK y la llegada de una OTA no se han comprobado (no se verifica en el móvil). No bloquea el cierre.
+
+Ajustes respecto a la spec:
+
+- `eas init` escribió también `extra.router.asyncRoutes` (valor que ya inyecta el plugin de `expo-router`); se quitó de `app.json` porque `expo config` lo sigue resolviendo igual.
+- `eas init` se ejecutó con `--non-interactive --force`, y el build con `--non-interactive`: EAS generó la clave de firma en la nube.
