@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { RANGOS, validarMinutos } from "@/calculo/ajustes";
 import { ajustarMinutos, SALTOS } from "@/calculo/minutosOnboarding";
+import { buscarDestinoEnCasa } from "@/calculo/pasoDestino";
 import {
   ajustarMinutosTarde,
   armarCierreRevision,
@@ -260,22 +261,24 @@ export default function Revision() {
           ) : null}
         </Tarjeta>
 
-        <Tarjeta style={{ gap: espaciado.xs, padding: espaciado.l }}>
-          <CampoMinutos
-            etiqueta={interpolar(textos.revision.trayecto, { destino: destino.nombre })}
-            valor={trayecto}
-            onCambio={setTrayecto}
-            rango={RANGOS.trayectoMin}
-            error={
-              validacionTrayecto.ok
-                ? undefined
-                : textoErrorMinutos(validacionTrayecto.error, RANGOS.trayectoMin)
-            }
-          />
-          <Texto variante="pequeno" color="textoSuave">
-            {textos.revision.trayectoAyuda}
-          </Texto>
-        </Tarjeta>
+        {buscarDestinoEnCasa([destino]) === null ? (
+          <Tarjeta style={{ gap: espaciado.xs, padding: espaciado.l }}>
+            <CampoMinutos
+              etiqueta={interpolar(textos.revision.trayecto, { destino: destino.nombre })}
+              valor={trayecto}
+              onCambio={setTrayecto}
+              rango={RANGOS.trayectoMin}
+              error={
+                validacionTrayecto.ok
+                  ? undefined
+                  : textoErrorMinutos(validacionTrayecto.error, RANGOS.trayectoMin)
+              }
+            />
+            <Texto variante="pequeno" color="textoSuave">
+              {textos.revision.trayectoAyuda}
+            </Texto>
+          </Tarjeta>
+        ) : null}
 
         {errorGuardar ? <Mensaje texto={textos.revision.errorGuardar} /> : null}
         <Boton titulo={textos.revision.terminar} deshabilitado={!puedeTerminar} onPress={terminar} />

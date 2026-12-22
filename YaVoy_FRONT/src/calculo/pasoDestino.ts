@@ -13,3 +13,8 @@ export function buscarDestinoEnCasa(destinos: Destino[]): Destino | null {
     ) ?? null
   );
 }
+
+export function quitarDestinoEnCasa(destinos: Destino[]): Destino[] {
+  const casa = buscarDestinoEnCasa(destinos);
+  return destinos.filter((d) => d !== casa);
+}

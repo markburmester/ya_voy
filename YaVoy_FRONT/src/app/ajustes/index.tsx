@@ -4,6 +4,7 @@ import { Alert, Platform, Pressable, View } from "react-native";
 
 import { type ErrorMinutos, RANGOS, validarAjustes } from "@/calculo/ajustes";
 import { Boton } from "@/componentes/Boton";
+import { quitarDestinoEnCasa } from "@/calculo/pasoDestino";
 import { Contenido } from "@/componentes/Contenido";
 import { Encabezado } from "@/componentes/Encabezado";
 import { Mensaje } from "@/componentes/Mensaje";
@@ -79,7 +80,7 @@ export default function Ajustes() {
           const repo = crearRepositorio(await abrirBase());
           const lista = await repo.destinos.listar();
           if (vigente) {
-            setDestinos(lista);
+            setDestinos(quitarDestinoEnCasa(lista));
             setAvisoDestinos(null);
           }
         } catch (error) {
@@ -138,7 +139,7 @@ export default function Ajustes() {
     try {
       const repo = crearRepositorio(await abrirBase());
       await repo.destinos.archivar(destino.id);
-      setDestinos(await repo.destinos.listar());
+      setDestinos(quitarDestinoEnCasa(await repo.destinos.listar()));
       setAvisoDestinos(null);
     } catch (error) {
       console.error(error);

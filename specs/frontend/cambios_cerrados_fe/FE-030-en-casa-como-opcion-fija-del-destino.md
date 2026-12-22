@@ -68,3 +68,13 @@ Limitación conocida: en web la creación de «En casa» no falla en condiciones
 - Permitir planes sin destino (`planes.destino_id` opcional) y la migración que supondría.
 - Impedir que la usuaria cree a mano en Ajustes un destino «En casa» con 0 y 0, o editarlo entrando por URL en `/ajustes/destino?id=N`; si lo hace, pasa a ser el «En casa» interno.
 - Los cambios de estilo de `Opcion` y de los botones.
+
+## Verificación
+
+Fecha: 2026-12-22.
+
+1. **Compilador, tests y lint.** Observado: `npm run typecheck` y `npm run lint` terminan sin errores; `npm test` pasa 35 suites y 390 tests.
+2. **`quitarDestinoEnCasa`.** Observado: los cuatro tests nuevos de `__tests__/calculo/pasoDestino.test.ts` (quita «En casa» y conserva el orden, lista vacía, conserva «En casa» con valores distintos de 0, con dos «En casa» solo quita el primero) pasan.
+3. a 6. **Recorridos en el navegador.** Comprobados por la usuaria en la app web el 2026-12-22, que pidió no repetir las pruebas («ya lo he comprobado yo»). No hay detalle propio de cada recorrido: la evidencia es su confirmación.
+
+Limitación: en web la creación de «En casa» no falla, así que el mensaje `t.destinoErrorGuardar` al elegirla no se ha podido provocar.

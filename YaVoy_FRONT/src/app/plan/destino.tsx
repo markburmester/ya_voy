@@ -10,7 +10,7 @@ import {
   RANGOS,
   validarDestino,
 } from '@/calculo/ajustes';
-import { buscarDestinoEnCasa, DESTINO_EN_CASA } from '@/calculo/pasoDestino';
+import { buscarDestinoEnCasa, DESTINO_EN_CASA, quitarDestinoEnCasa } from '@/calculo/pasoDestino';
 import { Boton } from '@/componentes/Boton';
 import { CampoTexto } from '@/componentes/CampoTexto';
 import { Contenido } from '@/componentes/Contenido';
@@ -29,6 +29,7 @@ import { useTema } from '@/tema/useTema';
 
 type Estado = 'cargando' | 'listo' | 'errorCarga';
 type Vista = 'lista' | 'formulario';
+type Eleccion = number | 'casa' | null;
 type ErroresDestino = {
   nombre?: ErrorNombre;
   trayectoMin?: ErrorMinutos;
@@ -46,7 +47,7 @@ export default function PasoDestino() {
   const [estado, setEstado] = useState<Estado>('cargando');
   const [destinos, setDestinos] = useState<Destino[]>([]);
   const [vista, setVista] = useState<Vista>('lista');
-  const [elegido, setElegido] = useState<number | null>(borrador.destinoId);
+  const [elegido, setElegido] = useState<Eleccion>(null);
   const [nombre, setNombre] = useState('');
   const [trayecto, setTrayecto] = useState('');
   const [colchon, setColchon] = useState(COLCHON_INICIAL);
@@ -63,9 +64,17 @@ export default function PasoDestino() {
         if (!vigente) {
           return;
         }
-        setDestinos(lista);
-        setElegido((previo) => (lista.some((d) => d.id === previo) ? previo : null));
-        setVista(lista.length === 0 ? 'formulario' : 'lista');
+        const casa = buscarDestinoEnCasa(lista);
+        const resto = quitarDestinoEnCasa(lista);
+        const previo = borrador.destinoId;
+        setDestinos(resto);
+        setElegido(
+          previo !== null && casa?.id === previo
+            ? 'casa'
+            : resto.some((d) => d.id === previo)
+              ? previo
+              : null,
+        );
         setEstado('listo');
       } catch (error) {
         console.error(error);
@@ -78,6 +87,8 @@ export default function PasoDestino() {
     return () => {
       vigente = false;
     };
+    // Solo al montar: el destino del borrador sirve de elección inicial.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function volver() {
@@ -104,14 +115,14 @@ export default function PasoDestino() {
   }
 
   function irAlSiguiente(destinoId: number, lista: Destino[]) {
-    setDestinos(lista);
-    setElegido(destinoId);
+    setDestinos(quitarDestinoEnCasa(lista));
+    setElegido(buscarDestinoEnCasa(lista)?.id === destinoId ? 'casa' : destinoId);
     setVista('lista');
     despachar({ tipo: 'fijarDestino', destinoId });
     router.push('/plan/tareas');
   }
 
-  async function sinTrayecto() {
+  async function elegirEnCasa() {
     setOcupado(true);
     setAviso(null);
     try {
@@ -149,7 +160,14 @@ export default function PasoDestino() {
     setOcupado(false);
   }
 
-  const sinDestinos = destinos.length === 0;
+  function siguiente() {
+    if (elegido === 'casa') {
+      elegirEnCasa();
+    } else if (elegido !== null) {
+      despachar({ tipo: 'fijarDestino', destinoId: elegido });
+      router.push('/plan/tareas');
+    }
+  }
 
   return (
     <Pantalla>
@@ -166,6 +184,13 @@ export default function PasoDestino() {
         {estado === 'listo' && vista === 'lista' ? (
           <>
             <View style={{ gap: espaciado.s }}>
+              <Opcion
+                titulo={t.destinoEnCasa}
+                detalle={t.destinoEnCasaDetalle}
+                marcada={elegido === 'casa'}
+                deshabilitada={ocupado}
+                onPress={() => setElegido('casa')}
+              />
               {destinos.map((destino) => (
                 <Opcion
                   key={destino.id}
@@ -189,22 +214,14 @@ export default function PasoDestino() {
             <Boton
               titulo={textos.general.siguiente}
               deshabilitado={elegido === null || ocupado}
-              onPress={() => {
-                if (elegido !== null) {
-                  despachar({ tipo: 'fijarDestino', destinoId: elegido });
-                  router.push('/plan/tareas');
-                }
-              }}
+              onPress={siguiente}
             />
           </>
         ) : null}
 
         {estado === 'listo' && vista === 'formulario' ? (
           <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
-            <View style={{ gap: espaciado.xs }}>
-              <Texto variante="subtitulo">{textos.ajustes.destinoNuevo}</Texto>
-              {sinDestinos ? <Texto color="textoSuave">{t.destinoVacio}</Texto> : null}
-            </View>
+            <Texto variante="subtitulo">{textos.ajustes.destinoNuevo}</Texto>
             <CampoTexto
               etiqueta={textos.ajustes.destinoNombre}
               valor={nombre}
@@ -264,35 +281,17 @@ export default function PasoDestino() {
                 deshabilitado={ocupado}
                 onPress={guardarYElegir}
               />
-              {sinDestinos ? null : (
-                <Boton
-                  titulo={textos.general.cancelar}
-                  variante="contorno"
-                  deshabilitado={ocupado}
-                  onPress={cancelarFormulario}
-                />
-              )}
+              <Boton
+                titulo={textos.general.cancelar}
+                variante="contorno"
+                deshabilitado={ocupado}
+                onPress={cancelarFormulario}
+              />
             </View>
           </Tarjeta>
         ) : null}
 
         {aviso ? <Mensaje texto={aviso} /> : null}
-
-        {estado === 'listo' ? (
-          <View style={{ gap: espaciado.s, alignItems: 'center' }}>
-            <View style={{ alignSelf: 'stretch' }}>
-              <Boton
-                variante="contorno"
-                titulo={t.destinoSinTrayecto}
-                deshabilitado={ocupado}
-                onPress={sinTrayecto}
-              />
-            </View>
-            <Texto variante="pequeno" color="textoSuave" style={{ textAlign: 'center' }}>
-              {t.destinoSinTrayectoAyuda}
-            </Texto>
-          </View>
-        ) : null}
       </Contenido>
     </Pantalla>
   );

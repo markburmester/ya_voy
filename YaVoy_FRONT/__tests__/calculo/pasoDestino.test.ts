@@ -1,4 +1,4 @@
-import { buscarDestinoEnCasa, DESTINO_EN_CASA } from '@/calculo/pasoDestino';
+import { buscarDestinoEnCasa, DESTINO_EN_CASA, quitarDestinoEnCasa } from '@/calculo/pasoDestino';
 import type { Destino } from '@/datos/tipos';
 
 function destino(id: number, nombre: string, trayectoMin: number, colchonMin: number): Destino {
@@ -36,5 +36,30 @@ describe('buscarDestinoEnCasa', () => {
     const primero = destino(3, 'En casa', 0, 0);
     const segundo = destino(4, 'en casa', 0, 0);
     expect(buscarDestinoEnCasa([primero, segundo])).toBe(primero);
+  });
+});
+
+describe('quitarDestinoEnCasa', () => {
+  it('quita «En casa» con 0 y 0 y conserva el orden del resto', () => {
+    const casa = destino(1, 'En casa', 0, 0);
+    const gimnasio = destino(2, 'Gimnasio', 15, 5);
+    const oficina = destino(3, 'Oficina', 30, 5);
+    expect(quitarDestinoEnCasa([gimnasio, casa, oficina])).toEqual([gimnasio, oficina]);
+  });
+
+  it('devuelve una lista vacía con la lista vacía', () => {
+    expect(quitarDestinoEnCasa([])).toEqual([]);
+  });
+
+  it('conserva «En casa» con trayecto o colchón distintos de 0', () => {
+    const conTrayecto = destino(1, 'En casa', 10, 0);
+    const conColchon = destino(2, 'En casa', 0, 5);
+    expect(quitarDestinoEnCasa([conTrayecto, conColchon])).toEqual([conTrayecto, conColchon]);
+  });
+
+  it('con dos «En casa» de 0 y 0 solo quita el que devuelve buscarDestinoEnCasa', () => {
+    const primero = destino(3, 'En casa', 0, 0);
+    const segundo = destino(4, 'en casa', 0, 0);
+    expect(quitarDestinoEnCasa([primero, segundo])).toEqual([segundo]);
   });
 });
