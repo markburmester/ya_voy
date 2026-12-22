@@ -11,6 +11,7 @@ export function Opcion({
   onPress,
   rol = "radio",
   deshabilitada = false,
+  atenuada = false,
   derecha,
   etiquetaAccesible,
   compacta = false,
@@ -21,6 +22,8 @@ export function Opcion({
   onPress: () => void;
   rol?: "radio" | "button";
   deshabilitada?: boolean;
+  /** Otra opción del grupo está marcada: esta se ve más apagada, pero sigue pulsable. */
+  atenuada?: boolean;
   derecha?: ReactNode;
   etiquetaAccesible?: string;
   compacta?: boolean;
@@ -46,9 +49,9 @@ export function Opcion({
         borderRadius: radios.esquina,
         borderWidth: 2,
         borderColor: marcada ? paleta.texto : paleta.fondo,
-        backgroundColor: marcada ? paleta.primarioSuave : paleta.superficie,
+        backgroundColor: paleta.superficie,
         boxShadow: marcada ? undefined : sombras.tarjeta,
-        opacity: deshabilitada ? 0.5 : pressed ? 0.85 : 1,
+        opacity: deshabilitada || atenuada ? 0.5 : pressed ? 0.85 : 1,
       })}
     >
       {rol === "radio" && !compacta ? (
@@ -58,25 +61,25 @@ export function Opcion({
             height: 22,
             borderRadius: radios.redondo,
             borderWidth: 2,
-            borderColor: marcada ? paleta.texto : paleta.fondo,
+            borderColor: marcada ? paleta.acento : paleta.fondo,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           {marcada ? (
-            <View style={{ width: 10, height: 10, borderRadius: radios.redondo, backgroundColor: paleta.texto }} />
+            <View style={{ width: 10, height: 10, borderRadius: radios.redondo, backgroundColor: paleta.acento }} />
           ) : null}
         </View>
       ) : null}
       <View style={{ flex: compacta ? undefined : 1, gap: 2 }}>
         <Texto
-          color={marcada ? "acento" : "texto"}
+          color="texto"
           style={{ fontWeight: "700", textAlign: compacta ? "center" : "left" }}
         >
           {titulo}
         </Texto>
         {detalle ? (
-          <Texto variante="pequeno" color="textoSuave">
+          <Texto variante="pequeno" color="texto" style={{ fontWeight: "400" }}>
             {detalle}
           </Texto>
         ) : null}

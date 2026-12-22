@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { View } from "react-native";
 
+import { Pildora } from "@/componentes/Pildora";
 import { Tarjeta } from "@/componentes/Tarjeta";
 import { Texto } from "@/componentes/Texto";
 import { useTema } from "@/tema/useTema";
@@ -27,7 +28,7 @@ export function Horario({
   const { paleta, espaciado, radios } = useTema();
 
   return (
-    <Tarjeta style={{ padding: 0, gap: 0, overflow: "hidden" }}>
+    <Tarjeta tono="marcada" style={{ padding: 0, gap: 0, overflow: "hidden" }}>
       {filas.map((fila) => {
         const actual = fila.estado === "actual";
         const hecha = fila.estado === "hecha";
@@ -45,15 +46,13 @@ export function Horario({
               gap: espaciado.m,
               paddingVertical: espaciado.m,
               paddingHorizontal: espaciado.m,
-              borderBottomWidth: 1,
-              borderBottomColor: paleta.borde,
               backgroundColor: actual ? paleta.primarioSuave : "transparent",
               opacity: hecha ? 0.55 : 1,
             }}
           >
             <Texto
               variante="pequeno"
-              color={actual ? "sobrePrimarioSuave" : "textoSuave"}
+              color={actual ? "sobrePrimarioSuave" : "texto"}
               style={{ width: 48, fontWeight: "700", fontVariant: ["tabular-nums"] }}
             >
               {fila.inicio}
@@ -64,7 +63,7 @@ export function Horario({
                 height: 12,
                 borderRadius: radios.redondo,
                 borderWidth: 2,
-                borderColor: hecha || actual ? paleta.texto : paleta.bordeFuerte,
+                borderColor: hecha || actual ? paleta.texto : paleta.fondo,
                 backgroundColor: actual ? paleta.acento : hecha ? paleta.texto : "transparent",
               }}
             />
@@ -75,18 +74,8 @@ export function Horario({
               >
                 {fila.nombre}
               </Texto>
-              <Texto variante="pequeno" color="textoSuave" style={{ fontVariant: ["tabular-nums"] }}>
-                {fila.etiquetaEstado
-                  ? `${fila.inicio}–${fila.fin} · ${fila.etiquetaEstado}`
-                  : `${fila.inicio}–${fila.fin}`}
-              </Texto>
             </View>
-            <Texto
-              color={actual ? "sobrePrimarioSuave" : "texto"}
-              style={{ fontWeight: "700", fontVariant: ["tabular-nums"] }}
-            >
-              {fila.minutos}
-            </Texto>
+            <Pildora texto={fila.minutos} />
           </View>
         );
       })}
@@ -98,13 +87,11 @@ export function Horario({
           gap: espaciado.m,
           paddingVertical: espaciado.m,
           paddingHorizontal: espaciado.m,
-          backgroundColor: paleta.superficieAlterna,
+          backgroundColor: paleta.acento,
         }}
       >
-        <Texto style={{ fontWeight: "700" }}>{textoSalida}</Texto>
-        <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
-          {horaSalida}
-        </Texto>
+        <Texto color="sobreAcento" style={{ fontWeight: "700" }}>{textoSalida}</Texto>
+        <Pildora conBorde grande texto={horaSalida} />
       </View>
     </Tarjeta>
   );

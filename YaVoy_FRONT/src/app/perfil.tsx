@@ -8,12 +8,17 @@ import { armarFilasPerfil, type FilaPerfil, validarEdicion } from "@/calculo/per
 import { Boton } from "@/componentes/Boton";
 import { CampoTexto } from "@/componentes/CampoTexto";
 import { Contenido } from "@/componentes/Contenido";
-import { Encabezado } from "@/componentes/Encabezado";
+import { BotonVolver, Encabezado } from "@/componentes/Encabezado";
+import { IconoMas } from "@/componentes/IconoMas";
 import { Mensaje } from "@/componentes/Mensaje";
+import { Pildora } from "@/componentes/Pildora";
+import { SeccionAjustes } from "@/componentes/SeccionAjustes";
+import { SeccionDestinos } from "@/componentes/SeccionDestinos";
 import { Tarjeta } from "@/componentes/Tarjeta";
 import { CampoMinutos } from "@/componentes/CampoMinutos";
 import { Pantalla } from "@/componentes/Pantalla";
 import { Texto } from "@/componentes/Texto";
+import { TituloSeccion } from "@/componentes/TituloSeccion";
 import { abrirBase } from "@/datos/abrirBase";
 import { crearRepositorio } from "@/datos/repositorio";
 import type { Medicion } from "@/datos/tipos";
@@ -182,9 +187,11 @@ export default function Perfil() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla izquierda={<BotonVolver alVolver={volver} texto={textos.perfil.volver} />}>
       <Contenido>
-        <Encabezado alVolver={volver} textoVolver={textos.perfil.volver} titulo={textos.perfil.titulo} />
+        <Encabezado titulo={textos.perfil.titulo} />
+
+        <TituloSeccion texto={textos.perfil.seccionTareas} />
 
         {filas && filas.length === 0 ? <Mensaje tono="info" texto={textos.perfil.vacio} /> : null}
 
@@ -192,23 +199,17 @@ export default function Perfil() {
           {(filas ?? []).map((fila) => {
             const editando = editandoId === fila.id;
             return (
-              <Tarjeta key={fila.id} tono={editando ? "marcada" : "normal"} style={{ gap: espaciado.m }}>
+              <Tarjeta key={fila.id} tono="marcada" style={{ gap: espaciado.m }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espaciado.s }}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Texto variante="subtitulo">{fila.nombre}</Texto>
                     {fila.diferencia ? (
-                      <Texto variante="pequeno" color="textoSuave">
+                      <Texto variante="pequeno" color="texto">
                         {textoDiferencia(fila.diferencia)}
-                      </Texto>
-                    ) : fila.predefinida ? (
-                      <Texto variante="pequeno" color="textoSuave">
-                        {textos.perfil.predefinida}
                       </Texto>
                     ) : null}
                   </View>
-                  <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
-                    {interpolar(textos.perfil.minutos, { n: fila.pesimistaMin })}
-                  </Texto>
+                  <Pildora texto={interpolar(textos.perfil.minutos, { n: fila.pesimistaMin })} />
                   {editando ? null : (
                     <Boton
                       compacto
@@ -250,12 +251,12 @@ export default function Perfil() {
                     />
 
                     {confirmandoBorrar ? (
-                      <View style={{ gap: espaciado.m, backgroundColor: paleta.errorSuave, borderRadius: radios.esquina, padding: espaciado.m }}>
+                      <View style={{ gap: espaciado.m, backgroundColor: paleta.superficie, borderWidth: 2, borderColor: paleta.rojoMarca, borderRadius: radios.esquina, padding: espaciado.m }}>
                         <View style={{ gap: espaciado.xs }}>
-                          <Texto style={{ fontWeight: "700" }}>
+                          <Texto color="rojoMarca" style={{ fontWeight: "700" }}>
                             {interpolar(textos.perfil.confirmarBorrar, { nombre: fila.nombre })}
                           </Texto>
-                          <Texto variante="pequeno" color="textoSuave">
+                          <Texto variante="pequeno" color="rojoMarca">
                             {textos.perfil.avisoBorrar}
                           </Texto>
                         </View>
@@ -269,7 +270,7 @@ export default function Perfil() {
                           </View>
                           <View style={{ flex: 1 }}>
                             <Boton
-                              variante="peligro"
+                              variante="rojo"
                               titulo={textos.general.borrar}
                               deshabilitado={guardando}
                               onPress={() => borrar(fila)}
@@ -279,22 +280,16 @@ export default function Perfil() {
                       </View>
                     ) : (
                       <View style={{ gap: espaciado.s }}>
-                        <View style={{ flexDirection: "row", gap: espaciado.s }}>
-                          <View style={{ flex: 1 }}>
-                            <Boton variante="contorno" titulo={textos.general.cancelar} onPress={cerrarEdicion} />
-                          </View>
-                          <View style={{ flex: 1 }}>
-                            <Boton
-                              titulo={textos.general.guardar}
-                              deshabilitado={guardando}
-                              onPress={() => guardar(fila)}
-                            />
-                          </View>
-                        </View>
+                        <Boton
+                          titulo={textos.general.guardar}
+                          alto
+                          deshabilitado={guardando}
+                          onPress={() => guardar(fila)}
+                        />
+                        <Boton variante="rojo" titulo={textos.general.cancelar} onPress={cerrarEdicion} />
                         {fila.predefinida ? null : (
                           <Boton
-                            compacto
-                            variante="peligro"
+                            variante="rojo"
                             titulo={textos.general.borrar}
                             deshabilitado={guardando}
                             onPress={() => setConfirmandoBorrar(true)}
@@ -310,7 +305,7 @@ export default function Perfil() {
         </View>
 
         {filas === null ? null : alta ? (
-          <Tarjeta tono="marcada" style={{ gap: espaciado.l }}>
+          <Tarjeta tono="marcada" style={{ gap: espaciado.l, padding: espaciado.l }}>
             <Texto variante="subtitulo">{textos.asistente.tareasNuevaTitulo}</Texto>
             <CampoTexto
               etiqueta={textos.perfil.nombre}
@@ -335,20 +330,25 @@ export default function Perfil() {
                   : undefined
               }
             />
-            <View style={{ flexDirection: "row", gap: espaciado.s }}>
-              <View style={{ flex: 1 }}>
-                <Boton variante="contorno" titulo={textos.general.cancelar} onPress={cerrarAlta} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Boton titulo={textos.general.guardar} deshabilitado={guardando} onPress={crear} />
-              </View>
+            <View style={{ gap: espaciado.s }}>
+              <Boton titulo={textos.general.guardar} alto deshabilitado={guardando} onPress={crear} />
+              <Boton variante="rojo" titulo={textos.general.cancelar} onPress={cerrarAlta} deshabilitado={guardando} />
             </View>
           </Tarjeta>
         ) : (
-          <Boton variante="texto" titulo={`+ ${textos.asistente.tareasCrear}`} onPress={abrirAlta} />
+          <Boton
+            variante="contorno"
+            titulo={textos.asistente.tareasCrear}
+            icono={<IconoMas />}
+            onPress={abrirAlta}
+            deshabilitado={guardando}
+          />
         )}
 
         {aviso ? <Mensaje texto={aviso} /> : null}
+
+        <SeccionAjustes />
+        <SeccionDestinos />
       </Contenido>
     </Pantalla>
   );

@@ -5,9 +5,12 @@ import { Texto } from "@/componentes/Texto";
 import type { Paleta } from "@/tema/paleta";
 import { useTema } from "@/tema/useTema";
 
-const TONOS: Record<"error" | "atencion" | "info", { fondo: keyof Paleta; texto: keyof Paleta }> = {
-  error: { fondo: "errorSuave", texto: "error" },
-  atencion: { fondo: "acentoSuave", texto: "sobreAcentoSuave" },
+const TONOS: Record<
+  "error" | "atencion" | "info",
+  { fondo: keyof Paleta; texto: keyof Paleta; borde?: keyof Paleta }
+> = {
+  error: { fondo: "superficie", texto: "rojoMarca", borde: "rojoMarca" },
+  atencion: { fondo: "superficie", texto: "naranja", borde: "naranja" },
   info: { fondo: "secundarioSuave", texto: "sobreSecundarioSuave" },
 };
 
@@ -26,6 +29,8 @@ export function Mensaje({
       style={{
         backgroundColor: paleta[colores.fondo],
         borderRadius: radios.esquina,
+        borderWidth: colores.borde ? 2 : 0,
+        borderColor: colores.borde ? paleta[colores.borde] : "transparent",
         paddingVertical: espaciado.s + espaciado.xs,
         paddingHorizontal: espaciado.m,
       }}

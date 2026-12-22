@@ -96,22 +96,7 @@ export default function Inicio() {
         </Texto>
         <View style={{ gap: espaciado.s, marginTop: espaciado.m }}>
           <Boton grande titulo={t.crearPlan} onPress={() => router.push("/plan/hora")} />
-          <View style={{ flexDirection: "row", gap: espaciado.s }}>
-            <View style={{ flex: 1 }}>
-              <Boton
-                variante="contorno"
-                titulo={textos.perfil.abrir}
-                onPress={() => router.push("/perfil")}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Boton
-                variante="contorno"
-                titulo={textos.ajustes.abrir}
-                onPress={() => router.push("/ajustes")}
-              />
-            </View>
-          </View>
+          <Boton variante="contorno" titulo={textos.perfil.abrir} onPress={() => router.push("/perfil")} />
         </View>
       </Contenido>
     </Pantalla>

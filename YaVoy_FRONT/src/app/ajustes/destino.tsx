@@ -86,7 +86,7 @@ export default function FormularioDestino() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace("/ajustes");
+      router.replace("/perfil");
     }
   }
 
@@ -125,7 +125,7 @@ export default function FormularioDestino() {
 
         {estado === "listo" ? (
           <>
-            <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+            <Tarjeta tono="marcada" style={{ gap: espaciado.l, padding: espaciado.l }}>
               <CampoTexto
                 etiqueta={textos.ajustes.destinoNombre}
                 valor={nombre}

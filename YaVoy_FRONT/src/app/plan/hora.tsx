@@ -109,6 +109,7 @@ export default function PasoHora() {
 
             <Boton
               titulo={textos.general.siguiente}
+              alto
               deshabilitado={!resultado?.ok}
               onPress={siguiente}
             />

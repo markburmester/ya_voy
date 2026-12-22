@@ -1,9 +1,20 @@
-import { buscarDestinoEnCasa, DESTINO_EN_CASA, quitarDestinoEnCasa } from '@/calculo/pasoDestino';
+import { buscarDestinoEnCasa, DESTINO_EN_CASA, esDestinoEnCasa, quitarDestinoEnCasa } from '@/calculo/pasoDestino';
 import type { Destino } from '@/datos/tipos';
 
 function destino(id: number, nombre: string, trayectoMin: number, colchonMin: number): Destino {
   return { id, nombre, trayectoMin, colchonMin };
 }
+
+describe('esDestinoEnCasa', () => {
+  it('reconoce «En casa» con trayecto 0 y colchón 0, sin mirar mayúsculas ni espacios', () => {
+    expect(esDestinoEnCasa({ nombre: ' en CASA ', trayectoMin: 0, colchonMin: 0 })).toBe(true);
+  });
+
+  it('no lo reconoce con otro nombre o con minutos', () => {
+    expect(esDestinoEnCasa({ nombre: 'Peruano', trayectoMin: 0, colchonMin: 0 })).toBe(false);
+    expect(esDestinoEnCasa({ nombre: 'En casa', trayectoMin: 5, colchonMin: 0 })).toBe(false);
+  });
+});
 
 describe('buscarDestinoEnCasa', () => {
   it('devuelve null con la lista vacía', () => {

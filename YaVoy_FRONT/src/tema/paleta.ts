@@ -23,6 +23,8 @@ export type Paleta = {
   exito: string;
   error: string;
   errorSuave: string;
+  rojoMarca: string;
+  naranja: string;
 };
 
 export type EsquemaColor = "light" | "dark";
@@ -30,8 +32,8 @@ export type EsquemaColor = "light" | "dark";
 // Colores de la marca: amarillo de los rayos, ámbar, tinta negra pura y el azul del pantalón.
 // El fondo de todas las pantallas es la imagen de rayos amarillos y ámbar; `fondo` es su
 // color base. `texto` y `textoSuave` se leen sobre los dos tonos de los rayos (ámbar
-// #FFB000). El rojo del personaje se queda
-// en las ilustraciones: en la interfaz el rojo (error) solo marca errores y acciones
+// #FFB000). El rojo del personaje (`rojoMarca`, el del icono) se usa en los botones de
+// cancelar y borrar y en los mensajes de error (`naranja` en los de atención); `error` marca errores y acciones
 // destructivas.
 export const paletaClara: Paleta = {
   fondo: "#FFC914",
@@ -58,6 +60,8 @@ export const paletaClara: Paleta = {
   exito: "#15803D",
   error: "#C8261B",
   errorSuave: "#FDECEA",
+  rojoMarca: "#F0323C",
+  naranja: "#E06A00",
 };
 
 export const paletaOscura: Paleta = {
@@ -85,6 +89,8 @@ export const paletaOscura: Paleta = {
   exito: "#5FD98A",
   error: "#FF8A80",
   errorSuave: "#3B1E25",
+  rojoMarca: "#F0323C",
+  naranja: "#FFA552",
 };
 
 export function elegirPaleta(esquema: EsquemaColor | null | undefined): Paleta {

@@ -15,6 +15,7 @@ import { Boton } from '@/componentes/Boton';
 import { CampoTexto } from '@/componentes/CampoTexto';
 import { Contenido } from '@/componentes/Contenido';
 import { Encabezado } from '@/componentes/Encabezado';
+import { IconoMas } from '@/componentes/IconoMas';
 import { Mensaje } from '@/componentes/Mensaje';
 import { Opcion } from '@/componentes/Opcion';
 import { Tarjeta } from '@/componentes/Tarjeta';
@@ -186,8 +187,8 @@ export default function PasoDestino() {
             <View style={{ gap: espaciado.s }}>
               <Opcion
                 titulo={t.destinoEnCasa}
-                detalle={t.destinoEnCasaDetalle}
                 marcada={elegido === 'casa'}
+                atenuada={elegido !== null && elegido !== 'casa'}
                 deshabilitada={ocupado}
                 onPress={() => setElegido('casa')}
               />
@@ -200,27 +201,32 @@ export default function PasoDestino() {
                     colchon: destino.colchonMin,
                   })}
                   marcada={destino.id === elegido}
+                  atenuada={elegido !== null && destino.id !== elegido}
                   deshabilitada={ocupado}
                   onPress={() => setElegido(destino.id)}
                 />
               ))}
+            </View>
+            <View style={{ gap: espaciado.s }}>
               <Boton
-                titulo={`+ ${t.destinoAnadir}`}
-                variante="texto"
+                titulo={t.destinoNuevo}
+                variante="contorno"
+                icono={<IconoMas />}
                 onPress={abrirFormulario}
                 deshabilitado={ocupado}
               />
+              <Boton
+                titulo={textos.general.siguiente}
+                alto
+                deshabilitado={elegido === null || ocupado}
+                onPress={siguiente}
+              />
             </View>
-            <Boton
-              titulo={textos.general.siguiente}
-              deshabilitado={elegido === null || ocupado}
-              onPress={siguiente}
-            />
           </>
         ) : null}
 
         {estado === 'listo' && vista === 'formulario' ? (
-          <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+          <Tarjeta tono="marcada" style={{ gap: espaciado.l, padding: espaciado.l }}>
             <Texto variante="subtitulo">{textos.ajustes.destinoNuevo}</Texto>
             <CampoTexto
               etiqueta={textos.ajustes.destinoNombre}
@@ -233,26 +239,21 @@ export default function PasoDestino() {
               error={errores.nombre ? textos.ajustes.errorNombreVacio : undefined}
             />
 
-            <View style={{ gap: espaciado.xs }}>
-              <CampoMinutos
-                etiqueta={textos.ajustes.destinoTrayecto}
-                valor={trayecto}
-                onCambio={(texto) => {
-                  setTrayecto(texto);
-                  setErrores((e) => ({ ...e, trayectoMin: undefined }));
-                  setAviso(null);
-                }}
-                rango={RANGOS.trayectoMin}
-                error={
-                  errores.trayectoMin
-                    ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
-                    : undefined
-                }
-              />
-              <Texto variante="pequeno" color="textoSuave">
-                {textos.ajustes.destinoTrayectoAyuda}
-              </Texto>
-            </View>
+            <CampoMinutos
+              etiqueta={textos.ajustes.destinoTrayecto}
+              valor={trayecto}
+              onCambio={(texto) => {
+                setTrayecto(texto);
+                setErrores((e) => ({ ...e, trayectoMin: undefined }));
+                setAviso(null);
+              }}
+              rango={RANGOS.trayectoMin}
+              error={
+                errores.trayectoMin
+                  ? textoErrorMinutos(errores.trayectoMin, RANGOS.trayectoMin)
+                  : undefined
+              }
+            />
 
             <View style={{ gap: espaciado.xs }}>
               <CampoMinutos
@@ -270,25 +271,27 @@ export default function PasoDestino() {
                     : undefined
                 }
               />
-              <Texto variante="pequeno" color="textoSuave">
+              <Texto variante="pequeno" color="texto">
                 {textos.ajustes.destinoColchonAyuda}
               </Texto>
             </View>
 
-            <View style={{ gap: espaciado.s }}>
-              <Boton
-                titulo={t.destinoGuardarYElegir}
-                deshabilitado={ocupado}
-                onPress={guardarYElegir}
-              />
-              <Boton
-                titulo={textos.general.cancelar}
-                variante="contorno"
-                deshabilitado={ocupado}
-                onPress={cancelarFormulario}
-              />
-            </View>
+            <Boton
+              titulo={textos.general.cancelar}
+              variante="rojo"
+              deshabilitado={ocupado}
+              onPress={cancelarFormulario}
+            />
           </Tarjeta>
+        ) : null}
+
+        {estado === 'listo' && vista === 'formulario' ? (
+          <Boton
+            titulo={textos.general.siguiente}
+            alto
+            deshabilitado={ocupado}
+            onPress={guardarYElegir}
+          />
         ) : null}
 
         {aviso ? <Mensaje texto={aviso} /> : null}

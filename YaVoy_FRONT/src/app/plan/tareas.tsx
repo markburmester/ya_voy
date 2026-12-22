@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import { useBorrador } from '@/asistente/BorradorContexto';
 import { NUM_MEDICIONES } from '@/calculo/estimacion';
-import { buscarDestinoEnCasa } from '@/calculo/pasoDestino';
 import { MINUTOS_MAX, MINUTOS_MIN } from '@/calculo/minutosOnboarding';
 import { armarFilasPerfil, type FilaPerfil, validarEdicion } from '@/calculo/perfil';
 import {
@@ -20,6 +19,9 @@ import { Boton } from '@/componentes/Boton';
 import { CampoTexto } from '@/componentes/CampoTexto';
 import { Contenido } from '@/componentes/Contenido';
 import { Encabezado } from '@/componentes/Encabezado';
+import { IconoFlecha } from '@/componentes/IconoFlecha';
+import { IconoMas } from '@/componentes/IconoMas';
+import { Pildora } from '@/componentes/Pildora';
 import { Mensaje } from '@/componentes/Mensaje';
 import { Opcion } from '@/componentes/Opcion';
 import { Tarjeta } from '@/componentes/Tarjeta';
@@ -36,17 +38,14 @@ import { useTema } from '@/tema/useTema';
 type Estado = 'cargando' | 'listo' | 'errorCarga';
 type ErroresAlta = { nombre?: boolean; minutos?: boolean };
 
-async function cargarFilas(destinoId: number | null): Promise<{ filas: FilaPerfil[]; enCasa: boolean }> {
+async function cargarFilas(): Promise<FilaPerfil[]> {
   const repo = crearRepositorio(await abrirBase());
-  const destino = destinoId === null ? null : await repo.destinos.obtener(destinoId);
-  // Con «Quedo en casa» no hay que salir: la pregunta habla del plan, no de salir.
-  const enCasa = destino !== null && buscarDestinoEnCasa([destino]) !== null;
   const tareas = await repo.tareas.listar();
   const medicionesPorTarea = new Map<number, Medicion[]>();
   for (const tarea of tareas) {
     medicionesPorTarea.set(tarea.id, await repo.mediciones.ultimas(tarea.id, NUM_MEDICIONES));
   }
-  return { filas: armarFilasPerfil(tareas, medicionesPorTarea), enCasa };
+  return armarFilasPerfil(tareas, medicionesPorTarea);
 }
 
 export default function PasoTareas() {
@@ -55,8 +54,6 @@ export default function PasoTareas() {
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
   const [tareasGuardadas] = useState(() => borrador.tareas);
-  const [destinoId] = useState(() => borrador.destinoId);
-  const [enCasa, setEnCasa] = useState(false);
 
   const [estado, setEstado] = useState<Estado>('cargando');
   const [filas, setFilas] = useState<FilaPerfil[]>([]);
@@ -70,13 +67,12 @@ export default function PasoTareas() {
 
   useEffect(() => {
     let vigente = true;
-    cargarFilas(destinoId)
-      .then(({ filas: lista, enCasa: quedaEnCasa }) => {
+    cargarFilas()
+      .then((lista) => {
         if (!vigente) {
           return;
         }
         setFilas(lista);
-        setEnCasa(quedaEnCasa);
         setElegidas(
           restaurarElegidas(
             tareasGuardadas,
@@ -94,7 +90,7 @@ export default function PasoTareas() {
     return () => {
       vigente = false;
     };
-  }, [tareasGuardadas, destinoId]);
+  }, [tareasGuardadas]);
 
   const ordenPorDefecto = filas.map((fila) => fila.id);
   const disponibles = filas.filter((fila) => !elegidas.includes(fila.id));
@@ -159,7 +155,7 @@ export default function PasoTareas() {
       return;
     }
     try {
-      const { filas: lista } = await cargarFilas(destinoId);
+      const lista = await cargarFilas();
       setFilas(lista);
       fijar(
         marcarTarea(
@@ -186,11 +182,17 @@ export default function PasoTareas() {
   }
 
   const botonCrear = alta ? null : (
-    <Boton variante="texto" titulo={`+ ${t.tareasCrear}`} onPress={abrirAlta} deshabilitado={ocupado} />
+    <Boton
+      variante="contorno"
+      titulo={t.tareasCrear}
+      icono={<IconoMas />}
+      onPress={abrirAlta}
+      deshabilitado={ocupado}
+    />
   );
 
   const formularioAlta = alta ? (
-    <Tarjeta style={{ gap: espaciado.l, padding: espaciado.l }}>
+    <Tarjeta tono="marcada" style={{ gap: espaciado.l, padding: espaciado.l }}>
       <Texto variante="subtitulo">{t.tareasNuevaTitulo}</Texto>
       <CampoTexto
         etiqueta={t.tareasNombre}
@@ -216,9 +218,9 @@ export default function PasoTareas() {
         }
       />
       <View style={{ gap: espaciado.s }}>
-        <Boton titulo={t.tareasCrearYAnadir} onPress={crearYAnadir} deshabilitado={ocupado} />
+        <Boton titulo={t.tareasCrearYAnadir} alto onPress={crearYAnadir} deshabilitado={ocupado} />
         <Boton
-          variante="contorno"
+          variante="rojo"
           titulo={textos.general.cancelar}
           onPress={cerrarAlta}
           deshabilitado={ocupado}
@@ -229,9 +231,7 @@ export default function PasoTareas() {
 
   function minutos(n: number) {
     return (
-      <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ['tabular-nums'] }}>
-        {interpolar(t.tareasMinutos, { n })}
-      </Texto>
+      <Pildora texto={interpolar(t.tareasMinutos, { n })} />
     );
   }
 
@@ -242,41 +242,25 @@ export default function PasoTareas() {
           alVolver={volver}
           paso={{ actual: 3, total: 4 }}
           antetitulo={"\u00A0"}
-          titulo={sinTareas ? undefined : enCasa ? t.tareasPreguntaEnCasa : t.tareasPregunta}
+          titulo={sinTareas ? undefined : t.tareasPregunta}
         />
 
         {estado === 'errorCarga' ? <Mensaje texto={t.tareasErrorCargar} /> : null}
 
         {estado === 'listo' ? (
           <>
-            {sinTareas ? (
+            {alta ? null : sinTareas ? (
               <Mensaje tono="info" texto={t.tareasSinTareas} />
             ) : (
               <>
                 <View style={{ gap: espaciado.s }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <Texto variante="etiqueta">{t.tareasTuPlan}</Texto>
-                    {elegidas.length > 0 ? (
-                      <Texto variante="pequeno" color="enfasis" style={{ fontWeight: '700' }}>
-                        {interpolar(t.tareasTotal, { n: total })}
-                      </Texto>
-                    ) : null}
-                  </View>
-                  {elegidas.length === 0 ? (
-                    <View
-                      style={{
-                        borderWidth: 1.5,
-                        borderStyle: 'dashed',
-                        borderColor: paleta.bordeFuerte,
-                        borderRadius: radios.esquina,
-                        padding: espaciado.l,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Texto color="textoSuave" style={{ textAlign: 'center' }}>
-                        {t.tareasVacioPlan}
-                      </Texto>
+                  {elegidas.length > 0 ? (
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Pildora conBorde texto={interpolar(t.tareasTotal, { n: total })} />
                     </View>
+                  ) : null}
+                  {elegidas.length === 0 ? (
+                    <Texto style={{ textAlign: 'center', fontWeight: '700' }}>{t.tareasVacioPlan}</Texto>
                   ) : null}
                   {elegidas.map((id, indice) => {
                     const fila = filas.find((candidata) => candidata.id === id);
@@ -306,7 +290,7 @@ export default function PasoTareas() {
                           <View style={{ flex: 1, gap: 2 }}>
                             <Texto variante="subtitulo">{fila.nombre}</Texto>
                             {fila.diferencia ? (
-                              <Texto variante="pequeno" color="textoSuave">
+                              <Texto variante="pequeno" color="texto">
                                 {textoDiferencia(fila.diferencia)}
                               </Texto>
                             ) : null}
@@ -317,8 +301,9 @@ export default function PasoTareas() {
                           <View style={{ flex: 1 }}>
                             <Boton
                               compacto
-                              variante="secundario"
-                              titulo={`↑ ${t.tareasSubir}`}
+                              variante="mas"
+                              titulo={t.tareasSubir}
+                              icono={<IconoFlecha sentido="arriba" />}
                               etiquetaAccesible={interpolar(t.tareasSubirA, { nombre: fila.nombre })}
                               deshabilitado={indice === 0}
                               onPress={() => mover(id, 'arriba')}
@@ -327,8 +312,9 @@ export default function PasoTareas() {
                           <View style={{ flex: 1 }}>
                             <Boton
                               compacto
-                              variante="secundario"
-                              titulo={`↓ ${t.tareasBajar}`}
+                              variante="menos"
+                              titulo={t.tareasBajar}
+                              icono={<IconoFlecha sentido="abajo" />}
                               etiquetaAccesible={interpolar(t.tareasBajarA, { nombre: fila.nombre })}
                               deshabilitado={ultima}
                               onPress={() => mover(id, 'abajo')}
@@ -337,7 +323,7 @@ export default function PasoTareas() {
                           <View style={{ flex: 1 }}>
                             <Boton
                               compacto
-                              variante="contorno"
+                              variante="rojo"
                               titulo={t.tareasQuitar}
                               etiquetaAccesible={interpolar(t.tareasQuitarA, { nombre: fila.nombre })}
                               onPress={() => fijar(quitarTarea(elegidas, id), filas)}
@@ -351,7 +337,6 @@ export default function PasoTareas() {
 
                 {disponibles.length > 0 ? (
                   <View style={{ gap: espaciado.s }}>
-                    <Texto variante="etiqueta">{t.tareasAnadir}</Texto>
                     {disponibles.map((fila) => (
                       <Opcion
                         key={fila.id}
@@ -363,23 +348,8 @@ export default function PasoTareas() {
                         onPress={() => fijar(marcarTarea(elegidas, fila.id, ordenPorDefecto), filas)}
                         derecha={
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaciado.m }}>
-                            <Texto color="textoSuave" style={{ fontVariant: ['tabular-nums'] }}>
-                              {interpolar(t.tareasMinutos, { n: fila.pesimistaMin })}
-                            </Texto>
-                            <View
-                              style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: radios.esquina,
-                                backgroundColor: paleta.primarioSuave,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ lineHeight: 22 }}>
-                                +
-                              </Texto>
-                            </View>
+                            {minutos(fila.pesimistaMin)}
+                            <IconoMas simple />
                           </View>
                         }
                       />
@@ -392,9 +362,10 @@ export default function PasoTareas() {
             {formularioAlta}
             {botonCrear}
             {aviso ? <Mensaje texto={aviso} /> : null}
-            {sinTareas ? null : (
+            {sinTareas || alta ? null : (
               <Boton
                 titulo={textos.general.siguiente}
+                alto
                 deshabilitado={elegidas.length === 0 || ocupado}
                 onPress={siguiente}
               />

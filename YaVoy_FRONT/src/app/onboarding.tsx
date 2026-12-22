@@ -10,6 +10,7 @@ import { Mensaje } from "@/componentes/Mensaje";
 import { Saltos } from "@/componentes/Saltos";
 import { Tarjeta } from "@/componentes/Tarjeta";
 import { Pantalla } from "@/componentes/Pantalla";
+import { Pildora } from "@/componentes/Pildora";
 import { Texto } from "@/componentes/Texto";
 import { abrirBase } from "@/datos/abrirBase";
 import { crearRepositorio, type Repositorio } from "@/datos/repositorio";
@@ -81,20 +82,20 @@ export default function Onboarding() {
           <Encabezado
             titulo={textos.onboarding.titulo}
             subtitulo={textos.onboarding.intro}
+            colorSubtitulo="texto"
           />
           <View style={{ gap: espaciado.s }}>
             {filas.map(({ tarea, minutos }) => (
-              <Tarjeta key={tarea.id} style={{ gap: espaciado.m }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: espaciado.s }}>
+              <Tarjeta key={tarea.id} tono="marcada" style={{ gap: espaciado.m }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: espaciado.s }}>
                   <Texto variante="subtitulo" style={{ flex: 1 }}>
                     {tarea.nombre}
                   </Texto>
-                  <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
-                    {interpolar(textos.onboarding.minutos, { n: minutos })}
-                  </Texto>
+                  <Pildora texto={interpolar(textos.onboarding.minutos, { n: minutos })} />
                 </View>
                 <Saltos
                   saltos={SALTOS}
+                  masMenos
                   bloqueado={(salto) => ajustarMinutos(minutos, salto) === minutos}
                   alPulsar={(salto) => cambiar(tarea.id, salto)}
                 />

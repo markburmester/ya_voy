@@ -224,12 +224,12 @@ export default function PasoResultado() {
           titulo={
             fase === 'horario' && resultado && vista
               ? (datos?.nombre ??
-                interpolar(t.resultadoPlan, { destino: resultado.destinoNombre, hora: vista.horaPlan }))
+                interpolar(t.resultadoLlegada, { destino: resultado.destinoNombre, hora: vista.horaPlan }))
               : undefined
           }
           subtitulo={
             fase === 'horario' && resultado && vista && datos?.nombre
-              ? interpolar(t.resultadoPlan, { destino: resultado.destinoNombre, hora: vista.horaPlan })
+              ? interpolar(t.resultadoLlegada, { destino: resultado.destinoNombre, hora: vista.horaPlan })
               : undefined
           }
         />

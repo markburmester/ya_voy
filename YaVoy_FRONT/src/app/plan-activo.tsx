@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { cancelarPlanActivo } from '@/avisos/cancelarPlan';
 import { programadorExpo } from '@/avisos/expo';
+import { esDestinoEnCasa } from '@/calculo/pasoDestino';
 import { armarPlanActivo, formatearCuentaAtras } from '@/calculo/planActivo';
 import { Boton } from '@/componentes/Boton';
 import { Contenido } from '@/componentes/Contenido';
@@ -177,10 +178,13 @@ export default function PlanActivo() {
     );
   }
 
-  const destino = interpolar(textos.asistente.resultadoPlan, {
-    destino: carga.destinoNombre,
-    hora: vista.horaPlan,
-  });
+  const destino = esDestinoEnCasa({
+    nombre: carga.destinoNombre,
+    trayectoMin: carga.trayectoMin,
+    colchonMin: carga.colchonMin,
+  })
+    ? interpolar(textos.asistente.resultadoPlanEnCasa, { hora: vista.horaPlan })
+    : interpolar(textos.asistente.resultadoPlan, { destino: carga.destinoNombre, hora: vista.horaPlan });
 
   return (
     <Pantalla>
@@ -257,13 +261,13 @@ export default function PlanActivo() {
         {cancelacion === 'errorPlan' ? <Mensaje texto={t.errorCancelar} /> : null}
 
         {cancelacion === 'confirmando' || cancelacion === 'ocupado' ? (
-          <Tarjeta style={{ gap: espaciado.m, padding: espaciado.l }}>
+          <Tarjeta tono="marcada" style={{ gap: espaciado.m, padding: espaciado.l }}>
             <Texto variante="subtitulo">{t.confirmarCancelar}</Texto>
             <View style={{ flexDirection: 'row', gap: espaciado.s }}>
               <View style={{ flex: 1 }}>
                 <Boton
                   titulo={t.noCancelar}
-                  variante="contorno"
+                  variante="primario"
                   deshabilitado={cancelacion === 'ocupado'}
                   onPress={() => setCancelacion('ninguna')}
                 />
@@ -271,7 +275,7 @@ export default function PlanActivo() {
               <View style={{ flex: 1 }}>
                 <Boton
                   titulo={t.siCancelar}
-                  variante="peligro"
+                  variante="rojo"
                   deshabilitado={cancelacion === 'ocupado'}
                   onPress={cancelarPlan}
                 />
@@ -290,7 +294,7 @@ export default function PlanActivo() {
               </View>
             ) : null}
             <View style={{ flex: 1 }}>
-              <Boton titulo={t.cancelar} variante="peligro" onPress={() => setCancelacion('confirmando')} />
+              <Boton titulo={t.cancelar} variante="rojoBorde" onPress={() => setCancelacion('confirmando')} />
             </View>
           </View>
         )}

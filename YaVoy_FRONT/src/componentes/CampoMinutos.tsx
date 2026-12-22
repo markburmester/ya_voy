@@ -73,7 +73,7 @@ export function CampoMinutos({
 
   return (
     <View style={{ gap: espaciado.s }}>
-      <Texto style={{ fontWeight: "600" }}>{etiqueta}</Texto>
+      <Texto style={{ fontWeight: "800" }}>{etiqueta}</Texto>
       <View style={{ flexDirection: "row", alignItems: "center", gap: espaciado.s }}>
         {botonPaso(pasos[0])}
         <View
@@ -82,11 +82,11 @@ export function CampoMinutos({
             flexDirection: "row",
             alignItems: "center",
             minHeight: 52,
-            borderWidth: enfocado || error ? 2 : 1,
-            borderColor: error ? paleta.error : enfocado ? paleta.enfasis : paleta.bordeFuerte,
+            borderWidth: 2,
+            borderColor: error ? paleta.error : enfocado ? paleta.enfasis : paleta.tinta,
             borderRadius: radios.esquina,
             backgroundColor: paleta.superficie,
-            paddingHorizontal: espaciado.m,
+            paddingHorizontal: espaciado.m - 1,
           }}
         >
           <TextInput
@@ -107,7 +107,7 @@ export function CampoMinutos({
               outlineWidth: 0,
             }}
           />
-          <Texto color="textoSuave" variante="pequeno">
+          <Texto color="texto" variante="pequeno">
             {textos.ajustes.unidadMinutos}
           </Texto>
         </View>
