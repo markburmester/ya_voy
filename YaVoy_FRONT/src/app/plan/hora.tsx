@@ -79,7 +79,7 @@ export default function PasoHora() {
         <Encabezado
           alVolver={volver}
           paso={{ actual: 1, total: 4 }}
-          antetitulo={t.horaTitulo}
+          antetitulo={"\u00A0"}
           titulo={hora === null ? undefined : t.horaPregunta}
         />
 

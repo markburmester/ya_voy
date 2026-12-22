@@ -145,7 +145,7 @@ export default function Revision() {
         <Encabezado
           alVolver={volver}
           textoVolver={textos.revision.atras}
-          antetitulo={plan.nombre ?? undefined}
+          antetitulo={plan.nombre ?? "\u00A0"}
           titulo={textos.revision.titulo}
           subtitulo={textos.revision.ayuda}
         />

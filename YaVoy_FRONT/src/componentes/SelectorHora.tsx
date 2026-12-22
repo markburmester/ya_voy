@@ -32,11 +32,13 @@ export function SelectorHora({
           borderRadius: radios.esquina,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: paleta.primarioSuave,
+          backgroundColor: sentido === 1 ? paleta.acento : paleta.superficie,
+          borderWidth: sentido === 1 ? 0 : 3,
+          borderColor: paleta.acento,
           opacity: pressed ? 0.75 : 1,
         })}
       >
-        <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ fontSize: 22 }}>
+        <Texto color="sobreAcento" variante="subtitulo" style={{ fontSize: 22 }}>
           {sentido === 1 ? t.horaMas : t.horaMenos}
         </Texto>
       </Pressable>
@@ -54,8 +56,8 @@ export function SelectorHora({
         gap: espaciado.m,
         backgroundColor: paleta.superficie,
         borderRadius: radios.esquina,
-        borderWidth: 1,
-        borderColor: paleta.borde,
+        borderWidth: 2,
+        borderColor: paleta.tinta,
         paddingVertical: espaciado.l,
         boxShadow: sombras.tarjeta,
       }}

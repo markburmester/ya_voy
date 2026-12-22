@@ -58,11 +58,13 @@ export function CampoMinutos({
           borderRadius: radios.esquina,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: paleta.primarioSuave,
+          backgroundColor: delta === 1 ? paleta.acento : paleta.superficie,
+          borderWidth: delta === 1 ? 0 : 3,
+          borderColor: paleta.acento,
           opacity: bloqueado ? 0.4 : pressed ? 0.75 : 1,
         })}
       >
-        <Texto color="sobrePrimarioSuave" variante="subtitulo" style={{ fontSize: 22 }}>
+        <Texto color="sobreAcento" variante="subtitulo" style={{ fontSize: 22 }}>
           {simbolo}
         </Texto>
       </Pressable>

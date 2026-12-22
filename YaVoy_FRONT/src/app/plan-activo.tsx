@@ -186,7 +186,7 @@ export default function PlanActivo() {
     <Pantalla>
       <Contenido>
         <Encabezado
-          antetitulo={plan.nombre ? destino : t.titulo}
+          antetitulo={plan.nombre ? destino : "\u00A0"}
           titulo={plan.nombre ?? destino}
         />
 

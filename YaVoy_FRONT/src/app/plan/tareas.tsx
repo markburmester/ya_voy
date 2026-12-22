@@ -241,7 +241,7 @@ export default function PasoTareas() {
         <Encabezado
           alVolver={volver}
           paso={{ actual: 3, total: 4 }}
-          antetitulo={t.tareasTitulo}
+          antetitulo={"\u00A0"}
           titulo={sinTareas ? undefined : enCasa ? t.tareasPreguntaEnCasa : t.tareasPregunta}
         />
 

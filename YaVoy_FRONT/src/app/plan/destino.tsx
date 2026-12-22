@@ -38,7 +38,7 @@ type ErroresDestino = {
 const COLCHON_INICIAL = String(COLCHON_POR_DEFECTO_MIN);
 
 export default function PasoDestino() {
-  const { espaciado, paleta } = useTema();
+  const { espaciado } = useTema();
   const router = useRouter();
   const { borrador, despachar } = useBorrador();
   const t = textos.asistente;
@@ -157,7 +157,7 @@ export default function PasoDestino() {
         <Encabezado
           alVolver={volver}
           paso={{ actual: 2, total: 4 }}
-          antetitulo={t.destinoTitulo}
+          antetitulo={"\u00A0"}
           titulo={t.destinoPregunta}
         />
 
@@ -280,11 +280,6 @@ export default function PasoDestino() {
 
         {estado === 'listo' ? (
           <View style={{ gap: espaciado.s, alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaciado.s, alignSelf: 'stretch' }}>
-              <View style={{ flex: 1, height: 1, backgroundColor: paleta.borde }} />
-              <Texto variante="etiqueta">{t.destinoO}</Texto>
-              <View style={{ flex: 1, height: 1, backgroundColor: paleta.borde }} />
-            </View>
             <View style={{ alignSelf: 'stretch' }}>
               <Boton
                 variante="contorno"

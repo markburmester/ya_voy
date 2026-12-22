@@ -14,7 +14,7 @@ const COLORES: Record<
 > = {
   primario: { fondo: "primario", texto: "sobrePrimario", borde: "tinta" },
   secundario: { fondo: "superficie", texto: "texto", borde: "tinta" },
-  contorno: { fondo: "superficie", texto: "texto", borde: "bordeFuerte" },
+  contorno: { fondo: "superficie", texto: "texto", borde: "tinta" },
   texto: { fondo: null, texto: "texto", borde: null },
   peligro: { fondo: "errorSuave", texto: "error", borde: null },
 };
@@ -58,7 +58,7 @@ export function Boton({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colores.fondo ? paleta[colores.fondo] : "transparent",
-        borderWidth: colores.borde ? (variante === "primario" || variante === "secundario" ? 2 : 1) : 0,
+        borderWidth: colores.borde ? (variante === "peligro" ? 1 : 2) : 0,
         borderColor: colores.borde ? paleta[colores.borde] : "transparent",
         boxShadow:
           variante === "secundario" && !compacto && !deshabilitado && !pressed

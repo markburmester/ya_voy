@@ -220,7 +220,7 @@ export default function PasoResultado() {
         <Encabezado
           alVolver={fase !== 'final' ? volver : undefined}
           paso={fase === 'horario' ? { actual: 4, total: 4 } : undefined}
-          antetitulo={t.resultadoTitulo}
+          antetitulo={"\u00A0"}
           titulo={
             fase === 'horario' && resultado && vista
               ? (datos?.nombre ??

@@ -45,7 +45,7 @@ export function Opcion({
         paddingHorizontal: espaciado.m - 1,
         borderRadius: radios.esquina,
         borderWidth: 2,
-        borderColor: marcada ? paleta.texto : paleta.borde,
+        borderColor: marcada ? paleta.texto : paleta.fondo,
         backgroundColor: marcada ? paleta.primarioSuave : paleta.superficie,
         boxShadow: marcada ? undefined : sombras.tarjeta,
         opacity: deshabilitada ? 0.5 : pressed ? 0.85 : 1,
@@ -58,7 +58,7 @@ export function Opcion({
             height: 22,
             borderRadius: radios.redondo,
             borderWidth: 2,
-            borderColor: marcada ? paleta.texto : paleta.bordeFuerte,
+            borderColor: marcada ? paleta.texto : paleta.fondo,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -70,7 +70,7 @@ export function Opcion({
       ) : null}
       <View style={{ flex: compacta ? undefined : 1, gap: 2 }}>
         <Texto
-          color={marcada ? "sobrePrimarioSuave" : "texto"}
+          color={marcada ? "acento" : "texto"}
           style={{ fontWeight: "700", textAlign: compacta ? "center" : "left" }}
         >
           {titulo}

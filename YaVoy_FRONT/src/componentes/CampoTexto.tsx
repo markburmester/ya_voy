@@ -19,13 +19,13 @@ export function CampoTexto({
   error?: string;
   ayuda?: string;
 }): JSX.Element {
-  const { paleta, espaciado, radios, tipografia } = useTema();
+  const { paleta, espaciado, radios, sombras, tipografia } = useTema();
   const [enfocado, setEnfocado] = useState(false);
-  const colorBorde = error ? paleta.error : enfocado ? paleta.enfasis : paleta.bordeFuerte;
+  const colorBorde = error ? paleta.error : enfocado ? paleta.enfasis : paleta.tinta;
 
   return (
     <View style={{ gap: espaciado.s }}>
-      <Texto style={{ fontWeight: "600" }}>{etiqueta}</Texto>
+      <Texto style={{ fontWeight: "800" }}>{etiqueta}</Texto>
       <TextInput
         accessibilityLabel={etiqueta}
         value={valor}
@@ -36,11 +36,12 @@ export function CampoTexto({
         onBlur={() => setEnfocado(false)}
         style={{
           minHeight: 52,
-          borderWidth: enfocado || error ? 2 : 1,
+          borderWidth: 2,
           borderColor: colorBorde,
           borderRadius: radios.esquina,
-          paddingHorizontal: espaciado.m - (enfocado || error ? 1 : 0),
+          paddingHorizontal: espaciado.m - 1,
           backgroundColor: paleta.superficie,
+          boxShadow: sombras.tarjeta,
           color: paleta.texto,
           fontSize: tipografia.cuerpo.fontSize,
           outlineWidth: 0,
