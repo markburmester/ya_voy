@@ -103,7 +103,6 @@ export const textos = {
     horaMenosMinutos: "Menos minutos",
     horaErrorPasada: "No puedes retroceder en el tiempo.",
     horaNombre: "Nombre del plan (opcional)",
-    horaNombreEjemplo: "Cena con Laura",
     horaErrorNombreLargo: "Máximo {maximo} caracteres (llevas {n})",
     horaSinHoras: "Hoy ya no quedan horas: los planes son solo para hoy. Mañana será otro día.",
     destinoTitulo: "Destino",

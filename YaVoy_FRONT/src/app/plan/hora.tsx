@@ -96,7 +96,6 @@ export default function PasoHora() {
               etiqueta={t.horaNombre}
               valor={nombre}
               onCambio={setNombre}
-              placeholder={t.horaNombreEjemplo}
               error={
                 errorNombre
                   ? interpolar(t.horaErrorNombreLargo, {
