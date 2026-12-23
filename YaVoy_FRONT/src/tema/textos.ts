@@ -9,6 +9,10 @@ export const textos = {
     siguiente: "Siguiente",
     paso: "{actual} de {total}",
   },
+  cajaTeclado: {
+    listo: "Listo",
+    cerrar: "Cerrar la caja de escritura",
+  },
   avisos: {
     preavisoTitulo: "Ojo, que se acerca",
     preavisoCuerpo: "En {min} min toca empezar a prepararte. Ve despidiéndote del sofá",

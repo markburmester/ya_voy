@@ -1,7 +1,8 @@
 import { useState, type JSX } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ajustarMinutos, type ErrorMinutos, type Rango } from "@/calculo/ajustes";
+import { EntradaTexto } from "@/componentes/EntradaTexto";
 import { Texto } from "@/componentes/Texto";
 import { interpolar, textos } from "@/tema/textos";
 import { useTema } from "@/tema/useTema";
@@ -89,22 +90,18 @@ export function CampoMinutos({
             paddingHorizontal: espaciado.m - 1,
           }}
         >
-          <TextInput
-            accessibilityLabel={etiqueta}
-            value={valor}
-            onChangeText={onCambio}
-            keyboardType="number-pad"
-            placeholderTextColor={paleta.textoSuave}
-            onFocus={() => setEnfocado(true)}
-            onBlur={() => setEnfocado(false)}
-            style={{
-              flex: 1,
-              minWidth: 0,
+          <EntradaTexto
+            etiqueta={etiqueta}
+            valor={valor}
+            onCambio={onCambio}
+            onEnfocado={setEnfocado}
+            numerico
+            estiloCaja={{ flex: 1, minWidth: 0, minHeight: 48 }}
+            estiloTexto={{
               color: paleta.texto,
               fontSize: tipografia.subtitulo.fontSize,
               fontWeight: "700",
               textAlign: "center",
-              outlineWidth: 0,
             }}
           />
           <Texto color="texto" variante="pequeno">

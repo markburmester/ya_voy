@@ -54,3 +54,17 @@ Modelo: gpt-6.1-sol | claude-sonnet-5.5
 
 - `SelectorHora` y los botones de saltos, que no usan el teclado.
 - Límite de caracteres al escribir, texto en varias líneas y pasar al campo siguiente desde la caja.
+
+## Verificación
+
+Navegador integrado con Metro en el puerto 8081: 375×812 con puntero táctil emulado (criterios 3 a 6) y tamaño de escritorio con ratón (criterio 7).
+
+1. **Compilador, tests y lint.** `npm run typecheck` y `npm run lint` terminan sin errores ni avisos; `npm test` da 36 suites y 396 tests pasados. Cumple.
+2. **Posición.** Los cuatro casos de `__tests__/calculo/cajaTeclado.test.ts` pasan. Cumple.
+3. **Nombre del plan.** Al tocar el campo se abre la caja abajo, con el foco y el `placeholder` «Cena con Laura». Al escribir «Cena con Ana», el campo de la pantalla muestra lo mismo. ✓ la cierra y el campo conserva el texto. Cumple.
+4. **Tocar fuera.** Tocar sobre «Siguiente» cierra la caja, la ruta sigue siendo `/plan/hora` y el campo conserva «Cena con Ana». Al reabrir y escribir « y Leo» queda «Cena con Ana y Leo». Cumple.
+5. **Minutos.** En `/perfil`, «Preaviso» abre la caja con 10 y `inputmode` `numeric`. Al escribir 999 el campo lo muestra; con 25 e Intro la caja se cierra y el campo queda en 25; después, + lo pasa a 26. No se pulsó −, cuyo código no cambia. Cumple.
+6. **Encima del teclado.** Se simuló el teclado reduciendo `visualViewport` de 812 a 512 px: la entrada pasó de terminar en 804 a 504, con la caja apoyada en 512. Cumple.
+7. **Con ratón.** El campo sigue siendo un `input`, se escribe «Cine» en él y no aparece la caja. Cumple.
+
+Limitación: el navegador no demuestra lo propio de Android: la posición con el teclado real, que se abra solo al enfocar, el botón atrás y el cierre al ocultarse el teclado. No se han probado en un móvil.

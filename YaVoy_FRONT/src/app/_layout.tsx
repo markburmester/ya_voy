@@ -6,6 +6,7 @@ import { useEffect } from "react";
 
 import { fuenteRespuestasExpo } from "@/avisos/expo";
 import { seguirRespuestasDeAviso } from "@/avisos/respuestaAviso";
+import { CajaTecladoProveedor } from "@/componentes/CajaTeclado";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -33,7 +34,9 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <CajaTecladoProveedor>
+        <Stack screenOptions={{ headerShown: false }} />
+      </CajaTecladoProveedor>
     </>
   );
 }

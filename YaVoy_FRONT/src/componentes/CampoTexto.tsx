@@ -1,6 +1,7 @@
 import { useState, type JSX } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 
+import { EntradaTexto } from "@/componentes/EntradaTexto";
 import { Texto } from "@/componentes/Texto";
 import { useTema } from "@/tema/useTema";
 
@@ -26,15 +27,13 @@ export function CampoTexto({
   return (
     <View style={{ gap: espaciado.s }}>
       <Texto style={{ fontWeight: "800" }}>{etiqueta}</Texto>
-      <TextInput
-        accessibilityLabel={etiqueta}
-        value={valor}
-        onChangeText={onCambio}
+      <EntradaTexto
+        etiqueta={etiqueta}
+        valor={valor}
+        onCambio={onCambio}
+        onEnfocado={setEnfocado}
         placeholder={placeholder}
-        placeholderTextColor={paleta.textoSuave}
-        onFocus={() => setEnfocado(true)}
-        onBlur={() => setEnfocado(false)}
-        style={{
+        estiloCaja={{
           minHeight: 52,
           borderWidth: 2,
           borderColor: colorBorde,
@@ -42,10 +41,8 @@ export function CampoTexto({
           paddingHorizontal: espaciado.m - 1,
           backgroundColor: paleta.superficie,
           boxShadow: sombras.tarjeta,
-          color: paleta.texto,
-          fontSize: tipografia.cuerpo.fontSize,
-          outlineWidth: 0,
         }}
+        estiloTexto={{ color: paleta.texto, fontSize: tipografia.cuerpo.fontSize }}
       />
       {error ? (
         <Texto variante="pequeno" color="error">
