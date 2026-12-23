@@ -48,8 +48,8 @@ export function Opcion({
         paddingHorizontal: espaciado.m - 1,
         borderRadius: radios.esquina,
         borderWidth: 2,
-        borderColor: marcada ? paleta.texto : paleta.fondo,
-        backgroundColor: paleta.superficie,
+        borderColor: marcada ? (compacta ? paleta.acento : paleta.texto) : paleta.fondo,
+        backgroundColor: marcada && compacta ? paleta.acento : paleta.superficie,
         boxShadow: marcada ? undefined : sombras.tarjeta,
         opacity: deshabilitada || atenuada ? 0.5 : pressed ? 0.85 : 1,
       })}

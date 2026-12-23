@@ -23,6 +23,7 @@ import { Saltos } from "@/componentes/Saltos";
 import { Tarjeta } from "@/componentes/Tarjeta";
 import { CampoMinutos, textoErrorMinutos } from "@/componentes/CampoMinutos";
 import { Pantalla } from "@/componentes/Pantalla";
+import { Pildora } from "@/componentes/Pildora";
 import { Texto } from "@/componentes/Texto";
 import { abrirBase } from "@/datos/abrirBase";
 import { crearRepositorio, type Repositorio } from "@/datos/repositorio";
@@ -149,6 +150,7 @@ export default function Revision() {
           antetitulo={plan.nombre ?? "\u00A0"}
           titulo={textos.revision.titulo}
           subtitulo={textos.revision.ayuda}
+          colorSubtitulo="texto"
         />
 
         <View style={{ gap: espaciado.s }}>
@@ -157,30 +159,27 @@ export default function Revision() {
             const editando = editado !== undefined;
             const cambiada = editando && editado !== tarea.duracionMin;
             return (
-              <Tarjeta key={tarea.tareaId} tono={editando ? "marcada" : "normal"} style={{ gap: espaciado.m }}>
+              <Tarjeta key={tarea.tareaId} tono="marcada" style={{ gap: espaciado.m }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espaciado.s }}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Texto variante="subtitulo">{tarea.nombre}</Texto>
-                    {editando ? (
-                      <Texto variante="pequeno" color={cambiada ? "enfasis" : "textoSuave"} style={{ fontWeight: "600" }}>
-                        {cambiada
-                          ? interpolar(textos.revision.previstoAhora, {
-                              previsto: tarea.duracionMin,
-                              ahora: editado,
-                            })
-                          : interpolar(textos.revision.minutos, { min: editado })}
+                    {cambiada ? (
+                      <Texto variante="pequeno" color="texto" style={{ fontWeight: "600" }}>
+                        {interpolar(textos.revision.previstoAhora, {
+                          previsto: tarea.duracionMin,
+                          ahora: editado,
+                        })}
                       </Texto>
                     ) : null}
                   </View>
-                  {editando ? null : (
-                    <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
-                      {interpolar(textos.revision.minutos, { min: tarea.duracionMin })}
-                    </Texto>
-                  )}
+                  <Pildora
+                    texto={interpolar(textos.revision.minutos, { min: editando ? editado : tarea.duracionMin })}
+                  />
                 </View>
                 {editando ? (
                   <View style={{ gap: espaciado.s }}>
                     <Saltos
+                      masMenos
                       saltos={SALTOS}
                       alPulsar={(salto) =>
                         setEditadas((previas) => ({
@@ -218,7 +217,7 @@ export default function Revision() {
           })}
         </View>
 
-        <Tarjeta style={{ gap: espaciado.m, padding: espaciado.l }}>
+        <Tarjeta tono="marcada" style={{ gap: espaciado.m, padding: espaciado.l }}>
           <Texto variante="subtitulo">{textos.revision.puntualidadPregunta}</Texto>
           <View style={{ flexDirection: "row", gap: espaciado.s }}>
             <Opcion
@@ -242,13 +241,12 @@ export default function Revision() {
           </View>
           {puntualidad.estado === "tarde" ? (
             <View style={{ gap: espaciado.s }}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
-                <Texto color="textoSuave">{textos.revision.cuantoTarde}</Texto>
-                <Texto variante="subtitulo" color="enfasis" style={{ fontVariant: ["tabular-nums"] }}>
-                  {interpolar(textos.revision.minutos, { min: puntualidad.minutos })}
-                </Texto>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <Texto color="texto">{textos.revision.cuantoTarde}</Texto>
+                <Pildora texto={interpolar(textos.revision.minutos, { min: puntualidad.minutos })} />
               </View>
               <Saltos
+                masMenos
                 saltos={SALTOS}
                 alPulsar={(salto) =>
                   setPuntualidad({
@@ -262,7 +260,7 @@ export default function Revision() {
         </Tarjeta>
 
         {buscarDestinoEnCasa([destino]) === null ? (
-          <Tarjeta style={{ gap: espaciado.xs, padding: espaciado.l }}>
+          <Tarjeta tono="marcada" style={{ gap: espaciado.xs, padding: espaciado.l }}>
             <CampoMinutos
               etiqueta={interpolar(textos.revision.trayecto, { destino: destino.nombre })}
               valor={trayecto}
@@ -274,7 +272,7 @@ export default function Revision() {
                   : textoErrorMinutos(validacionTrayecto.error, RANGOS.trayectoMin)
               }
             />
-            <Texto variante="pequeno" color="textoSuave">
+            <Texto variante="pequeno" color="texto">
               {textos.revision.trayectoAyuda}
             </Texto>
           </Tarjeta>
