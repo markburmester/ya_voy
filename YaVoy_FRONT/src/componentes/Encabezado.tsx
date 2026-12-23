@@ -10,6 +10,7 @@ export type PropsEncabezado = {
   titulo?: string;
   subtitulo?: string;
   colorSubtitulo?: "textoSuave" | "texto";
+  subtituloNegrita?: boolean;
   antetitulo?: string;
   alVolver?: () => void;
   textoVolver?: string;
@@ -27,7 +28,7 @@ export function Encabezado({
   ...props
 }: PropsEncabezado & { parte?: "todo" | "fila" | "titulos" }): JSX.Element {
   const { espaciado } = useTema();
-  const { titulo, subtitulo, colorSubtitulo = "textoSuave", antetitulo } = props;
+  const { titulo, subtitulo, colorSubtitulo = "textoSuave", subtituloNegrita = false, antetitulo } = props;
   const fila = parte !== "titulos" && tieneFila(props) ? <FilaEncabezado {...props} /> : null;
   const titulos =
     parte !== "fila" && (titulo || subtitulo || antetitulo) ? (
@@ -38,7 +39,11 @@ export function Encabezado({
             {titulo}
           </Texto>
         ) : null}
-        {subtitulo ? <Texto color={colorSubtitulo}>{subtitulo}</Texto> : null}
+        {subtitulo ? (
+          <Texto color={colorSubtitulo} style={subtituloNegrita ? { fontWeight: "700" } : undefined}>
+            {subtitulo}
+          </Texto>
+        ) : null}
       </View>
     ) : null;
 

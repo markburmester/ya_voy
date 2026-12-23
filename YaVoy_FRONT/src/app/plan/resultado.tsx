@@ -223,15 +223,12 @@ export default function PasoResultado() {
           antetitulo={"\u00A0"}
           titulo={
             fase === 'horario' && resultado && vista
-              ? (datos?.nombre ??
-                interpolar(t.resultadoLlegada, { destino: resultado.destinoNombre, hora: vista.horaPlan }))
-              : undefined
-          }
-          subtitulo={
-            fase === 'horario' && resultado && vista && datos?.nombre
               ? interpolar(t.resultadoLlegada, { destino: resultado.destinoNombre, hora: vista.horaPlan })
               : undefined
           }
+          subtitulo={fase === 'horario' && resultado && vista ? (datos?.nombre ?? undefined) : undefined}
+          colorSubtitulo="texto"
+          subtituloNegrita
         />
 
         {estado === 'errorCarga' ? <Mensaje texto={t.resultadoErrorCargar} /> : null}
